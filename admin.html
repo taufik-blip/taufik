@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Админ — TAUFIK</title>
+<style>
+:root{--bg:#0c0704;--card:#1b1815;--card2:#24201c;--tx:#fbefe2;--mu:#bfa995;--ac:#ff9a3c;--ok:#5fb878;--no:#d96a5b;--ln:#2e2924;--serif:"Iowan Old Style","Palatino Linotype",Georgia,serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px 120px}
+main{max-width:600px;margin:0 auto}
+h1,h2{font-family:var(--serif);font-weight:600;margin:0}
+input,textarea{width:100%;padding:13px;border-radius:12px;border:1px solid #3a342d;background:var(--card);color:var(--tx);font-size:16px;margin:4px 0 12px}
+label{font-size:13px;color:var(--mu)}
+button{padding:12px 16px;border:0;border-radius:12px;background:var(--ac);color:#1a1510;font-weight:700;font-size:15px;transition:transform .15s,opacity .15s}
+button:active{transform:scale(.97)}button:disabled{opacity:.5}
+button:focus-visible,.tile:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+button.g{background:#34302a;color:var(--tx)}button.ok{background:var(--ok);color:#10200f}button.no{background:var(--no);color:#2a0f0b}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:6px 0 22px}
+.hello{font-size:30px;line-height:1.1}.date{color:var(--mu);font-size:14px;margin-top:6px}
+.me{text-align:right;font-size:12px;color:var(--mu);max-width:42%;overflow-wrap:anywhere}.me button{margin-top:6px;padding:7px 12px;font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;min-height:118px;padding:16px;border-radius:20px;background:var(--card);border:1px solid var(--ln);color:var(--tx);text-align:left;font-weight:400;transition:transform .2s,border-color .2s}
+.tile:active{transform:scale(.98)}.tile:hover{border-color:#4a4036}
+.tile svg{width:26px;height:26px;fill:none;stroke:var(--ac);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;margin-bottom:auto}
+.tile b{font-family:var(--serif);font-size:18px;font-weight:600}.tile span{font-size:13px;color:var(--mu)}
+.tile.off{background:transparent;border-style:dashed}.tile.off svg{stroke:var(--mu)}.tile.off b{color:var(--mu)}
+.tile.big{grid-column:span 2;min-height:176px;background:linear-gradient(150deg,#2b2318,#1b1815 70%);border-color:#4a3a22}
+.tile.big b{font-size:26px}
+.n{position:absolute;top:14px;right:14px;min-width:30px;height:30px;padding:0 9px;border-radius:99px;background:var(--ac);color:#1a1510;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center}
+.big .n{min-width:46px;height:46px;font-size:24px;font-family:var(--serif)}
+.head{display:flex;align-items:center;gap:12px;margin-bottom:6px}.head button{padding:9px 13px}
+.sub{color:var(--mu);font-size:14px;margin:0 0 16px}
+.tabs{display:flex;gap:6px;margin:0 0 14px;overflow-x:auto}.tabs button{background:var(--card2);color:var(--mu);white-space:nowrap}.tabs button.on{background:var(--ac);color:#1a1510}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:15px;margin-bottom:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.mu{color:var(--mu);font-size:14px}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;background:#34302a}
+.b-new{background:var(--ac);color:#1a1510}.b-confirmed{background:var(--ok);color:#10200f}.b-declined,.b-cancelled{background:var(--no);color:#2a0f0b}
+.code{font-size:28px;letter-spacing:.2em;color:var(--ac);font-weight:800}
+a{color:var(--ac)}#msg{color:var(--no);min-height:20px}.err{color:var(--no)}
+.login{margin-top:12vh}.login h1{font-size:32px;margin-bottom:18px}
+[hidden]{display:none!important}
+.bar{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:6px;padding:8px 12px max(10px,env(safe-area-inset-bottom));background:#14110f;border-top:1px solid var(--ln)}
+.bar button{flex:1;max-width:190px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;background:transparent;color:var(--mu);font-size:12px;font-weight:600;border-radius:14px;position:relative}
+.bar button.on{color:var(--ac);background:var(--card2)}
+.bar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.bar i{position:absolute;top:2px;right:calc(50% - 26px);min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--ac);color:#1a1510;font-size:11px;font-style:normal;font-weight:800;display:flex;align-items:center;justify-content:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ===== Оранжевое жидкое стекло ===== */
+body{background:#0c0704}
+.bgfx{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:radial-gradient(120% 70% at 50% 0%,#2a1206 0%,#0c0704 62%)}
+.bgfx i{position:absolute;border-radius:50%;animation:drift 22s ease-in-out infinite alternate}
+.bgfx i:nth-child(1){width:90vmin;height:90vmin;top:-26vmin;left:-28vmin;background:radial-gradient(circle,rgba(255,112,22,.62),transparent 66%)}
+.bgfx i:nth-child(2){width:100vmin;height:100vmin;bottom:6vmin;right:-42vmin;background:radial-gradient(circle,rgba(255,168,70,.38),transparent 66%);animation-duration:28s;animation-delay:-9s}
+.bgfx i:nth-child(3){width:80vmin;height:80vmin;bottom:-30vmin;left:-6vmin;background:radial-gradient(circle,rgba(206,72,12,.5),transparent 66%);animation-duration:25s;animation-delay:-4s}
+.bgfx b{position:absolute;width:130vmin;height:130vmin;top:24vh;right:-62vmin;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 34px,rgba(255,170,90,.10) 34px 35px);-webkit-mask:radial-gradient(circle,#000 20%,transparent 70%);mask:radial-gradient(circle,#000 20%,transparent 70%)}
+@keyframes drift{to{transform:translate(14vmin,10vmin) scale(1.18)}}
+
+.tile,.card,.tabs button,input,.bar{-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7)}
+.tile{overflow:hidden;background:linear-gradient(155deg,rgba(255,170,90,.20),rgba(255,120,40,.05) 48%,rgba(255,255,255,.05));border:1px solid rgba(255,190,125,.24);box-shadow:inset 0 1px 0 rgba(255,238,215,.38),inset 0 -1px 0 rgba(255,130,40,.14),0 16px 36px rgba(0,0,0,.5)}
+.tile::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;background:radial-gradient(130% 75% at 15% -12%,rgba(255,244,228,.30),transparent 56%)}
+.tile svg,.tile b,.tile span{position:relative;z-index:1}.tile .n{z-index:1}
+.tile svg{filter:drop-shadow(0 0 8px rgba(255,140,50,.55))}
+.tile:hover{transform:translateY(-2px);border-color:rgba(255,200,140,.4)}
+.tile:active{transform:scale(.975);background:linear-gradient(155deg,rgba(255,170,90,.34),rgba(255,120,40,.10) 50%,rgba(255,255,255,.06))}
+.tile.big{background:linear-gradient(150deg,rgba(255,140,45,.46),rgba(255,98,20,.14) 56%,rgba(255,255,255,.05));border-color:rgba(255,200,140,.38)}
+.tile.big::after{content:"";position:absolute;top:-20%;bottom:-20%;width:34%;left:-50%;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(255,240,220,.22),transparent);transform:skewX(-18deg);animation:sheen 7s ease-in-out infinite}
+@keyframes sheen{0%,55%{left:-50%}100%{left:130%}}
+.tile.off{background:rgba(255,255,255,.035);border:1px dashed rgba(255,190,125,.22);box-shadow:inset 0 1px 0 rgba(255,238,215,.10)}
+.tile.off::before{opacity:.5}.tile.off svg{filter:none;stroke:var(--mu)}
+.n{background:linear-gradient(180deg,#ffb25e,#ff7a1f);box-shadow:0 0 18px rgba(255,130,40,.7),inset 0 1px 0 rgba(255,255,255,.5)}
+.card{background:linear-gradient(160deg,rgba(255,170,90,.11),rgba(255,255,255,.035));border:1px solid rgba(255,190,125,.16);box-shadow:inset 0 1px 0 rgba(255,238,215,.18),0 10px 26px rgba(0,0,0,.35)}
+input,textarea{background:rgba(255,255,255,.06);border:1px solid rgba(255,190,125,.2)}
+input:focus{outline:2px solid var(--ac);outline-offset:1px}
+button{background:linear-gradient(180deg,#ffb868,#ff8a2a);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 6px 18px rgba(255,125,35,.32)}
+button.g{background:rgba(255,255,255,.09);color:var(--tx);box-shadow:inset 0 1px 0 rgba(255,238,215,.2)}
+button.ok{background:linear-gradient(180deg,#72cf8c,#4aa866);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+button.no{background:linear-gradient(180deg,#e88272,#cc5848);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.tabs button{background:rgba(255,255,255,.07);color:var(--mu);box-shadow:inset 0 1px 0 rgba(255,238,215,.16)}
+.tabs button.on{background:linear-gradient(180deg,#ffb868,#ff8a2a);color:#1a1008}
+.b-new{background:linear-gradient(180deg,#ffb868,#ff8a2a);color:#1a1008}
+.bar{background:rgba(22,12,6,.55);border-top:1px solid rgba(255,190,125,.2);box-shadow:0 -10px 30px rgba(0,0,0,.4)}
+.bar button{background:transparent;box-shadow:none}
+.bar button.on{color:#ffc489;background:linear-gradient(180deg,rgba(255,150,60,.30),rgba(255,120,40,.10));box-shadow:inset 0 1px 0 rgba(255,238,215,.35),0 0 18px rgba(255,125,35,.25)}
+.bar i{background:linear-gradient(180deg,#ffb25e,#ff7a1f);box-shadow:0 0 12px rgba(255,130,40,.7)}
+@media(prefers-reduced-motion:reduce){.bgfx i,.tile.big::after{animation:none}}
+
+/* ===== Светлое стекло: белые акценты ===== */
+body{color:#fff}
+.bgfx{background:linear-gradient(180deg,#46190a 0%,#1d0b05 55%,#0e0603 100%)}
+.bgfx i:nth-child(1){width:84vmin;height:84vmin;top:-14vmin;left:-24vmin;background:radial-gradient(circle,rgba(255,122,24,.95),transparent 68%)}
+.bgfx i:nth-child(2){width:78vmin;height:78vmin;top:34vh;right:-30vmin;bottom:auto;background:radial-gradient(circle,rgba(255,176,64,.85),transparent 68%)}
+.bgfx i:nth-child(3){width:90vmin;height:90vmin;bottom:-24vmin;left:-22vmin;background:radial-gradient(circle,rgba(255,92,20,.8),transparent 68%)}
+.bgfx b{opacity:1;background:repeating-radial-gradient(circle,transparent 0 34px,rgba(255,255,255,.12) 34px 35px)}
+.hello{color:#fff;text-shadow:0 2px 18px rgba(255,120,30,.45)}.date,.me{color:rgba(255,255,255,.72)}
+.tile,.card,.tabs button,.bar,input{-webkit-backdrop-filter:blur(18px) saturate(1.9) brightness(1.12);backdrop-filter:blur(18px) saturate(1.9) brightness(1.12)}
+.tile{background:linear-gradient(145deg,rgba(255,255,255,.26),rgba(255,255,255,.07) 42%,rgba(255,255,255,.14));border:1px solid rgba(255,255,255,.38);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.75),inset 1px 0 0 rgba(255,255,255,.22),inset 0 -12px 22px rgba(255,255,255,.05),0 18px 40px rgba(50,15,0,.42)}
+.tile::before{background:radial-gradient(110% 60% at 20% -8%,rgba(255,255,255,.5),transparent 58%)}
+.tile:hover{border-color:rgba(255,255,255,.6)}
+.tile:active{background:linear-gradient(145deg,rgba(255,255,255,.38),rgba(255,255,255,.12) 45%,rgba(255,255,255,.2))}
+.tile b{color:#fff}.tile span{color:rgba(255,255,255,.74)}
+.tile svg{stroke:#fff;filter:drop-shadow(0 2px 8px rgba(255,110,20,.6))}
+.tile.big{background:linear-gradient(145deg,rgba(255,176,86,.62),rgba(255,255,255,.14) 56%,rgba(255,206,150,.30));border-color:rgba(255,255,255,.55)}
+.tile.big::after{background:linear-gradient(100deg,transparent,rgba(255,255,255,.34),transparent)}
+.tile.off{background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border:1px dashed rgba(255,255,255,.34);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.tile.off b,.tile.off span{color:rgba(255,255,255,.6)}.tile.off svg{stroke:rgba(255,255,255,.6);filter:none}
+.n{background:#fff;color:#e2640c;box-shadow:0 0 22px rgba(255,255,255,.6),0 4px 12px rgba(120,40,0,.3)}
+.card{background:linear-gradient(145deg,rgba(255,255,255,.2),rgba(255,255,255,.07));border:1px solid rgba(255,255,255,.3);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.55),0 12px 30px rgba(50,15,0,.35);color:#fff}
+.mu,.sub,label{color:rgba(255,255,255,.7)}
+input,textarea{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#fff}
+.tabs button{background:rgba(255,255,255,.14);color:rgba(255,255,255,.8);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.tabs button.on{background:#fff;color:#d9560a;box-shadow:0 4px 16px rgba(255,255,255,.3)}
+button.g{background:rgba(255,255,255,.18);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.bar{background:rgba(255,255,255,.1);border-top:1px solid rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 -10px 30px rgba(50,15,0,.35)}
+.bar button{color:rgba(255,255,255,.7)}
+.bar button.on{color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.12));box-shadow:inset 0 1.5px 1px rgba(255,255,255,.7),0 0 18px rgba(255,255,255,.2)}
+.bar i{background:#fff;color:#e2640c;box-shadow:0 0 12px rgba(255,255,255,.6)}
+a{color:#ffd9ad}
+
+/* ===== Чёрное и белое ===== */
+:root{--ac:#fff;--ok:#fff;--no:#8c8c8c;--mu:rgba(255,255,255,.62)}
+html,body{background:#000}
+.bgfx{display:none}
+.hello{text-shadow:none}
+.tile{background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.05) 45%,rgba(255,255,255,.10));border:1px solid rgba(255,255,255,.26);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.6),inset 0 -12px 22px rgba(255,255,255,.03),0 18px 40px rgba(0,0,0,.7)}
+.tile::before{background:radial-gradient(110% 60% at 20% -8%,rgba(255,255,255,.34),transparent 58%)}
+.tile:hover{border-color:rgba(255,255,255,.5)}
+.tile:active{background:linear-gradient(145deg,rgba(255,255,255,.28),rgba(255,255,255,.1) 45%,rgba(255,255,255,.16))}
+.tile svg{filter:drop-shadow(0 0 6px rgba(255,255,255,.35))}
+.tile.big{background:linear-gradient(145deg,rgba(255,255,255,.30),rgba(255,255,255,.07) 58%,rgba(255,255,255,.16));border-color:rgba(255,255,255,.5)}
+.tile.off{background:rgba(255,255,255,.03);border:1px dashed rgba(255,255,255,.26);box-shadow:none}
+.tile.off b,.tile.off span{color:rgba(255,255,255,.5)}.tile.off svg{stroke:rgba(255,255,255,.5)}
+.n{background:#fff;color:#000;box-shadow:0 0 22px rgba(255,255,255,.45)}
+.card{background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1.5px 1px rgba(255,255,255,.4),0 12px 30px rgba(0,0,0,.6)}
+input,textarea{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.28)}
+.tabs button{background:rgba(255,255,255,.09)}
+.tabs button.on{background:#fff;color:#000;box-shadow:none}
+button{background:#fff;color:#000;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 6px 18px rgba(255,255,255,.12)}
+button.g{background:rgba(255,255,255,.14);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+button.ok{background:#fff;color:#000;box-shadow:none}
+button.no{background:rgba(255,255,255,.14);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.badge{background:rgba(255,255,255,.16);color:#fff}
+.b-new{background:#fff;color:#000}.b-confirmed{background:transparent;color:#fff;border:1px solid #fff}
+.b-declined,.b-cancelled{background:#2a2a2a;color:#a0a0a0}
+.bar{background:rgba(255,255,255,.07);border-top:1px solid rgba(255,255,255,.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.bar button{color:rgba(255,255,255,.6);box-shadow:none}
+.bar button.on{color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.08));box-shadow:inset 0 1.5px 1px rgba(255,255,255,.55)}
+.bar i{background:#fff;color:#000;box-shadow:0 0 12px rgba(255,255,255,.5)}
+a{color:#fff}#msg,.err{color:#d0d0d0}
+input:focus{outline:2px solid #fff}
+
+/* ===== Премиум: матовый чёрный и белый ===== */
+:root{--mu:rgba(255,255,255,.55)}
+.tile,.card,.tabs button,.bar,input{-webkit-backdrop-filter:none;backdrop-filter:none}
+.tile::before,.tile.big::after{display:none}
+.hello{font-weight:400;font-size:32px;letter-spacing:-.01em}
+.date{letter-spacing:.02em}.date::first-letter{text-transform:uppercase}
+.tile{border-radius:18px;background:#0e0e0e;border:1px solid rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.05);transition:border-color .25s,background .25s,transform .2s}
+.tile:hover{transform:none;border-color:rgba(255,255,255,.22)}
+.tile:active{transform:scale(.985);background:#171717;border-color:rgba(255,255,255,.3)}
+.tile svg{stroke:#fff;stroke-width:1.3;filter:none;opacity:.92}
+.tile b{font-weight:500;font-size:19px;letter-spacing:.005em}
+.tile span{color:rgba(255,255,255,.5)}
+.tile.big{background:linear-gradient(160deg,#1b1b1b,#0e0e0e 70%);border-color:rgba(255,255,255,.16)}
+.tile.big b{font-size:28px;font-weight:400}
+.tile.off{background:transparent;border:1px solid rgba(255,255,255,.07);box-shadow:none}
+.tile.off b,.tile.off span{color:rgba(255,255,255,.38)}.tile.off svg{stroke:rgba(255,255,255,.38);opacity:1}
+.n{background:#fff;color:#000;box-shadow:none;font-weight:700}
+.big .n{min-width:40px;height:40px;font-size:20px}
+.card{border-radius:16px;background:#0e0e0e;border:1px solid rgba(255,255,255,.09);box-shadow:none}
+input,textarea{background:#0e0e0e;border:1px solid rgba(255,255,255,.14);border-radius:12px}
+.tabs button{background:#0e0e0e;border:1px solid rgba(255,255,255,.1);box-shadow:none;font-weight:600}
+.tabs button.on{background:#fff;color:#000;border-color:#fff}
+button{box-shadow:none;letter-spacing:.01em}
+button.g,button.no{background:transparent;border:1px solid rgba(255,255,255,.22);color:#fff;box-shadow:none}
+.badge{background:#1a1a1a;color:rgba(255,255,255,.8)}
+.b-declined,.b-cancelled{background:#161616;color:#8a8a8a}
+.bar{background:#0a0a0a;border-top:1px solid rgba(255,255,255,.08);box-shadow:none}
+.bar button{border-radius:12px;color:rgba(255,255,255,.45)}
+.bar button.on{background:transparent;color:#fff;box-shadow:none}
+.bar button.on::after{content:"";position:absolute;top:-9px;left:30%;right:30%;height:2px;background:#fff;border-radius:2px}
+.bar i{box-shadow:none}
+.code{color:#fff}
+</style></head><body><div class="bgfx"><i></i><i></i><i></i><b></b></div><main>
+<div id="login" hidden class="login">
+  <h1>TAUFIK</h1>
+  <label>Почта</label><input id="em" type="email" autocomplete="username">
+  <label>Пароль</label><input id="pw" type="password" autocomplete="current-password">
+  <button id="in">Войти</button><p id="msg"></p>
+</div>
+<div id="app" hidden><div id="view"></div></div>
+</main>
+<nav class="bar" id="bar" hidden></nav>
+<script src="config.js"></script>
+<script>
+const C=window.TAUFIK_CONFIG,U=C.SUPABASE_URL,K=C.SUPABASE_KEY,$=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+let S=null;try{S=JSON.parse(localStorage.getItem("tfs")||"null")}catch(e){}
+const save=s=>{S=s;try{s?localStorage.setItem("tfs",JSON.stringify(s)):localStorage.removeItem("tfs")}catch(e){}};
+const tok=j=>({a:j.access_token,r:j.refresh_token,e:Date.now()+j.expires_in*1000});
+async function auth(body,grant){const r=await fetch(U+"/auth/v1/token?grant_type="+grant,{method:"POST",headers:{apikey:K,"Content-Type":"application/json"},body:JSON.stringify(body)});if(!r.ok)throw 0;return tok(await r.json())}
+async function api(path,o={}){
+  if(S&&S.e-Date.now()<60000){try{save({...await auth({refresh_token:S.r},"refresh_token"),m:S.m})}catch(e){save(null);start();throw 0}}
+  const r=await fetch(U+"/rest/v1/"+path,{...o,headers:{apikey:K,Authorization:"Bearer "+S.a,"Content-Type":"application/json",...(o.headers||{})}});
+  if(r.status===401){save(null);start();throw 0}
+  if(!r.ok)throw new Error(await r.text());
+  return r.status===204?null:r.json().catch(()=>null)}
+
+const ST={new:"Новая",confirmed:"Подтверждена",declined:"Отклонена",cancelled:"Отменена"};
+const IC={bk:"M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z",
+or:"M6 8h12l-1 12H7L6 8zM9 8a3 3 0 016 0",mn:"M7 3v8M5 3v5a2 2 0 004 0V3M7 11v10M17 3c-2 2-2 6 0 8v10",
+cl:"M12 11a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0",st:"M9 11a3 3 0 100-6 3 3 0 000 6zM3 20a6 6 0 0112 0M16 5a3 3 0 010 6M18 14a6 6 0 013 6",
+an:"M5 20V11M12 20V4M19 20v-7",tb:"M4 9h16M7 9v10M17 9v10M3 9l2-4h14l2 4",pr:"M20 12l-8 8-9-9V3h8l9 9zM7.5 7.5h.01",
+rv:"M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3l-5.5 2.9 1-6.2L3 9.6l6.2-.9z",nt:"M6 16v-5a6 6 0 0112 0v5l2 2H4l2-2zM10 21h4",
+pa:"M3 6h18v12H3zM3 10h18",dl:"M2 7h11v9H2zM13 10h4l4 3v3h-8M6 19a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM17 19a1.5 1.5 0 100-3 1.5 1.5 0 000 3z",
+hr:"M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2",si:"M12 21a9 9 0 100-18 9 9 0 000 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",
+se:"M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6"};
+const ico=k=>'<svg viewBox="0 0 24 24"><path d="'+IC[k]+'"/></svg>';
+// id, название, описание, иконка, подключён ли к базе
+const SEC=[["bk","Бронирования","Заявки гостей и статусы",1],["or","Заказы","Доставка и самовывоз",0],
+["mn","Меню","Блюда, цены, фото",0],["cl","Клиенты","Гости из бронирований",1],["st","Персонал","Кто получает заявки",1],
+["an","Аналитика","Выручка и чеки",0],["tb","Столы","Зоны и места",0],["pr","Акции","Скидки и промокоды",0],
+["rv","Отзывы","Оценки гостей",0],["nt","Уведомления","История событий",0],["pa","Оплата","Способы и статусы",0],
+["dl","Доставка","Зоны и стоимость",0],["hr","График работы","Часы и выходные",0],["si","Сайт","Тексты и фото",0],["se","Настройки","Контакты ресторана",1]];
+const sec=id=>SEC.find(s=>s[0]==id);
+let cur=null,tab="new",B=[],newCount=null;
+
+const GR=[["Сегодня","bk",["bk","or","cl","nt","rv"],""],["Ресторан","mn",["mn","tb","pr","dl","pa"],"Что вы предлагаете гостям"],["Управление","se",["an","st","hr","si","se"],"Команда, цифры и настройки"]];
+let gt=0;
+const tile=(id,big)=>{const s=sec(id);return '<button class="tile'+(big?" big":"")+(s[3]?"":" off")+'" data-sec="'+id+'">'+ico(id)+(id=="bk"?'<i class="n" id="nb" hidden></i>':'')+'<b>'+s[1]+'</b><span>'+(s[3]?s[2]:"Не настроен")+'</span></button>'};
+function badge(){[["nb"],["bb"]].forEach(a=>{const e=$(a[0]);if(e&&newCount!=null){e.textContent=newCount;e.hidden=!newCount}})}
+function bar(){$("bar").innerHTML=GR.map((g,i)=>'<button data-g="'+i+'" class="'+(i==gt?"on":"")+'">'+ico(g[1])+g[0]+(i==0?'<i id="bb" hidden></i>':'')+'</button>').join("")}
+async function home(){cur=null;const g=GR[gt];
+  const dt=new Date().toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"});
+  $("view").innerHTML=(gt==0?'<div class="top"><div><h1 class="hello">Добро пожаловать<br>в TAUFIK</h1><div class="date">'+dt+'</div></div><div class="me">'+esc(S&&S.m||"Администратор")+'</div></div>'
+    :'<div class="top"><div><h1 class="hello">'+g[0]+'</h1><div class="date">'+g[3]+'</div></div></div>')
+  +'<div class="grid">'+g[2].map((id,i)=>tile(id,i==0)).join("")+'</div>'
+  +(gt==2?'<p><button class="g" id="out" style="width:100%;margin-top:16px">Выйти из админки</button></p>':'');
+  bar();badge();
+  try{const r=await api("bookings?select=status&status=eq.new");newCount=r.length;if(!cur)badge();else{const e=$("bb");if(e){e.textContent=newCount;e.hidden=!newCount}}}catch(e){}}
+
+function page(id,body){cur=id;const s=sec(id);
+  $("view").innerHTML='<div class="head"><button class="g" data-home="1">‹ Назад</button></div><h2 style="font-size:28px">'+s[1]+'</h2><p class="sub">'+s[2]+'</p>'+body;scrollTo(0,0)}
+const wait='<p class="mu">Загрузка…</p>';
+const fail='<p class="err">Не удалось загрузить. Проверьте связь и права доступа в базе.</p>';
+
+async function open(id){
+  if(!sec(id)[3]){page(id,'<div class="card"><b>Раздел ещё не настроен</b><p class="mu">Для него пока нет таблиц в базе. Он появится на следующих этапах.</p></div>');return}
+  page(id,wait);
+  try{if(id=="bk")return bk();if(id=="cl")return cl();if(id=="st")return staff();if(id=="se")return sets()}
+  catch(e){if(e&&cur==id)$("view").lastElementChild.outerHTML=fail}}
+
+const bkTabs=[["new","Новые"],["confirmed","Подтверждённые"],["all","Все"]];
+async function bk(){
+  if(!B.length||!bk.f)B=await api("bookings?select=*&order=booking_date.asc,booking_time.asc");bk.f=1;
+  const L=B.filter(b=>tab=="all"||b.status==tab);
+  const t='<div class="tabs">'+bkTabs.map(x=>'<button data-t="'+x[0]+'" class="'+(tab==x[0]?"on":"")+'">'+x[1]+'</button>').join("")+'</div>';
+  const list=L.length?L.map(b=>{
+    const d=new Date(b.booking_date+"T00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"short",weekday:"short"});
+    return '<div class="card"><span class="badge b-'+esc(b.status)+'">'+esc(ST[b.status]||b.status)+'</span> <span class="mu">'+esc(b.code)+'</span>'
+    +'<div style="font-size:18px;margin-top:6px"><b>'+d+', '+String(b.booking_time).slice(0,5)+'</b> · '+esc(b.guests)+' гост.</div>'
+    +'<div>'+esc(b.guest_name)+' · <a href="tel:'+esc(b.guest_phone)+'">'+esc(b.guest_phone)+'</a></div>'
+    +(b.comment?'<div class="mu">'+esc(b.comment)+'</div>':'')
+    +'<div class="row">'+(b.status!="confirmed"?'<button class="ok" data-s="confirmed" data-id="'+esc(b.id)+'">Подтвердить</button>':'')
+    +(b.status=="new"?'<button class="no" data-s="declined" data-id="'+esc(b.id)+'">Отклонить</button>':'')
+    +(b.status=="confirmed"?'<button class="g" data-s="cancelled" data-id="'+esc(b.id)+'">Отменить</button>':'')+'</div></div>'}).join(""):'<p class="mu">Здесь пока пусто.</p>';
+  page("bk",t+list)}
+
+async function cl(){
+  const L=await api("bookings?select=guest_name,guest_phone,status,booking_date&order=booking_date.desc"),M={};
+  L.forEach(b=>{const k=String(b.guest_phone).replace(/\D/g,"")||b.guest_name;const c=M[k]||(M[k]={n:b.guest_name,p:b.guest_phone,all:0,ok:0,last:b.booking_date});c.all++;if(b.status=="confirmed")c.ok++});
+  const A=Object.values(M);
+  page("cl",A.length?A.map(c=>'<div class="card"><b>'+esc(c.n)+'</b><div><a href="tel:'+esc(c.p)+'">'+esc(c.p)+'</a></div><div class="mu">Заявок: '+c.all+' · подтверждено: '+c.ok+' · последняя: '+esc(c.last)+'</div></div>').join(""):'<p class="mu">Клиентов пока нет.</p>')}
+
+async function staff(){const L=await api("staff_telegram?select=*&order=created_at.asc");
+  page("st",'<div class="card"><b>Подключить сотрудника</b><p class="mu">Создайте код и отправьте его боту <b>@TaufikAgentBot</b> с телефона сотрудника.</p><button id="mk">Создать код</button><div id="kc"></div></div>'
+  +(L.length?L.map(s=>'<div class="card">'+esc(s.display_name||s.chat_id)+' <span class="badge">'+(s.active?"получает":"отключён")+'</span>'+(s.active?'<div class="row"><button class="g" data-off="'+esc(s.chat_id)+'">Отключить</button></div>':'')+'</div>').join(""):'<p class="mu">Пока никто не подключён.</p>'))}
+
+async function sets(){const L=await api("settings?select=key,value"),m={};L.forEach(x=>m[x.key]=x.value);
+  const f=(k,l,t)=>'<label>'+l+'</label><input id="s_'+k+'" '+(t||"")+' value="'+esc(m[k]||"")+'">';
+  page("se",'<div class="card">'+f("phone","Телефон WhatsApp (например 77787421169)",'type="tel"')+f("address","Адрес")+f("hours","Часы работы")+f("instagram","Instagram (ссылка, начинается с https://)")+f("telegram","Telegram (ссылка, начинается с https://)")
+  +'<button id="sv">Сохранить</button> <span id="sm" class="mu"></span></div>')}
+
+$("view").onclick=async e=>{const b=e.target.closest("button");if(!b)return;
+  try{
+    if(b.id=="out"){save(null);return start()}
+    if(b.dataset.home)return home();
+    if(b.dataset.sec)return open(b.dataset.sec);
+    if(b.dataset.t){tab=b.dataset.t;return bk()}
+    if(b.dataset.s){if(b.dataset.s!="confirmed"&&!confirm("Изменить статус заявки: "+ST[b.dataset.s].toLowerCase()+"?"))return;
+      b.disabled=true;await api("bookings?id=eq."+b.dataset.id,{method:"PATCH",body:JSON.stringify({status:b.dataset.s})});bk.f=0;return bk()}
+    if(b.dataset.off){if(!confirm("Отключить сотрудника от заявок?"))return;
+      await api("staff_telegram?chat_id=eq."+b.dataset.off,{method:"PATCH",body:JSON.stringify({active:false})});return open("st")}
+    if(b.id=="mk"){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",a=crypto.getRandomValues(new Uint8Array(8)),code=[...a].map(x=>A[x%A.length]).join("");
+      await api("staff_link_codes",{method:"POST",body:JSON.stringify({code})});
+      $("kc").innerHTML='<div class="code">'+code+'</div><p class="mu">Отправьте этот код боту в Telegram. Действует 15 минут, работает один раз.</p>'}
+    if(b.id=="sv"){const keys=["phone","address","hours","instagram","telegram"];
+      const rows=keys.map(k=>({key:k,value:k=="phone"?$("s_"+k).value.replace(/\D/g,""):$("s_"+k).value.trim()}));
+      await api("settings",{method:"POST",headers:{Prefer:"resolution=merge-duplicates"},body:JSON.stringify(rows)});$("sm").textContent="Сохранено"}
+  }catch(er){if(er){if(b.dataset.s)b.disabled=false;alert("Не удалось. Попробуйте ещё раз.")}}};
+
+function start(){
+  $("bar").hidden=!S;
+  if(!S){$("app").hidden=true;$("login").hidden=false;return}
+  $("login").hidden=true;$("app").hidden=false;home()}
+$("bar").onclick=e=>{const b=e.target.closest("button");if(b){gt=+b.dataset.g;home();scrollTo(0,0)}};
+$("in").onclick=async()=>{$("msg").textContent="";const m=$("em").value.trim();
+  try{save({...await auth({email:m,password:$("pw").value},"password"),m});$("pw").value="";start()}catch(e){$("msg").textContent="Неверная почта или пароль"}};
+start();
+</script></body></html>

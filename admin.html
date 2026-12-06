@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0b0c">
+<title>Админ — TAUFIK</title>
+<style>
+:root{--bg:#0b0b0c;--c1:#151516;--c2:#1d1d1f;--ln:#2a2a2d;--tx:#fff;--mu:#9a9aa0;--ac:#ff8a2a;--ac2:#ffb067;--ok:#4ec27a;--no:#e5604f;--r:20px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;background:radial-gradient(90% 40% at 100% 0,#2a1608 0,transparent 70%),var(--bg);color:var(--tx);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px max(40px,env(safe-area-inset-bottom));min-height:100vh}
+main{max-width:640px;margin:0 auto}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.01em}
+[hidden]{display:none!important}
+input,textarea,select{width:100%;padding:13px 14px;border-radius:14px;border:1px solid var(--ln);background:var(--c1);color:var(--tx);font:inherit;font-size:16px;margin:5px 0 14px;appearance:none;-webkit-appearance:none}
+textarea{min-height:96px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--ac);outline-offset:1px}
+input[type=checkbox]{width:22px;height:22px;margin:0;accent-color:var(--ac)}
+input[type=file]{padding:10px}
+label{display:block;font-size:13px;color:var(--mu)}
+.chk{display:flex;align-items:center;gap:12px;margin:4px 0 16px;color:var(--tx);font-size:16px}
+button{font:inherit;font-weight:700;font-size:15px;padding:12px 18px;border:0;border-radius:14px;background:linear-gradient(180deg,var(--ac2),var(--ac));color:#1a0e03;cursor:pointer;transition:transform .15s,opacity .15s}
+button:active{transform:scale(.97)}button:disabled{opacity:.5}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+button.g{background:var(--c2);color:var(--tx);border:1px solid var(--ln)}
+button.ok{background:var(--ok);color:#06200f}button.no{background:transparent;color:var(--no);border:1px solid #5a2a24}
+button.sm{padding:8px 12px;font-size:13px;border-radius:11px}
+.top{display:flex;justify-content:space-between;gap:12px;margin:8px 0 22px}
+.hello{font-size:32px;line-height:1.08}.hello em{font-style:normal;color:var(--ac)}
+.date{color:var(--mu);font-size:14px;margin-top:8px}.date::first-letter{text-transform:uppercase}
+.me{font-size:12px;color:var(--mu);text-align:right;max-width:40%;overflow-wrap:anywhere}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;min-height:128px;padding:16px;border-radius:var(--r);background:var(--c1);border:1px solid var(--ln);color:var(--tx);text-align:left;font-weight:400;transition:transform .2s,border-color .25s,background .25s}
+.tile:hover{border-color:#4a3a2a}.tile:active{background:var(--c2)}
+.tile svg{width:28px;height:28px;fill:none;stroke:var(--ac);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;margin-bottom:auto}
+.tile b{font-size:18px;font-weight:600}.tile span{font-size:13px;color:var(--mu)}
+.tile.big{grid-column:span 2;min-height:150px;background:linear-gradient(150deg,#2a1708,var(--c1) 65%);border-color:#4a2f14}
+.tile.big b{font-size:24px}
+.tile.off{background:transparent;border-style:dashed}.tile.off svg{stroke:var(--mu)}.tile.off b{color:var(--mu)}
+.n{position:absolute;top:14px;right:14px;min-width:30px;height:30px;padding:0 9px;border-radius:99px;background:var(--ac);color:#1a0e03;font-weight:800;display:flex;align-items:center;justify-content:center}
+.head{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.sub{color:var(--mu);font-size:14px;margin:6px 0 18px}
+.tabs{display:flex;gap:8px;margin:0 0 14px;overflow-x:auto;padding-bottom:2px}
+.tabs button{background:var(--c1);color:var(--mu);border:1px solid var(--ln);white-space:nowrap}
+.tabs button.on{background:var(--ac);color:#1a0e03;border-color:var(--ac)}
+.card{background:var(--c1);border:1px solid var(--ln);border-radius:18px;padding:16px;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.sp{flex:1}
+.mu{color:var(--mu);font-size:14px}.err{color:var(--no)}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;background:var(--c2);color:var(--mu)}
+.b-new{background:var(--ac);color:#1a0e03}.b-confirmed,.b-completed,.b-ready,.b-visible,.b-paid{background:#173b26;color:#7fe0a3}
+.b-declined,.b-cancelled,.b-hidden,.b-failed{background:#3a1a16;color:#f0958a}.b-unavailable,.b-check,.b-cooking,.b-delivering{background:#3a2a12;color:var(--ac2)}
+.ph{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px;margin:6px 0 10px;background:var(--c2);display:block}
+.li{display:flex;gap:12px;align-items:center}.li .t{flex:1;min-width:0}.li .t b{display:block;overflow:hidden;text-overflow:ellipsis}
+.thumb{width:56px;height:56px;border-radius:12px;object-fit:cover;background:var(--c2);flex:none}
+.code{font-size:26px;letter-spacing:.2em;color:var(--ac);font-weight:800}
+.sep{height:1px;background:var(--ln);margin:12px 0}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:4px 0}.kv span:first-child{color:var(--mu)}
+.bar{height:8px;border-radius:8px;background:var(--c2);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--ac)}
+a{color:var(--ac2)}
+.login{margin-top:14vh}.login h1{font-size:34px;letter-spacing:.14em;margin-bottom:22px}
+#msg{color:var(--no);min-height:22px}
+#toast{position:fixed;left:50%;bottom:max(24px,env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;background:#fff;color:#111;padding:12px 18px;border-radius:14px;font-weight:600;font-size:14px;transition:.3s;pointer-events:none;max-width:90vw;z-index:9}
+#toast.on{opacity:1;transform:translate(-50%,0)}#toast.e{background:var(--no);color:#fff}
+.pw{margin:5px 0 16px}
+.pw .ph{aspect-ratio:4/3;margin:10px 0 0}
+.pw .phx{aspect-ratio:4/3;margin-top:10px;border-radius:14px;border:1px dashed var(--ln);background:var(--c2);display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;color:var(--mu);font-size:14px}
+.pw .row button{min-height:44px;flex:1 1 auto}
+input.vh{position:absolute;width:1px;height:1px;margin:0;padding:0;border:0;opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main>
+<div id="boot" class="mu" style="margin-top:14vh;text-align:center">Загрузка…</div>
+<div id="login" hidden class="login">
+  <h1>TAUFIK</h1>
+  <label for="em">Почта</label><input id="em" type="email" autocomplete="username" inputmode="email">
+  <label for="pw">Пароль</label><input id="pw" type="password" autocomplete="current-password">
+  <button id="in" style="width:100%">Войти</button><p id="msg"></p>
+</div>
+<div id="app" hidden><div id="view"></div></div>
+</main>
+<div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.9/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+const C=window.TAUFIK_CONFIG,U=C.SUPABASE_URL,K=C.SUPABASE_KEY,$=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const money=v=>Number(v||0).toLocaleString("ru-RU")+" ₸";
+const fdt=d=>new Date(d).toLocaleString("ru-RU",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+/* ===== авторизация: штатная сессия Supabase Auth (persistSession + autoRefreshToken) ===== */
+let S=null,outing=false;  // S — лишь «слепок» текущей сессии для запросов: {a: access_token, m: почта}
+const sbc=window.supabase?window.supabase.createClient(U,K,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}}):null;
+const setS=s=>{S=s&&s.access_token?{a:s.access_token,m:(s.user&&s.user.email)||""}:null};
+const netErr=e=>!!e&&(e.name=="AuthRetryableFetchError"||e.status===0||/failed to fetch|network|load failed/i.test(e.message||""));
+const wipe=()=>{try{Object.keys(localStorage).filter(k=>/^sb-.+-auth-token/.test(k)||k=="tfs").forEach(k=>localStorage.removeItem(k))}catch(e){}};
+function drop(){S=null;OL=[];BL=[];cnt={or:null,bk:null};back=null;pwReset();$("view").innerHTML=""}
+/* полный выход: сервер отзывает токен этого устройства, локальная сессия стирается в любом случае (даже без связи) */
+async function logout(msg){if(outing)return;outing=true;
+  try{if(sbc)await sbc.auth.signOut({scope:"local"})}catch(e){}
+  wipe();drop();outing=false;start();if(msg)$("msg").textContent=msg}
+/* перед каждым запросом: getSession сам обновляет токен, если он истёк; при обрыве связи сессию не сбрасываем */
+async function fresh(){const {data,error}=await sbc.auth.getSession();
+  if(data&&data.session){setS(data.session);return}
+  if(netErr(error))throw new Error("offline");
+  await logout("Сессия завершена. Войдите снова");throw 0}
+async function api(path,o={},again=1){await fresh();
+  const r=await fetch(U+"/rest/v1/"+path,{...o,headers:{apikey:K,Authorization:"Bearer "+S.a,"Content-Type":"application/json",...(o.headers||{})}});
+  if(r.status===401){
+    if(again){const {data,error}=await sbc.auth.refreshSession();if(data&&data.session){setS(data.session);return api(path,o,0)}if(netErr(error))throw new Error("offline")}
+    await logout("Сессия завершена. Войдите снова");throw 0}
+  if(!r.ok){const t=await r.text();throw new Error(t)}
+  return r.status===204?null:r.json().catch(()=>null)}
+if(sbc)sbc.auth.onAuthStateChange((ev,ses)=>{setS(ses);  // только синхронно: вход/выход в другой вкладке, обновление токена
+  if(ev=="SIGNED_OUT"&&!outing){wipe();drop();start();$("msg").textContent="Сессия завершена. Войдите снова"}});
+function toast(t,e){const x=$("toast");x.textContent=t;x.className="on"+(e?" e":"");clearTimeout(toast.t);toast.t=setTimeout(()=>x.className="",2600)}
+const fail=e=>{console.error(e);toast("Не удалось сохранить. Проверьте данные и связь.",1)};
+
+/* фото: сжимаем на устройстве и грузим в Storage (только админ) */
+async function shrink(file){let src,w,h,u;
+  try{src=await createImageBitmap(file,{imageOrientation:"from-image"});w=src.width;h=src.height}
+  catch(e){u=URL.createObjectURL(file);src=await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>no(new Error("decode"));im.src=u});w=src.naturalWidth;h=src.naturalHeight}
+  try{if(!w||!h)throw new Error("size");const k=Math.min(1,1600/Math.max(w,h)),cv=document.createElement("canvas");cv.width=Math.max(1,Math.round(w*k));cv.height=Math.max(1,Math.round(h*k));
+    const cx=cv.getContext("2d");cx.fillStyle="#111";cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(src,0,0,cv.width,cv.height);
+    const blob=await new Promise(r=>cv.toBlob(r,"image/jpeg",.85));if(!blob)throw new Error("blob");return blob}
+  finally{if(u)URL.revokeObjectURL(u);if(src&&src.close)src.close()}}
+async function putBlob(blob){await fresh();
+  const name=Date.now()+"-"+Math.random().toString(36).slice(2,8)+".jpg";
+  const r=await fetch(U+"/storage/v1/object/site-media/"+name,{method:"POST",headers:{apikey:K,Authorization:"Bearer "+S.a,"Content-Type":"image/jpeg"},body:blob});
+  if(!r.ok)throw new Error("upload");return{name,url:U+"/storage/v1/object/public/site-media/"+name}}
+const upload=async file=>(await putBlob(await shrink(file))).url;
+/* удаление только что загруженного файла, если блюдо не удалось сохранить (ошибки молча игнорируем) */
+async function rmFile(name){try{await fresh();await fetch(U+"/storage/v1/object/site-media/"+name,{method:"DELETE",headers:{apikey:K,Authorization:"Bearer "+S.a}})}catch(e){}}
+
+/* фото блюда: текущее / новое (предпросмотр до сохранения) / удалить */
+const PW={cur:"",blob:null,prev:"",del:false};
+function pwReset(u){if(PW.prev)URL.revokeObjectURL(PW.prev);PW.cur=u||"";PW.blob=null;PW.prev="";PW.del=false}
+const pwDirty=()=>!!(PW.blob||PW.del);
+function pwRender(){const e=$("i_pw");if(!e)return;
+  const has=PW.blob||(!PW.del&&PW.cur),src=PW.blob?PW.prev:PW.del?"":PW.cur,
+  st=PW.blob?["Новое фото — ещё не сохранено","b-new"]:PW.del?["Фото будет удалено после сохранения","b-hidden"]:PW.cur?["Текущее фото","b-visible"]:["Фото не задано",""];
+  e.innerHTML='<span class="badge '+st[1]+'">'+st[0]+'</span>'
+  +(src?'<img class="ph" src="'+esc(src)+'" alt="Фото блюда" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><div class="phx" hidden>Не удалось показать фото</div>'
+    :'<div class="phx">'+(PW.del?"Фото будет убрано. На сайте останется стандартное, если оно есть.":"Фото не загружено. На сайте будет стандартное, если оно есть.")+'</div>')
+  +'<div class="row"><button type="button" class="g" data-pw="pick">'+(has?"Заменить фото":"Выбрать фото")+'</button>'
+  +(has?'<button type="button" class="no" data-pw="del">Удалить фото</button>':"")
+  +((PW.blob||PW.del)&&PW.cur?'<button type="button" class="g" data-pw="undo">Вернуть текущее</button>':"")+'</div>'}
+function pwAct(a){
+  if(a=="pick")return $("i_f").click();
+  if(PW.prev)URL.revokeObjectURL(PW.prev);PW.prev="";
+  if(a=="del"){PW.blob=null;PW.del=!!PW.cur}
+  if(a=="undo"){PW.blob=null;PW.del=false}
+  pwRender()}
+
+const IC={or:"M6 8h12l-1 12H7L6 8zM9 8a3 3 0 016 0",bk:"M7 3v3M17 3v3M4 8h16M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z",mn:"M7 3v8M5 3v5a2 2 0 004 0V3M7 11v10M17 3c-2 2-2 6 0 8v10",
+si:"M12 21a9 9 0 100-18 9 9 0 000 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",pr:"M20 12l-8 8-9-9V3h8l9 9zM7.5 7.5h.01",cl:"M12 11a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0",
+st:"M9 11a3 3 0 100-6 3 3 0 000 6zM3 20a6 6 0 0112 0M16 5a3 3 0 010 6M18 14a6 6 0 013 6",tb:"M4 9h16M7 9v10M17 9v10M3 9l2-4h14l2 4",dl:"M2 7h11v9H2zM13 10h4l4 3v3h-8M6 19a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM17 19a1.5 1.5 0 100-3 1.5 1.5 0 000 3z",
+pa:"M3 6h18v12H3zM3 10h18",hr:"M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2",rv:"M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3l-5.5 2.9 1-6.2L3 9.6l6.2-.9z",
+an:"M5 20V11M12 20V4M19 20v-7",nt:"M6 16v-5a6 6 0 0112 0v5l2 2H4l2-2zM10 21h4",se:"M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6"};
+const ico=k=>'<svg viewBox="0 0 24 24"><path d="'+IC[k]+'"/></svg>';
+// id, название, описание, готов ли раздел
+const SEC=[["or","Заказы","Новые заказы и статусы",1],["bk","Бронирования","Заявки гостей и статусы",1],["mn","Меню","Блюда, цены, фото, порядок",1],["si","Главная страница","Тексты, фото, блоки сайта",1],
+["pr","Акции","Публикация и сроки",1],["cl","Клиенты","Гости и их заявки",1],["st","Персонал","Telegram-уведомления",1],["tb","Столы","Не реализовано",0],
+["dl","Доставка","Условия для сайта",1],["pa","Оплата","Ссылка Kaspi",1],["hr","График работы","Часы для сайта",1],["rv","Отзывы","Не реализовано",0],
+["an","Аналитика","Заказы и брони в цифрах",1],["nt","Уведомления","Очередь Telegram",1],["se","Настройки","Контакты ресторана",1]];
+const sec=id=>SEC.find(s=>s[0]==id);
+let back=null,cnt={or:null,bk:null};
+
+function view(h,title,sub,bk){back=bk||home;
+  $("view").innerHTML='<div class="head"><button class="g sm" data-act="back">‹ Назад</button></div><h2 style="font-size:28px">'+esc(title)+'</h2><p class="sub">'+esc(sub||"")+'</p>'+h;scrollTo(0,0)}
+const wait='<p class="mu">Загрузка…</p>',failH='<p class="err">Не удалось загрузить. Проверьте связь и права доступа.</p>';
+const fld=(id,l,v,a)=>'<label for="'+id+'">'+l+'</label><input id="'+id+'" '+(a||"")+' value="'+esc(v)+'">';
+const area=(id,l,v,a)=>'<label for="'+id+'">'+l+'</label><textarea id="'+id+'" '+(a||"")+'>'+esc(v)+'</textarea>';
+const chk=(id,l,v)=>'<label class="chk"><input type="checkbox" id="'+id+'"'+(v?" checked":"")+'>'+l+'</label>';
+const val=id=>$(id).value.trim();
+const photoF=(id,url)=>'<label>Фото</label><img class="ph" id="'+id+'_p" '+(url?'src="'+esc(url)+'"':'hidden')+' alt=""><input type="file" id="'+id+'" accept="image/*" data-photo="'+id+'" data-url="'+esc(url||"")+'">';
+
+/* ===== главная ===== */
+const GRT=()=>{const h=new Date().getHours();return h<5?"Доброй ночи":h<12?"Доброе утро":h<18?"Добрый день":"Добрый вечер"};
+async function home(){back=null;
+  const dt=new Date().toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"});
+  $("view").innerHTML='<div class="top"><div><h1 class="hello">'+GRT()+',<br><em>TAUFIK</em></h1><div class="date">'+dt+'</div></div><div class="me">'+esc(S&&S.m||"Администратор")+'<br><button class="g sm" data-act="out" style="margin-top:8px">Выйти</button></div></div>'
+  +'<div class="grid">'+SEC.map((s,i)=>'<button class="tile'+(i<2?" big":"")+(s[3]?"":" off")+'" data-sec="'+s[0]+'">'+ico(s[0])+((s[0]=="or"||s[0]=="bk")?'<i class="n" id="n_'+s[0]+'" hidden></i>':"")+'<b>'+s[1]+'</b><span>'+s[2]+'</span></button>').join("")+'</div>';
+  badges();scrollTo(0,0)}
+function badges(){["or","bk"].forEach(k=>{const e=$("n_"+k);if(e&&cnt[k]!=null){e.textContent=cnt[k];e.hidden=!cnt[k]}})}
+async function poll(){if(!S)return;
+  try{const o=await api("orders?select=id&status=eq.new"),b=await api("bookings?select=id&status=eq.new");
+    if(cnt.or!=null&&o.length>cnt.or)toast("Новый заказ");if(cnt.bk!=null&&b.length>cnt.bk)toast("Новая бронь");
+    cnt.or=o.length;cnt.bk=b.length;if(!back)badges()}catch(e){}}
+setInterval(()=>{if(!document.hidden)poll()},20000);
+
+function open(id){const s=sec(id);
+  if(!s[3])return view('<div class="card"><b>Раздел не реализован</b><p class="mu">Для него в базе пока нет данных. Он появится, когда будет добавлена нужная таблица и логика. Сейчас здесь ничего не сохраняется.</p></div>',s[1],s[2]);
+  view(wait,s[1],s[2]);
+  ({or:orders,bk:bks,mn:menu,si:site,pr:promos,cl:clients,st:staff,dl:()=>kv("dl","Доставка","Текст для сайта",[["delivery","Условия доставки","area"]]),
+  pa:()=>kv("pa","Оплата","Ссылка Kaspi для оформления заказа",[["kaspi_url","Ссылка Kaspi (https://pay.kaspi.kz/...)","input","kaspi"]]),
+  hr:()=>kv("hr","График работы","Показывается в подвале сайта",[["hours","Часы работы","area"]]),
+  se:()=>kv("se","Настройки","Контакты ресторана",[["phone","Телефон WhatsApp (например 77787421169)","input","phone"],["address","Адрес","input"],["instagram","Instagram (https://…)","input","url"],["telegram","Telegram (https://…)","input","url"]]),
+  an:analytics,nt:notes}[id])().catch(e=>{if(e)$("view").lastElementChild.outerHTML=failH})}
+
+/* ===== простые настройки (таблица settings) ===== */
+async function kv(id,title,sub,F){const L=await api("settings?select=key,value"),m={};L.forEach(x=>m[x.key]=x.value);
+  view('<div class="card">'+F.map(f=>f[2]=="area"?area("s_"+f[0],f[1],m[f[0]]):fld("s_"+f[0],f[1],m[f[0]],f[3]=="phone"?'type="tel" inputmode="tel"':f[3]?'inputmode="url"':"")).join("")
+  +'<button id="sv">Сохранить</button></div>'+(id=="dl"?'<p class="mu">Зоны и стоимость доставки по районам пока не реализованы: сейчас доступен только текст для сайта.</p>':id=="pa"?'<p class="mu">Ссылка сумму не передаёт: клиент вводит её вручную. Это ограничение Kaspi.</p>':""),title,sub);
+  $("sv").onclick=async()=>{try{const rows=[];
+    for(const f of F){let v=val("s_"+f[0]);
+      if(f[3]=="phone"){v=v.replace(/\D/g,"");if(v&&(v.length<10||v.length>15))return toast("Телефон: от 10 до 15 цифр",1)}
+      if(f[3]=="url"&&v&&!/^https:\/\/\S+$/.test(v))return toast("Ссылка должна начинаться с https://",1);
+      if(f[3]=="kaspi"&&v&&!/^https:\/\/pay\.kaspi\.kz\/\S+$/.test(v))return toast("Нужна ссылка вида https://pay.kaspi.kz/…",1);
+      if(v.length>600)return toast("Слишком длинный текст",1);rows.push({key:f[0],value:v})}
+    await api("settings",{method:"POST",headers:{Prefer:"resolution=merge-duplicates"},body:JSON.stringify(rows)});toast("Сохранено. Сайт обновится в течение минуты")}catch(e){fail(e)}}}
+
+/* ===== заказы ===== */
+const OS={new:"Новый",confirmed:"Принят",cooking:"Готовится",ready:"Готов",delivering:"В доставке",completed:"Завершён",cancelled:"Отменён"};
+const NX=o=>({new:["confirmed","Принять"],confirmed:["cooking","Начать готовку"],cooking:["ready","Готово"],ready:o.fulfillment=="delivery"?["delivering","Передан курьеру"]:["completed","Выдан гостю"],delivering:["completed","Доставлен"]})[o.status];
+const PS={unpaid:"Не оплачен",check:"Проверить оплату",paid:"Оплачен"};
+let ot="new",OL=[];
+async function orders(load=1){if(load||!OL.length)OL=await api("orders?select=*,order_items(*)&order=created_at.desc&limit=200");
+  const act=o=>["new","confirmed","cooking","ready","delivering"].includes(o.status),L=OL.filter(o=>ot=="all"||(ot=="new"?o.status=="new":ot=="work"?act(o)&&o.status!="new":!act(o)));
+  const T=[["new","Новые"],["work","В работе"],["done","Завершённые"],["all","Все"]];
+  view('<div class="tabs">'+T.map(x=>'<button data-ot="'+x[0]+'" class="'+(ot==x[0]?"on":"")+'">'+x[1]+'</button>').join("")+'</div>'
+  +(L.length?L.map(o=>{const nx=NX(o);return '<div class="card"><span class="badge b-'+o.status+'">'+OS[o.status]+'</span> <span class="badge">'+(o.fulfillment=="delivery"?"Доставка":"Самовывоз")+'</span> <span class="badge b-'+(o.payment_status=="paid"?"paid":o.payment_status=="check"?"check":"")+'">'+PS[o.payment_status]+'</span>'
+    +'<div class="row" style="margin-top:8px"><span class="code" style="font-size:20px">'+esc(o.code)+'</span><span class="sp"></span><span class="mu">'+fdt(o.created_at)+'</span></div>'
+    +'<div style="margin-top:6px"><b>'+esc(o.customer_name)+'</b> · <a href="tel:'+esc(o.customer_phone)+'">'+esc(o.customer_phone)+'</a></div>'
+    +(o.address?'<div class="mu">'+esc(o.address)+'</div>':"")+(o.comment?'<div class="mu">«'+esc(o.comment)+'»</div>':"")
+    +'<div class="sep"></div>'+(o.order_items||[]).map(i=>'<div class="kv"><span>'+esc(i.item_name)+' × '+i.qty+'</span><span>'+(i.price!=null?money(i.price*i.qty):"")+'</span></div>').join("")
+    +'<div class="kv"><b>Итого</b><b>'+money(o.total)+'</b></div>'
+    +'<div class="row">'+(nx?'<button class="ok" data-os="'+nx[0]+'" data-id="'+o.id+'">'+nx[1]+'</button>':"")
+    +(o.payment_status!="paid"&&o.status!="cancelled"?'<button class="g" data-ps="paid" data-id="'+o.id+'">Оплата получена</button>':"")
+    +(act(o)?'<button class="no" data-os="cancelled" data-id="'+o.id+'">Отменить</button>':"")+'</div></div>'}).join("")
+    :'<p class="mu">Здесь пока пусто. Заказы появятся, когда гости оформят их на сайте.</p>'),"Заказы","Доставка и самовывоз");poll()}
+
+/* ===== бронирования ===== */
+const BS={new:"Новая",confirmed:"Подтверждена",declined:"Отклонена",cancelled:"Отменена"};
+let bt="new",BL=[];
+async function bks(load=1){if(load||!BL.length)BL=await api("bookings?select=*&order=booking_date.asc,booking_time.asc");
+  const L=BL.filter(b=>bt=="all"||b.status==bt),T=[["new","Новые"],["confirmed","Подтверждённые"],["all","Все"]];
+  view('<div class="tabs">'+T.map(x=>'<button data-bt="'+x[0]+'" class="'+(bt==x[0]?"on":"")+'">'+x[1]+'</button>').join("")+'</div>'
+  +(L.length?L.map(b=>{const d=new Date(b.booking_date+"T00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"short",weekday:"short"});
+    return '<div class="card"><span class="badge b-'+esc(b.status)+'">'+esc(BS[b.status]||b.status)+'</span> <span class="mu">'+esc(b.code)+'</span>'
+    +'<div style="font-size:18px;margin-top:6px"><b>'+d+', '+String(b.booking_time).slice(0,5)+'</b> · '+esc(b.guests)+' гост.</div>'
+    +'<div>'+esc(b.guest_name)+' · <a href="tel:'+esc(b.guest_phone)+'">'+esc(b.guest_phone)+'</a></div>'+(b.comment?'<div class="mu">'+esc(b.comment)+'</div>':"")
+    +'<div class="row">'+(b.status!="confirmed"?'<button class="ok" data-bs="confirmed" data-id="'+esc(b.id)+'">Подтвердить</button>':"")
+    +(b.status=="new"?'<button class="no" data-bs="declined" data-id="'+esc(b.id)+'">Отклонить</button>':"")
+    +(b.status=="confirmed"?'<button class="no" data-bs="cancelled" data-id="'+esc(b.id)+'">Отменить</button>':"")+'</div></div>'}).join(""):'<p class="mu">Здесь пока пусто.</p>'),"Бронирования","Гость увидит статус на странице проверки брони");poll()}
+
+/* ===== меню ===== */
+const IS={visible:"Показано",hidden:"Скрыто",unavailable:"Нет в наличии"};
+async function swap(table,L,i,d){const j=i+d;if(j<0||j>=L.length)return;const a=L.slice();[a[i],a[j]]=[a[j],a[i]];
+  for(let k=0;k<a.length;k++)if(a[k].sort_order!==k)await api(table+"?id=eq."+a[k].id,{method:"PATCH",body:JSON.stringify({sort_order:k})})}
+async function menu(){const [cs,is]=await Promise.all([api("menu_categories?select=*&order=sort_order.asc"),api("menu_items?select=category_id,status")]);
+  view('<button data-act="newcat" style="width:100%;margin-bottom:14px">+ Новая категория</button>'
+  +(cs.length?cs.map((c,i)=>{const n=is.filter(x=>x.category_id==c.id).length;return '<div class="card"><div class="li">'+(c.image_url?'<img class="thumb" src="'+esc(c.image_url)+'" alt="">':"")+'<div class="t"><b>'+esc(c.title)+'</b><span class="mu">'+n+' блюд</span> '+(c.is_visible?"":'<span class="badge b-hidden">Скрыта</span>')+'</div></div>'
+    +'<div class="row"><button class="sm" data-cat="'+c.id+'">Блюда</button><button class="g sm" data-editcat="'+c.id+'">Изменить</button><span class="sp"></span><button class="g sm" data-mvc="'+i+'" data-d="-1" aria-label="Выше">↑</button><button class="g sm" data-mvc="'+i+'" data-d="1" aria-label="Ниже">↓</button></div></div>'}).join(""):'<p class="mu">Категорий пока нет.</p>'),"Меню","Категории и блюда сайта");
+  menu.cs=cs}
+async function catForm(id){const c=id?(await api("menu_categories?id=eq."+id+"&select=*"))[0]:{title:"",image_url:"",is_visible:true};
+  view('<div class="card">'+fld("c_t","Название",c.title,'maxlength="80"')+photoF("c_img",c.image_url)+chk("c_v","Показывать на сайте",c.is_visible)+'<div class="row"><button id="c_s">Сохранить</button>'+(id?'<button class="no" id="c_d">Удалить</button>':"")+'</div></div>',id?"Категория":"Новая категория","",()=>open("mn"));
+  $("c_s").onclick=async()=>{const t=val("c_t");if(!t)return toast("Введите название",1);
+    try{const b={title:t,image_url:$("c_img").dataset.url||null,is_visible:$("c_v").checked};
+      if(id)await api("menu_categories?id=eq."+id,{method:"PATCH",body:JSON.stringify(b)});else await api("menu_categories",{method:"POST",body:JSON.stringify({...b,sort_order:(menu.cs||[]).length})});
+      toast("Сохранено");open("mn")}catch(e){fail(e)}};
+  if(id)$("c_d").onclick=async()=>{if(!confirm("Удалить категорию вместе со всеми её блюдами? Это нельзя отменить."))return;try{await api("menu_categories?id=eq."+id,{method:"DELETE"});toast("Удалено");open("mn")}catch(e){fail(e)}}}
+async function items(cid){const [c,L]=await Promise.all([api("menu_categories?id=eq."+cid+"&select=*"),api("menu_items?category_id=eq."+cid+"&select=*&order=sort_order.asc")]);items.L=L;items.c=cid;
+  view('<button data-newitem="'+cid+'" style="width:100%;margin-bottom:14px">+ Новое блюдо</button>'+(L.length?L.map((x,i)=>'<div class="card"><div class="li">'+(x.image_url?'<img class="thumb" src="'+esc(x.image_url)+'" alt="">':"")+'<div class="t"><b>'+esc(x.name)+'</b><span class="mu">'+(x.price!=null?money(x.price):"цена не указана")+'</span> <span class="badge b-'+x.status+'">'+IS[x.status]+'</span></div></div>'
+    +'<div class="row"><button class="g sm" data-item="'+x.id+'">Изменить</button><span class="sp"></span><button class="g sm" data-mvi="'+i+'" data-d="-1" aria-label="Выше">↑</button><button class="g sm" data-mvi="'+i+'" data-d="1" aria-label="Ниже">↓</button></div></div>').join(""):'<p class="mu">В категории пока нет блюд.</p>'),c[0].title,"Блюда категории",()=>open("mn"))}
+async function itemForm(id,cid){const [cs,r]=await Promise.all([api("menu_categories?select=id,title&order=sort_order.asc"),id?api("menu_items?id=eq."+id+"&select=*"):Promise.resolve([{category_id:cid,name:"",price:"",tagline:"",description:"",ingredients:"",image_url:"",status:"visible"}])]),x=r[0];pwReset(x.image_url);
+  view('<div class="card">'+fld("i_n","Название",x.name,'maxlength="120"')+'<label for="i_c">Категория</label><select id="i_c">'+cs.map(c=>'<option value="'+c.id+'"'+(c.id==x.category_id?" selected":"")+'>'+esc(c.title)+'</option>').join("")+'</select>'
+  +fld("i_p","Цена, ₸ (пусто — «уточняйте»)",x.price??"",'type="number" inputmode="numeric" min="0" step="50"')+fld("i_t","Короткая подпись",x.tagline||"",'maxlength="160"')+area("i_d","Описание",x.description||"",'maxlength="1000"')+fld("i_i","Состав (через запятую)",x.ingredients||"")
+  +'<label>Фото блюда</label><div class="pw" id="i_pw"></div><input class="vh" type="file" id="i_f" accept="image/*" data-pwin="1" tabindex="-1" aria-hidden="true">'+'<label for="i_s">Статус</label><select id="i_s">'+Object.keys(IS).map(k=>'<option value="'+k+'"'+(k==x.status?" selected":"")+'>'+IS[k]+'</option>').join("")+'</select>'
+  +'<div class="row"><button id="i_save">Сохранить</button>'+(id?'<button class="no" id="i_del">Удалить</button>':"")+'</div></div>',id?"Блюдо":"Новое блюдо","",()=>{if(pwDirty()&&!confirm("Фото не сохранено. Выйти без сохранения?"))return;pwReset();items(x.category_id)});
+  pwRender();
+  $("i_save").onclick=async()=>{const n=val("i_n"),p=val("i_p");if(!n)return toast("Введите название",1);
+    if(p!==""&&(!/^\d+$/.test(p)||+p>10000000))return toast("Цена — целое число, не меньше 0",1);
+    const b={name:n,category_id:$("i_c").value,price:p===""?null:+p,tagline:val("i_t")||null,description:val("i_d")||null,ingredients:val("i_i")||null,image_url:PW.del?null:(PW.cur||null),status:$("i_s").value},sb=$("i_save");let up=null;sb.disabled=true;
+    try{if(PW.blob){toast("Загружаем фото…");up=await putBlob(PW.blob);b.image_url=up.url}
+      if(id)await api("menu_items?id=eq."+id,{method:"PATCH",body:JSON.stringify(b)});else{const n0=await api("menu_items?category_id=eq."+b.category_id+"&select=id");b.sort_order=n0.length;await api("menu_items",{method:"POST",body:JSON.stringify(b)})}
+      pwReset();toast("Сохранено. Сайт обновится в течение минуты");items(b.category_id)}
+    catch(e){if(up)rmFile(up.name);sb.disabled=false;if(e&&e.message=="upload")toast("Не удалось загрузить фото. Блюдо не сохранено — проверьте связь и права доступа.",1);else fail(e)}};
+  if(id)$("i_del").onclick=async()=>{if(!confirm("Удалить блюдо «"+x.name+"»?"))return;try{await api("menu_items?id=eq."+id,{method:"DELETE"});pwReset();toast("Удалено");items(x.category_id)}catch(e){fail(e)}}}
+
+/* ===== главная страница сайта ===== */
+const TXT=[["hero_subtitle","Надпись над названием","Восточная кухня"],["hero_slogan","Слоган","Вкус Востока. Искусство гостеприимства"],["intro_eyebrow","Подзаголовок блока блюд","TAUFIK · фирменные блюда"],["intro_text","Вводный текст","Здесь лапшу тянут для лагмана, мясо жарят на мангале, а китайские блюда готовят так, как любят в Центральной Азии."],["booking_hint","Подпись у кнопки брони","Дата, время, гости · стол подтвердит администратор"],["footer_text","Текст внизу сайта","© TAUFIK · Вкус Востока. Искусство гостеприимства"]];
+async function site(){const L=await api("site_content?select=key,value"),m={};L.forEach(x=>m[x.key]=x.value);
+  view('<div class="card"><h3 style="margin-bottom:12px">Тексты</h3>'+TXT.map(t=>t[0]=="intro_text"?area("t_"+t[0],t[1],m[t[0]]||t[2],'maxlength="600"'):fld("t_"+t[0],t[1],m[t[0]]||t[2],'maxlength="300"')).join("")
+  +'</div><div class="card"><h3 style="margin-bottom:6px">Фото на первом экране</h3><p class="mu">Три кадра, которые сменяют друг друга. Пусто — остаётся стандартное фото.</p>'+[1,2,3].map(n=>photoF("h_"+n,m["hero_image_"+n])).join("")
+  +'</div><div class="card"><h3 style="margin-bottom:10px">Блоки</h3>'+chk("b_f","Показывать блок «Халяль · Лагманы · Мангал»",m.block_features!="0")+chk("b_p","Показывать акции (если есть опубликованные)",m.block_promos!="0")
+  +'<button id="sv">Сохранить всё</button></div>',"Главная страница","Тексты, фото и блоки публичного сайта");
+  $("sv").onclick=async()=>{try{const rows=TXT.map(t=>{let v=val("t_"+t[0]);if(v==t[2])v="";return{key:t[0],value:v}});
+    [1,2,3].forEach(n=>rows.push({key:"hero_image_"+n,value:$("h_"+n).dataset.url||""}));rows.push({key:"block_features",value:$("b_f").checked?"1":"0"},{key:"block_promos",value:$("b_p").checked?"1":"0"});
+    await api("site_content",{method:"POST",headers:{Prefer:"resolution=merge-duplicates"},body:JSON.stringify(rows)});toast("Сохранено. Сайт обновится в течение минуты")}catch(e){fail(e)}}}
+
+/* ===== акции ===== */
+const loc=d=>{if(!d)return"";const x=new Date(d),p=n=>String(n).padStart(2,"0");return x.getFullYear()+"-"+p(x.getMonth()+1)+"-"+p(x.getDate())+"T"+p(x.getHours())+":"+p(x.getMinutes())};
+function pst(p){const n=Date.now();return !p.is_published?["Черновик","hidden"]:p.starts_at&&new Date(p.starts_at)>n?["Ещё не началась","check"]:p.ends_at&&new Date(p.ends_at)<n?["Закончилась","cancelled"]:["Идёт сейчас","visible"]}
+async function promos(){const L=await api("promotions?select=*&order=sort_order.asc,created_at.desc");promos.L=L;
+  view('<button data-act="newpromo" style="width:100%;margin-bottom:14px">+ Новая акция</button>'+(L.length?L.map(p=>{const s=pst(p);return '<div class="card"><span class="badge b-'+s[1]+'">'+s[0]+'</span><div style="font-size:18px;margin:6px 0"><b>'+esc(p.title)+'</b></div>'+(p.ends_at?'<div class="mu">До '+fdt(p.ends_at)+'</div>':"")+'<div class="row"><button class="g sm" data-promo="'+p.id+'">Изменить</button><button class="g sm" data-pub="'+p.id+'">'+(p.is_published?"Отключить":"Опубликовать")+'</button></div></div>'}).join(""):'<p class="mu">Акций пока нет.</p>'),"Акции","Опубликованные акции видны на сайте")}
+async function promoForm(id){const p=id?(await api("promotions?id=eq."+id+"&select=*"))[0]:{title:"",description:"",conditions:"",image_url:"",starts_at:"",ends_at:"",is_published:false};
+  view('<div class="card">'+fld("p_t","Название",p.title,'maxlength="120"')+area("p_d","Описание",p.description||"",'maxlength="1000"')+area("p_c","Условия",p.conditions||"",'maxlength="1000"')+photoF("p_img",p.image_url)
+  +fld("p_a","Начало",loc(p.starts_at),'type="datetime-local"')+fld("p_b","Окончание",loc(p.ends_at),'type="datetime-local"')+chk("p_on","Опубликована на сайте",p.is_published)
+  +'<div class="row"><button id="p_s">Сохранить</button>'+(id?'<button class="no" id="p_x">Удалить</button>':"")+'</div></div>',id?"Акция":"Новая акция","",()=>open("pr"));
+  $("p_s").onclick=async()=>{const t=val("p_t"),a=val("p_a"),b=val("p_b");if(!t)return toast("Введите название",1);if(a&&b&&new Date(b)<new Date(a))return toast("Окончание раньше начала",1);
+    const body={title:t,description:val("p_d")||null,conditions:val("p_c")||null,image_url:$("p_img").dataset.url||null,starts_at:a?new Date(a).toISOString():null,ends_at:b?new Date(b).toISOString():null,is_published:$("p_on").checked};
+    try{if(id)await api("promotions?id=eq."+id,{method:"PATCH",body:JSON.stringify(body)});else await api("promotions",{method:"POST",body:JSON.stringify(body)});toast("Сохранено");open("pr")}catch(e){fail(e)}};
+  if(id)$("p_x").onclick=async()=>{if(!confirm("Удалить акцию?"))return;try{await api("promotions?id=eq."+id,{method:"DELETE"});toast("Удалено");open("pr")}catch(e){fail(e)}}}
+
+/* ===== клиенты, персонал, аналитика, уведомления ===== */
+async function clients(){const [B,O]=await Promise.all([api("bookings?select=guest_name,guest_phone,status,booking_date&order=booking_date.desc"),api("orders?select=customer_name,customer_phone,status,total,created_at&order=created_at.desc")]),M={};
+  const get=(n,p,d)=>{const k=String(p).replace(/\D/g,"")||n;return M[k]||(M[k]={n,p,b:0,o:0,sum:0,last:d})};
+  B.forEach(b=>{get(b.guest_name,b.guest_phone,b.booking_date).b++});O.forEach(o=>{const c=get(o.customer_name,o.customer_phone,o.created_at.slice(0,10));c.o++;if(o.status=="completed")c.sum+=o.total});
+  const A=Object.values(M);view(A.length?A.map(c=>'<div class="card"><b>'+esc(c.n)+'</b><div><a href="tel:'+esc(c.p)+'">'+esc(c.p)+'</a></div><div class="mu">Броней: '+c.b+' · заказов: '+c.o+(c.sum?' · на '+money(c.sum):"")+' · последний контакт: '+esc(c.last)+'</div></div>').join(""):'<p class="mu">Клиентов пока нет.</p>',"Клиенты","Собраны из броней и заказов")}
+async function staff(){const L=await api("staff_telegram?select=*&order=created_at.asc");
+  view('<div class="card"><b>Подключить сотрудника</b><p class="mu">Создайте код и отправьте его боту <b>@TaufikAgentBot</b> с телефона сотрудника.</p><button id="mk">Создать код</button><div id="kc"></div></div>'
+  +(L.length?L.map(s=>'<div class="card">'+esc(s.display_name||s.chat_id)+' <span class="badge b-'+(s.active?"visible":"hidden")+'">'+(s.active?"получает":"отключён")+'</span>'+(s.active?'<div class="row"><button class="g sm" data-off="'+esc(s.chat_id)+'">Отключить</button></div>':"")+'</div>').join(""):'<p class="mu">Пока никто не подключён.</p>'),"Персонал","Кто получает заявки в Telegram")}
+async function analytics(){const [O,B,I]=await Promise.all([api("orders?select=status,total"),api("bookings?select=status"),api("order_items?select=item_name,qty,orders!inner(status)&orders.status=neq.cancelled")]);
+  const cn=(L,s)=>L.filter(x=>x.status==s).length,rev=O.filter(o=>o.status=="completed").reduce((s,o)=>s+o.total,0),done=cn(O,"completed"),top={};
+  I.forEach(i=>top[i.item_name]=(top[i.item_name]||0)+i.qty);const T=Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,5),mx=T.length?T[0][1]:1;
+  view('<div class="card"><h3>Заказы</h3><div class="kv"><span>Всего</span><b>'+O.length+'</b></div><div class="kv"><span>Новых</span><b>'+cn(O,"new")+'</b></div><div class="kv"><span>Завершено</span><b>'+done+'</b></div><div class="kv"><span>Выручка по завершённым</span><b>'+money(rev)+'</b></div><div class="kv"><span>Средний чек</span><b>'+(done?money(Math.round(rev/done)):"—")+'</b></div></div>'
+  +'<div class="card"><h3>Бронирования</h3><div class="kv"><span>Всего</span><b>'+B.length+'</b></div><div class="kv"><span>Новых</span><b>'+cn(B,"new")+'</b></div><div class="kv"><span>Подтверждено</span><b>'+cn(B,"confirmed")+'</b></div><div class="kv"><span>Отклонено / отменено</span><b>'+(cn(B,"declined")+cn(B,"cancelled"))+'</b></div></div>'
+  +'<div class="card"><h3>Популярные блюда</h3>'+(T.length?T.map(t=>'<div style="margin-top:10px"><div class="kv"><span style="color:#fff">'+esc(t[0])+'</span><b>'+t[1]+'</b></div><div class="bar"><i style="width:'+Math.round(t[1]/mx*100)+'%"></i></div></div>').join(""):'<p class="mu">Данных пока нет: они появятся вместе с заказами.</p>')+'</div>',"Аналитика","Считается по данным в базе")}
+async function notes(){const L=await api("notifications_outbox?select=*&order=created_at.desc&limit=50");
+  view(L.length?L.map(n=>'<div class="card"><span class="badge b-'+(n.status=="sent"?"visible":n.status=="failed"?"failed":"check")+'">'+({sent:"Отправлено",pending:"В очереди",failed:"Ошибка"})[n.status]+'</span> <span class="mu">'+fdt(n.created_at)+'</span><div style="margin-top:6px;white-space:pre-wrap">'+esc(n.message)+'</div>'+(n.last_error?'<div class="err">'+esc(n.last_error)+'</div>':"")+'</div>').join(""):'<p class="mu">Уведомлений пока не было.</p>',"Уведомления","Очередь сообщений сотрудникам в Telegram")}
+
+/* ===== события ===== */
+$("view").onclick=async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  try{
+    if(d.act=="back")return back?back():home();
+    if(d.act=="out"){b.disabled=true;return logout()}
+    if(d.sec)return open(d.sec);
+    if(d.ot){ot=d.ot;return orders(0)}
+    if(d.bt){bt=d.bt;return bks(0)}
+    if(d.os){if(d.os=="cancelled"&&!confirm("Отменить заказ?"))return;b.disabled=true;await api("orders?id=eq."+d.id,{method:"PATCH",body:JSON.stringify({status:d.os})});toast("Статус обновлён");return orders()}
+    if(d.ps){b.disabled=true;await api("orders?id=eq."+d.id,{method:"PATCH",body:JSON.stringify({payment_status:d.ps})});toast("Оплата отмечена");return orders()}
+    if(d.bs){if(d.bs!="confirmed"&&!confirm("Изменить статус заявки: "+BS[d.bs].toLowerCase()+"?"))return;b.disabled=true;await api("bookings?id=eq."+d.id,{method:"PATCH",body:JSON.stringify({status:d.bs})});toast("Статус обновлён, гость увидит его по коду");return bks()}
+    if(d.act=="newcat")return catForm();
+    if(d.editcat)return catForm(d.editcat);
+    if(d.cat)return items(d.cat);
+    if(d.mvc){await swap("menu_categories",menu.cs,+d.mvc,+d.d);return menu()}
+    if(d.mvi){await swap("menu_items",items.L,+d.mvi,+d.d);return items(items.c)}
+    if(d.pw)return pwAct(d.pw);
+    if(d.newitem)return itemForm(null,d.newitem);
+    if(d.item)return itemForm(d.item);
+    if(d.act=="newpromo")return promoForm();
+    if(d.promo)return promoForm(d.promo);
+    if(d.pub){const p=promos.L.find(x=>x.id==d.pub);await api("promotions?id=eq."+d.pub,{method:"PATCH",body:JSON.stringify({is_published:!p.is_published})});toast(p.is_published?"Акция отключена":"Акция опубликована");return promos()}
+    if(d.off){if(!confirm("Отключить сотрудника от заявок?"))return;await api("staff_telegram?chat_id=eq."+d.off,{method:"PATCH",body:JSON.stringify({active:false})});return staff()}
+    if(b.id=="mk"){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",a=crypto.getRandomValues(new Uint8Array(8)),code=[...a].map(x=>A[x%A.length]).join("");
+      await api("staff_link_codes",{method:"POST",body:JSON.stringify({code})});$("kc").innerHTML='<div class="code">'+code+'</div><p class="mu">Отправьте код боту в Telegram. Действует 15 минут, один раз.</p>'}
+  }catch(er){if(er){b.disabled=false;fail(er)}}};
+$("view").onchange=async e=>{const f=e.target;
+  if(f.dataset.pwin){const file=f.files[0];f.value="";if(!file)return;
+    if(file.type&&!/^image\//.test(file.type)&&!/\.(heic|heif)$/i.test(file.name))return toast("Выберите файл-изображение",1);
+    toast("Обрабатываем фото…");
+    try{const bl=await shrink(file);if(!$("i_pw"))return;if(PW.prev)URL.revokeObjectURL(PW.prev);PW.blob=bl;PW.prev=URL.createObjectURL(bl);PW.del=false;pwRender();toast("Фото выбрано. Проверьте и нажмите «Сохранить»")}
+    catch(er){toast("Не удалось открыть фото. Попробуйте другое (JPG, PNG, HEIC).",1)}
+    return}
+  if(!f.dataset.photo||!f.files[0])return;
+  toast("Загружаем фото…");try{const u=await upload(f.files[0]);f.dataset.url=u;const im=$(f.dataset.photo+"_p");im.src=u;im.hidden=false;toast("Фото загружено. Нажмите «Сохранить»")}catch(er){toast("Не удалось загрузить фото (до 5 МБ, JPG/PNG)",1)}};
+
+function start(){$("boot").hidden=true;
+  if(!S){$("app").hidden=true;$("login").hidden=false;return}
+  $("login").hidden=true;$("app").hidden=false;home();poll()}
+$("in").onclick=async()=>{const bt=$("in");$("msg").textContent="";if(!sbc)return;bt.disabled=true;
+  try{const {data,error}=await sbc.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});
+    if(error||!data||!data.session){$("msg").textContent=netErr(error)?"Нет связи. Попробуйте ещё раз":"Неверная почта или пароль";return}
+    setS(data.session);$("pw").value="";start()}
+  catch(e){$("msg").textContent="Нет связи. Попробуйте ещё раз"}
+  finally{bt.disabled=false}};
+$("pw").onkeydown=e=>{if(e.key=="Enter")$("in").click()};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S)poll()});
+/* запуск: ищем сохранённую сессию; экран входа показываем только если её нет */
+async function boot(){
+  if(!sbc){$("boot").hidden=true;$("login").hidden=false;$("in").disabled=true;$("msg").textContent="Не удалось загрузить библиотеку входа. Проверьте связь и обновите страницу.";return}
+  $("boot").textContent="Загрузка…";
+  let ses=null,err=null;
+  try{const r=await sbc.auth.getSession();ses=r.data&&r.data.session;err=r.error;
+    if(!ses&&!err){ // однократный перенос сессии из прежнего формата, чтобы не просить пароль заново
+      let old=null;try{old=JSON.parse(localStorage.getItem("tfs")||"null")}catch(e){}
+      if(old&&old.r){const r2=await sbc.auth.setSession({access_token:old.a,refresh_token:old.r});ses=r2.data&&r2.data.session;err=r2.error}}
+  }catch(e){err=e}
+  if(!ses&&netErr(err)){ // нет связи: сессию не трогаем и вход не показываем
+    $("boot").innerHTML='<p>Нет связи с сервером.</p><button id="rt">Повторить</button>';$("rt").onclick=boot;return}
+  try{localStorage.removeItem("tfs")}catch(e){}
+  setS(ses);start();
+  if(S)sbc.auth.getUser().then(({error})=>{if(error&&(error.status===401||error.status===403))logout("Сессия завершена. Войдите снова")}).catch(()=>{})}
+boot();
+</script></body></html>

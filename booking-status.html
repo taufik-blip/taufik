@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Проверить бронь — TAUFIK</title>
+<style>
+:root{--bg:#141210;--card:#1f1c19;--tx:#f3ece2;--mu:#a89f93;--ac:#d9a85b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;padding:max(20px,env(safe-area-inset-top)) 18px 40px}
+main{max-width:440px;margin:0 auto}h1{font-size:22px;letter-spacing:.08em}p{color:var(--mu)}
+label{display:block;margin:16px 0 6px;font-size:14px;color:var(--mu)}
+input{width:100%;padding:14px;border-radius:12px;border:1px solid #3a342d;background:var(--card);color:var(--tx);font-size:16px}
+button{margin-top:20px;width:100%;padding:15px;border:0;border-radius:12px;background:var(--ac);color:#1a1510;font-weight:700;font-size:16px}
+.res{margin-top:22px;padding:16px;border-radius:14px;background:var(--card)}.res b{color:var(--ac)}
+a{color:var(--ac)}
+</style></head><body><main>
+<h1>TAUFIK</h1><h2 style="font-size:18px">Проверить бронь</h2>
+<p>Введите код заявки и телефон, который вы указали.</p>
+<label for="c">Код заявки</label><input id="c" maxlength="6" autocapitalize="characters" autocomplete="off">
+<label for="p">Телефон</label><input id="p" type="tel" autocomplete="tel">
+<button id="go">Проверить</button>
+<div id="r" class="res" hidden></div>
+<p style="margin-top:28px"><a href="/">← На главную</a></p>
+</main>
+<script src="/config.js"></script>
+<script>
+const ST={new:"Заявка получена, ожидает подтверждения",confirmed:"Бронь подтверждена",declined:"К сожалению, ресторан не смог подтвердить заявку",cancelled:"Бронь отменена"};
+const r=document.getElementById("r");
+const show=h=>{r.hidden=false;r.innerHTML=h};
+document.getElementById("go").onclick=async()=>{
+  const code=document.getElementById("c").value.trim(),phone=document.getElementById("p").value.trim();
+  if(!code||!phone)return show("Заполните оба поля.");
+  show("Проверяем…");
+  try{
+    const res=await fetch(window.TAUFIK_CONFIG.SUPABASE_URL+"/functions/v1/booking-status",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code,phone})});
+    if(res.status===404)return show("Заявка не найдена. Проверьте код и телефон.");
+    if(!res.ok)return show("Сервис временно недоступен. Попробуйте позже или позвоните в ресторан.");
+    const j=await res.json();
+    const d=new Date(j.date+"T00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"long",weekday:"short"});
+    show("<b>"+(ST[j.status]||j.status)+"</b><br>"+d+", "+j.time+"<br>Гостей: "+j.guests);
+  }catch(e){show("Нет связи. Попробуйте позже.")}
+};
+</script></body></html>

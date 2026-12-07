@@ -659,6 +659,50 @@ body.hc .tf-ft{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 .tf-fl{order:2;font-size:clamp(60px,19.5vw,300px);line-height:.8;letter-spacing:-.02em;color:#f2792a1a;text-align:center;margin:0 -.02em;user-select:none}
 .tf-fc p{color:#d9cfc4}
 .tf-fc h4{margin-bottom:12px}
+
+/* ===== v7: без каруселей на главной — редакционная подача блюд ===== */
+.tf-st,.tf-nv,.tf-pg,.tf-ht{display:none!important}
+/* цифры */
+.tf-f{max-width:1280px;margin:clamp(40px,6vw,70px) auto 0;grid-template-columns:1fr;gap:0}
+.tf-f li{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:18px;align-items:end;padding:22px 0;border-top:1px solid #ffffff1f;color:#9d9288}
+.tf-f li:last-child{border-bottom:1px solid #ffffff1f}
+.tf-f b{flex:none;grid-row:1/3;font:800 clamp(52px,14vw,120px)/.85 Manrope,sans-serif;letter-spacing:-.05em;color:var(--ac);margin:0}
+.tf-f span{font:italic 500 clamp(22px,5vw,34px)/1 "Cormorant Garamond",Georgia,serif;color:#f4e9dc}
+.tf-f small{font:600 13px/1.4 Manrope,sans-serif;color:#9d9288;margin-top:6px}
+@media(min-width:800px){.tf-f{grid-template-columns:repeat(3,1fr);gap:0 28px}.tf-f li{display:grid;grid-template-columns:1fr;border-bottom:1px solid #ffffff1f;padding:28px 0}.tf-f b{grid-row:auto;margin-bottom:14px}}
+/* блюда: чередующиеся крупные блоки */
+.tf-zz{position:relative;z-index:1;max-width:1280px;margin:clamp(70px,10vw,130px) auto 0;padding:0 22px;display:grid;gap:clamp(56px,9vw,120px)}
+.zz{display:grid;gap:22px;cursor:pointer;outline:0}
+.zz-ph{position:relative;aspect-ratio:4/3;border-radius:28px;overflow:hidden;background:radial-gradient(80% 70% at 50% 40%,#3a2a1e,#171412)}
+.zz-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.06);transition:transform 1.4s cubic-bezier(.2,.8,.2,1)}
+.zz.in .zz-ph img{transform:scale(1)}
+@media(hover:hover){.zz:hover .zz-ph img{transform:scale(1.05)}.zz:hover .zz-b i{transform:translateX(6px)}}
+.zz:focus-visible .zz-ph{outline:2px solid var(--ac);outline-offset:4px}
+.zz-tx{position:relative}
+.zz-n{display:block;font:800 13px Manrope;letter-spacing:.24em;color:#8d847b;margin-bottom:18px}
+.zz-tx small{display:block;font:800 11px Manrope;letter-spacing:.26em;text-transform:uppercase;color:var(--ac)}
+.zz-tx h3{margin:10px 0 14px;font:800 clamp(38px,8vw,76px)/.95 Manrope,sans-serif;letter-spacing:-.045em;color:#fff}
+.zz-tx p{margin:0;max-width:26em;color:#d9cfc4;font:500 16px/1.55 Manrope,sans-serif}
+.zz-f{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:24px;padding-top:18px;border-top:1px solid #ffffff24;max-width:30em}
+.zz-f b{font:800 22px Manrope;color:#fff}
+.zz-b{font:800 12px Manrope;letter-spacing:.16em;text-transform:uppercase;color:var(--ac)}
+.zz-b i{display:inline-block;font-style:normal;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+@media(min-width:900px){
+ .zz{grid-template-columns:1.25fr 1fr;align-items:center;gap:clamp(40px,6vw,90px)}
+ .zz:nth-of-type(even){grid-template-columns:1fr 1.25fr}
+ .zz:nth-of-type(even) .zz-ph{order:2}
+ .zz-ph{aspect-ratio:5/4}
+ .zz:nth-of-type(2) .zz-ph{border-radius:200px 200px 28px 28px;aspect-ratio:4/5;max-height:640px}
+}
+/* ещё из кухни: плитка */
+.zz-g{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:20px}
+@media(min-width:900px){.zz-g{grid-template-columns:repeat(4,1fr);gap:20px}}
+.zz-t{display:block;padding:0;border:0;background:none;color:#fff;text-align:left;cursor:pointer;font:inherit}
+.zz-tp{position:relative;display:block;aspect-ratio:1;border-radius:20px;overflow:hidden;background:#262320;margin-bottom:12px}
+.zz-tp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+@media(hover:hover){.zz-t:hover img{transform:scale(1.06)}}
+.zz-t b{display:block;font:800 17px/1.2 Manrope}
+.zz-t small{display:block;margin-top:4px;font:700 14px Manrope;color:var(--ac)}
 </style>
 </head>
 <body>
@@ -688,10 +732,11 @@ body.hc .tf-ft{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 <div class="tf-hd tf-g"><p class="tf-e tf-r">TAUFIK · фирменные блюда</p>
 <h2 class="tf-h" aria-label="Восток начинается со вкуса"><span class="tf-l" style="--d:.1"><span>Восток</span></span><span class="tf-l" style="--d:.22"><span>начинается</span></span><span class="tf-l" style="--d:.34"><span>со <em>вкуса</em></span></span></h2>
 <p class="tf-p tf-r" style="--d:.2">Здесь лапшу тянут для лагмана, мясо жарят на мангале, а китайские блюда готовят так, как любят в Центральной Азии.</p></div>
+<ul class="tf-f tf-r"><li><b>15+</b><span>видов лагмана</span><small>Лапшу тянут вручную</small></li><li><b>100%</b><span>халяль</span><small>Мясо резано по правилам</small></li><li><b>Мангал</b><span>на углях</span><small>Баранина, люля, куриное филе</small></li></ul>
 <div class="tf-st" id="tf-st" tabindex="0" role="region" aria-label="Блюда: листайте и нажмите на блюдо"><div class="tf-rg" id="tf-rg"></div></div>
 <div class="tf-nv tf-r"><button id="tf-pv" aria-label="Назад">←</button><span id="tf-ix">01 / 01</span><button id="tf-nx" aria-label="Вперёд">→</button></div>
 <i class="tf-pg"><u id="tf-pu"></u></i><p class="tf-ht">Листайте · нажмите на блюдо</p>
-<ul class="tf-f tf-r"><li><b>Халяль</b>Мясо резано по правилам</li><li><b>Лагманы</b>Больше пятнадцати видов лапши</li><li><b>Мангал</b>Баранина, люля, куриное филе и другое</li></ul>
+<div class="tf-zz" id="tf-zz"></div>
 </section>
 <div class="tf-dv" id="tf-dv" aria-hidden="true"></div>
 
@@ -1097,7 +1142,14 @@ C.push({n:"Китайская кухня",c:"Китайская кухня",t:"�
 const st=$("tf-st"),rg=$("tf-rg");let pix=-1,sv=0,els=[],pos=0,tgt=0,raf=0,t0=0,drag=0,down=0,sx=0,sy=0,sp=0,lx=0,lt=0,vel=0,cw=240,pid=0;
 const SK=115,SC=2*.82*Math.sqrt(SK);
 const pr=c=>c.p?money(c.p):c.from?"от "+money(c.from):"";
-function build(){rg.innerHTML=C.map((c,i)=>'<div class="tf-c" data-i="'+i+'"><div class="tf-ci"><img src="'+((window.__PH&&window.__PH[c.n])||c.im)+'"'+(window.__PH&&window.__PH[c.n]&&/^(https?:|img\/)/.test(c.im)?' data-f="'+c.im+'"':"")+' alt="'+esc(c.n)+'" decoding="async" draggable="false"><i class="tf-sh"></i><div class="tf-ct"><small>'+esc(c.c)+'</small><b>'+esc(c.n)+'</b><span>'+pr(c)+'</span></div></div></div>').join("");els=[...rg.children];pix=-1;els.forEach(e=>{e._sh=e.querySelector(".tf-sh");e._im=e.querySelector("img");e._v=-1});size()}
+function zz(){const z=$("tf-zz");if(!z)return;const big=C.filter(c=>c.o<3),sm=C.filter(c=>c.o>=3),src=c=>(window.__PH&&window.__PH[c.n])||c.im;
+z.innerHTML=big.map((c,k)=>'<article class="zz tf-r" data-i="'+C.indexOf(c)+'" tabindex="0" role="button" aria-label="'+esc(c.n)+'"><div class="zz-ph"><img src="'+src(c)+'" alt="" decoding="async" loading="lazy"></div><div class="zz-tx"><span class="zz-n">'+pad(k+1)+'</span><small>'+esc(c.c)+'</small><h3>'+esc(c.n)+'</h3><p>'+esc(c.t||c.d||"")+'</p><div class="zz-f"><b>'+pr(c)+'</b><span class="zz-b">'+(c.cn?"Подробнее":"Смотреть в меню")+' <i>→</i></span></div></div></article>').join("")
++(sm.length?'<div class="zz-more tf-r"><p class="tf-e">Ещё из кухни</p><div class="zz-g">'+sm.map(c=>'<button class="zz-t" data-i="'+C.indexOf(c)+'"><span class="zz-tp"><img src="'+src(c)+'" alt="" decoding="async" loading="lazy"></span><b>'+esc(c.n)+'</b><small>'+pr(c)+'</small></button>').join("")+'</div></div>':"");
+z.querySelectorAll(".tf-r").forEach(el=>zio.observe(el))}
+const zio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");zio.unobserve(e.target)}}),{threshold:.12});
+$("tf-zz").addEventListener("click",e=>{const a=e.target.closest("[data-i]");if(a)openD(+a.dataset.i)});
+$("tf-zz").addEventListener("keydown",e=>{if(e.key=="Enter"){const a=e.target.closest("[data-i]");if(a)openD(+a.dataset.i)}});
+function build(){zz();rg.innerHTML=C.map((c,i)=>'<div class="tf-c" data-i="'+i+'"><div class="tf-ci"><img src="'+((window.__PH&&window.__PH[c.n])||c.im)+'"'+(window.__PH&&window.__PH[c.n]&&/^(https?:|img\/)/.test(c.im)?' data-f="'+c.im+'"':"")+' alt="'+esc(c.n)+'" decoding="async" draggable="false"><i class="tf-sh"></i><div class="tf-ct"><small>'+esc(c.c)+'</small><b>'+esc(c.n)+'</b><span>'+pr(c)+'</span></div></div></div>').join("");els=[...rg.children];pix=-1;els.forEach(e=>{e._sh=e.querySelector(".tf-sh");e._im=e.querySelector("img");e._v=-1});size()}
 function size(){cw=Math.round(Math.max(200,Math.min(innerWidth*.66,innerWidth>=900?400:330)));st.style.setProperty("--cw",cw+"px");st.style.setProperty("--ch",Math.round(cw*1.32)+"px");paint()}
 function paint(){const N=C.length;if(!N)return;
 els.forEach((e,k)=>{const d=k-pos,o=d-N*Math.round(d/N),a=Math.abs(o);

@@ -1356,6 +1356,7 @@ function ckView(k,an){const pc=an?(cdir<0?" bw":""):" st",N=cnt(),T=money(tot())
   body='<div class="ck-ok2"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29"/><path d="M19 33l9 9 17-19"/></svg></div><h3 class="ck-h ctr">'+(p?"Заказ отправлен на проверку":"Заказ подготовлен")+'</h3>'+(p?'<span class="ck-chip">Ожидает проверки оплаты</span>':"")
    +'<p class="ck-tx">Мы открыли WhatsApp с готовым сообщением для ресторана.'+(PHONE?"":" Номер ресторана пока не задан в коде (PHONE), поэтому выберите контакт вручную.")+'</p>'
    +'<div class="ck-tl"><div class="dn"><i>'+CKI.cc+'</i><span><b>Заказ сформирован</b><small>'+N+' '+plr(N)+' · '+T+'</small></span></div><div class="cu"><i></i><span><b>Сообщение в WhatsApp</b><small>Нажмите «Отправить» в открывшемся чате</small></span></div><div><i></i><span><b>'+(p?"Проверка оплаты":"Подтверждение заказа")+'</b><small>'+(p?"Администратор сверит платёж Kaspi вручную и подтвердит заказ — до этого он не считается оплаченным":"Ресторан уточнит способ оплаты")+'</small></span></div></div>'
+   +'<a class="ck-go" id="cktr" target="_blank" rel="noopener" style="text-decoration:none;margin-bottom:10px;display:'+(ORD?'flex" href="order.html?t='+ORD.t+'"':'none"')+'><span>'+(ORD?"Следить за заказом №"+ORD.n:"")+'</span></a>'
    +'<div class="ck-ac"><button class="ck-go" data-a="wa2"><span>Открыть WhatsApp</span></button><button class="ck-go alt" data-a="clr"><span>Готово, очистить корзину</span></button></div><button class="ck-lk big" data-a="b0">Вернуться к заказу</button>'}
  return ckHead()+'<div class="ck-in"><div class="ck-pane'+pc+'">'+body+'</div></div>'+bar}
 const PMSG={not_found:"Промокод не найден",inactive:"Промокод отключён",not_started:"Промокод ещё не действует",expired:"Срок действия промокода закончился",limit:"Лимит использований исчерпан",min_order:"Сумма заказа меньше минимальной для этого промокода",zero:"Скидка не применима",bad_subtotal:"Скидка не применима"};
@@ -1365,13 +1366,14 @@ function promoApply(){const c=(PRM.c||"").trim().toUpperCase(),sh0=tot(),say=t=>
   say("Проверяем…");
   OAPI({preview:true,promo:c,items:ITM()}).then(d=>{if(d&&d.ok){PRM.c=c;PRM.d=d.discount;PRM.s=sh0;PRM.ok=1;PRM.msg="Скидка "+money(d.discount)+" применена";say(PRM.msg)}
     else{PRM.ok=0;say(d&&d.error=="promo"?(PMSG[d.reason]||"Промокод не подходит"):d&&d.error=="unavailable"?"Некоторых блюд сейчас нет в меню":"Не удалось проверить промокод")}}).catch(()=>say("Не удалось проверить промокод"))}
-function ckSend(paid){const k=Object.keys(cart);if(!k.length)return;
+var ORD=null;const ckTrk=()=>{const a=document.getElementById("cktr");if(a&&ORD){a.href="order.html?t="+ORD.t;a.querySelector("span").textContent="Следить за заказом №"+ORD.n;a.style.display="flex"}};
+function ckSend(paid){const k=Object.keys(cart);if(!k.length)return;ORD=null;
  const m=["Заказ TAUFIK","","Имя: "+F.n.trim(),"Телефон: "+F.p.trim(),"Получение: "+(F.m=="d"?"Доставка":"Самовывоз")];
  if(F.m=="d")m.push("Адрес: "+F.a.trim());
  m.push("","Блюда:");k.forEach((n,i)=>m.push((i+1)+". "+n+" × "+cart[n].q+" — "+money(cart[n].q*cart[n].p)));
  if(due()<tot())m.push("","Промокод: "+PRM.c.toUpperCase()+" (−"+money(tot()-due())+")");m.push("","Итого: "+money(due()));if(F.c.trim())m.push("Комментарий: "+F.c.trim());
  m.push("","Статус: "+(paid?"Клиент сообщил об оплате Kaspi — требуется проверка":"Онлайн-оплата не выполнялась — уточнить способ оплаты"));
- OAPI({name:F.n.trim(),phone:F.p.trim(),fulfillment:F.m=="d"?"delivery":"pickup",address:F.a.trim(),comment:F.c.trim(),payment_method:paid?"kaspi":null,promo:PRM.ok&&tot()==PRM.s?PRM.c.toUpperCase():"",items:ITM()}).catch(()=>{});
+ OAPI({name:F.n.trim(),phone:F.p.trim(),fulfillment:F.m=="d"?"delivery":"pickup",address:F.a.trim(),comment:F.c.trim(),payment_method:paid?"kaspi":null,promo:PRM.ok&&tot()==PRM.s?PRM.c.toUpperCase():"",items:ITM()}).then(d=>{if(d&&d.ok&&d.tracking_token){ORD={n:d.number,t:d.tracking_token};try{localStorage.setItem("taufik_last_order",JSON.stringify(ORD))}catch(e){}ckTrk()}}).catch(()=>{});
  ckLast=m.join("\n").replace(/[\u00a0\u202f]/g," ");wa(ckLast);F.pd=paid;cdir=1;ckGo(()=>{cani=1;st=3;rd()})}
 sh.onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,v=b.dataset.v;
 if(a=="x")return closeSh();

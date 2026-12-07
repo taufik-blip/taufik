@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0a0a0a">
+<title>Ваш заказ — TAUFIK</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Unbounded:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0a0a;--c1:#141414;--ln:#ffffff14;--t:#f4f4f4;--m:#8d8d8d;--a:#ff6a00;--ok:#3ecf8e;--bad:#ff5c5c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--t);font:16px/1.5 Manrope,system-ui,sans-serif;padding:max(22px,env(safe-area-inset-top)) 18px 40px}
+main{max-width:460px;margin:0 auto}
+.logo{font:700 22px Unbounded,sans-serif;letter-spacing:.12em}.logo span{color:var(--a)}
+a{color:var(--a);text-decoration:none}
+.card{background:var(--c1);border:1px solid var(--ln);border-radius:18px;padding:18px;margin-top:16px}
+h1{font:700 22px Unbounded,sans-serif;margin:18px 0 4px}
+.mu{color:var(--m);font-size:14px}
+.big{font:700 20px Unbounded,sans-serif;margin:6px 0 2px}
+.chip{display:inline-block;padding:4px 11px;border-radius:999px;font-size:13px;font-weight:700;background:#ff6a0022;color:#ff8a33}
+.chip.ok{background:#3ecf8e1f;color:var(--ok)}.chip.bad{background:#ff5c5c1f;color:var(--bad)}
+.steps{list-style:none;margin:6px 0 0;padding:0}
+.steps li{display:flex;gap:12px;padding:10px 0;position:relative}
+.steps li:not(:last-child):after{content:"";position:absolute;left:11px;top:34px;bottom:-6px;width:2px;background:#ffffff1a}
+.steps li.d:not(:last-child):after{background:var(--a)}
+.steps i{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid #ffffff2a;display:grid;place-items:center;font-style:normal;font-size:12px;margin-top:1px}
+.steps li.d i{background:var(--a);border-color:var(--a);color:#000}
+.steps li.c i{border-color:var(--a);box-shadow:0 0 0 4px #ff6a0026}
+.steps li.c b{color:var(--a)}
+.steps small{display:block;color:var(--m);font-size:13px}
+.steps li:not(.d):not(.c){opacity:.5}
+.items{list-style:none;padding:0;margin:8px 0 0}
+.items li{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed var(--ln);font-size:15px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--m)}
+.live:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok);animation:p 1.6s infinite}
+@keyframes p{50%{opacity:.3}}
+</style>
+</head>
+<body>
+<main>
+<a class="logo" href="./">TAU<span>F</span>IK</a>
+<div id="v"><p class="mu" style="margin-top:30px">Загружаем заказ…</p></div>
+<p style="margin-top:28px"><a href="./">← На главную</a></p>
+</main>
+<script src="config.js"></script>
+<script>
+(() => {
+const CFG = window.TAUFIK_CONFIG || {};
+const v = document.getElementById("v");
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const money = (n) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " ₸";
+const tm = (s) => new Date(s).toLocaleString("ru-RU", { timeZone: "Asia/Almaty", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const t = new URLSearchParams(location.search).get("t") || "";
+const PS = { unpaid: ["Оплата при получении", ""], check: ["Проверяем оплату Kaspi", ""], paid: ["Оплачен", "ok"], rejected: ["Оплата не найдена — свяжитесь с рестораном", "bad"], refunded: ["Возврат оформлен", ""] };
+// Шаги для гостя: внутренние статусы ресторана объединены в понятные этапы.
+const STEPS = {
+  pickup: [["new", "Заказ получен", "Ресторан скоро его подтвердит"], ["confirmed", "Заказ принят", ""], ["cooking", "Готовим", ""], ["ready", "Готов — можно забирать", ""], ["completed", "Выдан", "Приятного аппетита!"]],
+  delivery: [["new", "Заказ получен", "Ресторан скоро его подтвердит"], ["confirmed", "Заказ принят", ""], ["cooking", "Готовим", ""], ["ready", "Готов, ждёт курьера", ""],
+    ["courier_assigned", "Курьер назначен", ""], ["delivering", "Курьер в пути", ""], ["delivered", "Доставлен", "Приятного аппетита!"]],
+};
+const ALIAS = { picked_up: "delivering", completed: "delivered" };
+let timer;
+async function load() {
+  if (!/^[0-9a-f]{64}$/.test(t)) return fail();
+  let d;
+  try {
+    const r = await fetch(CFG.SUPABASE_URL + "/functions/v1/order-status?t=" + t, { headers: { apikey: CFG.SUPABASE_KEY } });
+    if (r.status === 404) return fail();
+    d = await r.json();
+  } catch { if (!v.dataset.ok) v.innerHTML = '<p class="mu" style="margin-top:30px">Нет связи. Пробуем снова…</p>'; return; }
+  v.dataset.ok = 1;
+  const dl = d.fulfillment === "delivery", steps = STEPS[dl ? "delivery" : "pickup"];
+  const cur = d.status === "cancelled" ? -1 : steps.findIndex(([k]) => k === (dl ? ALIAS[d.status] || d.status : d.status));
+  const when = {}; for (const h of d.history || []) if (h.kind === "status") when[dl ? ALIAS[h.to_value] || h.to_value : h.to_value] = h.created_at;
+  const ps = PS[d.payment_status] || [d.payment_status, ""];
+  const done = d.status === "cancelled" || d.status === "completed" || (dl && d.status === "delivered");
+  v.innerHTML = `<h1>Заказ №${esc(d.number)}</h1><div class="row"><span class="mu">${tm(d.created_at)} · ${dl ? "Доставка" : "Самовывоз"}</span>${done ? "" : '<span class="live">обновляется</span>'}</div>
+    <div class="card">
+      ${d.status === "cancelled" ? `<span class="chip bad">Заказ отменён</span>${d.rejected_reason ? `<p>${esc(d.rejected_reason)}</p>` : '<p class="mu">Если у вас есть вопросы — позвоните в ресторан.</p>'}`
+      : `<ul class="steps">${steps.map(([k, title, sub], i) => `<li class="${i < cur || (i === cur && done) ? "d" : i === cur ? "c" : ""}"><i>${i < cur || (i === cur && done) ? "✓" : ""}</i><span><b>${title}</b>
+          <small>${when[k] ? tm(when[k]) : ""}${i === cur && sub ? (when[k] ? " · " : "") + sub : ""}</small></span></li>`).join("")}</ul>`}
+    </div>
+    <div class="card"><div class="row"><b>Состав</b><span class="chip ${ps[1]}">${esc(ps[0])}</span></div>
+      <ul class="items">${(d.order_items || []).map((i) => `<li><span>${esc(i.item_name)} × ${i.qty}</span><span class="mu">${i.price != null ? money(i.price * i.qty) : ""}</span></li>`).join("")}</ul>
+      <div class="row" style="margin-top:10px"><span>Итого</span><span class="big">${money(d.total)}</span></div></div>`;
+  clearTimeout(timer);
+  if (!done) timer = setTimeout(load, 15000);
+}
+function fail() { v.innerHTML = '<h1>Заказ не найден</h1><p class="mu">Ссылка неверная или устарела. Если вы оформили заказ — позвоните в ресторан.</p>'; }
+document.addEventListener("visibilitychange", () => { if (!document.hidden && v.dataset.ok) load(); });
+load();
+})();
+</script>
+</body>
+</html>

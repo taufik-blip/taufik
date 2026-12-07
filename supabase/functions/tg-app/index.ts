@@ -1,0 +1,276 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { db, tg, h, dt, TOKEN, ROLE, ACTIVE, DELIVERY, settings, staffOf, permsOf, dispatch, refreshOrder, refreshBooking, logAction } from "./lib.ts";
+
+// API для Telegram Mini App TAUFIK.
+// Каждый запрос несёт initData от Telegram; подпись проверяется ключом бота (HMAC-SHA256),
+// затем по Telegram ID находится сотрудник и проверяются его права. Секреты в браузер не попадают.
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "content-type, apikey, authorization, x-client-info",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const J = (s: number, b: unknown) =>
+  new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store" } });
+const enc = new TextEncoder();
+const hex = (b: ArrayBuffer) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
+async function hmac(key: ArrayBuffer | Uint8Array, data: string) {
+  const k = await crypto.subtle.importKey("raw", key, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return crypto.subtle.sign("HMAC", k, enc.encode(data));
+}
+// https://core.telegram.org/bots/webapps#validating-data-received-via-the-mini-app
+async function verify(initData: string): Promise<any | null> {
+  if (!initData || initData.length > 4096) return null;
+  const p = new URLSearchParams(initData);
+  const hash = p.get("hash");
+  if (!hash) return null;
+  p.delete("hash");
+  const check = [...p.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => `${k}=${v}`).join("\n");
+  const secret = await hmac(enc.encode("WebAppData"), TOKEN);
+  const calc = hex(await hmac(secret, check));
+  if (calc.length !== hash.length) return null;
+  let diff = 0;
+  for (let i = 0; i < calc.length; i++) diff |= calc.charCodeAt(i) ^ hash.charCodeAt(i);
+  if (diff) return null;
+  const age = Date.now() / 1000 - Number(p.get("auth_date") || 0);
+  if (!(age < 86400)) return null; // сессия Mini App старше суток — открыть заново
+  try { return JSON.parse(p.get("user") ?? "null"); } catch { return null; }
+}
+
+const PERMS = ["orders.view", "orders.manage", "orders.kitchen", "orders.delivery", "payments", "pii",
+  "bookings.view", "bookings.manage", "history", "analytics", "settings", "staff"];
+const ROLES = ["owner", "admin", "manager", "staff"];
+const EVENTS = ["order_new", "order_status", "order_cancel", "payment", "booking_new", "booking_status"];
+const GROUPS: Record<string, string[]> = {
+  new: ["new"], work: ["confirmed", "cooking", "ready"], delivery: DELIVERY, active: ACTIVE,
+  done: ["completed"], cancelled: ["cancelled"], all: [],
+};
+const uuid = (s: unknown) => typeof s === "string" && /^[0-9a-f-]{36}$/.test(s) ? s : null;
+const safeQ = (s: unknown) => String(s ?? "").replace(/[,()%*\\]/g, " ").trim().slice(0, 60);
+const day = (s: unknown) => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : null;
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+  if (req.method !== "POST") return J(405, { error: "method" });
+  if (!TOKEN) return J(503, { error: "not_configured" });
+  let b: any;
+  try { b = await req.json(); } catch { return J(400, { error: "bad_json" }); }
+  const user = await verify(String(b?.initData ?? ""));
+  if (!user?.id) return J(401, { error: "auth" });
+  const sb = db();
+  const st = await staffOf(sb, Number(user.id));
+  if (!st) return J(403, { error: "not_staff", telegram_id: user.id });
+  const P = await permsOf(sb, st.chat_id);
+  const need = (p: string) => { if (!P.has(p)) throw new Forbidden(); };
+  const a = String(b?.action ?? "");
+  try {
+    const r = await handle(sb, st, P, need, a, b ?? {});
+    return J(200, r);
+  } catch (e) {
+    if (e instanceof Forbidden) return J(403, { error: "forbidden" });
+    if (e instanceof Bad) return J(422, { error: e.message });
+    console.error("tg-app", a, e);
+    return J(500, { error: "server" });
+  }
+});
+class Forbidden extends Error {}
+class Bad extends Error {}
+
+const piiMask = (o: any, pii: boolean) => pii ? o : { ...o, customer_phone: null, address: o.address ? "скрыто" : null, guest_phone: null };
+
+async function handle(sb: any, st: any, P: Set<string>, need: (p: string) => void, a: string, b: any): Promise<unknown> {
+  const pii = P.has("pii");
+  switch (a) {
+    case "me": {
+      const s = await settings(sb);
+      return { me: { id: st.chat_id, name: st.display_name, username: st.username, role: st.role, role_name: ROLE[st.role], notify: st.notify },
+        perms: [...P], bot: s.bot_username ?? null };
+    }
+    case "stats": {
+      need("orders.view");
+      const { data } = await sb.rpc("tg_stats");
+      const x = data ?? {};
+      if (!P.has("analytics")) { delete x.revenue_today; }
+      if (!P.has("bookings.view")) { delete x.bookings_new; delete x.bookings_today; }
+      const { data: recent } = await sb.from("orders").select("id,number,status,total,fulfillment,customer_name,created_at,payment_status")
+        .in("status", ACTIVE).order("created_at", { ascending: true }).limit(8);
+      return { stats: x, recent: recent ?? [] };
+    }
+    case "orders": {
+      need("orders.view");
+      const g = GROUPS[b.group] ? b.group : "active";
+      if ((g === "done" || g === "cancelled" || g === "all") && !P.has("history")) need("history");
+      const page = Math.max(0, Math.min(200, Number(b.page) || 0)), size = 30;
+      let q = sb.from("orders").select("id,number,status,total,fulfillment,customer_name,customer_phone,address,created_at,payment_status,payment_method,courier_name", { count: "exact" });
+      if (GROUPS[g].length) q = q.in("status", GROUPS[g]);
+      if (b.fulfillment === "delivery" || b.fulfillment === "pickup") q = q.eq("fulfillment", b.fulfillment);
+      const s = safeQ(b.q);
+      if (s) {
+        const n = s.replace(/^#/, "");
+        q = /^\d{1,7}$/.test(n) ? q.or(`number.eq.${n},customer_phone.ilike.%${n}%`) : q.ilike("customer_name", `%${s}%`);
+      }
+      const from = day(b.from), to = day(b.to);
+      if (from) q = q.gte("created_at", from + "T00:00:00+05:00");
+      if (to) q = q.lte("created_at", to + "T23:59:59+05:00");
+      q = q.order("created_at", { ascending: g !== "done" && g !== "cancelled" && g !== "all" }).range(page * size, page * size + size - 1);
+      const { data, count, error } = await q;
+      if (error) throw error;
+      return { items: (data ?? []).map((o: any) => piiMask(o, pii)), total: count ?? 0, page, size };
+    }
+    case "order": {
+      need("orders.view");
+      const id = uuid(b.id); if (!id) throw new Bad("id");
+      const { data: o } = await sb.from("orders").select("*").eq("id", id).maybeSingle();
+      if (!o) throw new Bad("not_found");
+      const { data: items } = await sb.from("order_items").select("item_name,qty,price").eq("order_id", id).order("item_name");
+      const { data: hist } = await sb.from("order_status_history").select("kind,from_value,to_value,actor_type,actor_name,reason,created_at")
+        .eq("order_id", id).order("created_at", { ascending: true });
+      delete o.tracking_token;
+      return { order: piiMask(o, pii), items: items ?? [], history: hist ?? [] };
+    }
+    case "order_status": {
+      const id = uuid(b.id); if (!id) throw new Bad("id");
+      const kind = b.kind === "payment" ? "payment" : "status";
+      const to = String(b.to ?? "").slice(0, 30);
+      const { data: r, error } = await sb.rpc("tg_set_order_status", { p_chat: st.chat_id, p_order: id, p_kind: kind, p_to: to,
+        p_reason: b.reason ? String(b.reason).slice(0, 300) : null, p_source: "miniapp" });
+      if (error) throw error;
+      const res = r?.[0] ?? { ok: false, code: "error" };
+      if (res.ok) { await dispatch(sb, { orderId: id }); await refreshOrder(sb, id); }
+      return res;
+    }
+    case "courier": {
+      const id = uuid(b.id); if (!id) throw new Bad("id");
+      const name = String(b.name ?? "").trim().slice(0, 80), phone = String(b.phone ?? "").replace(/[^\d+]/g, "").slice(0, 20);
+      if (!name) throw new Bad("name");
+      const { data: r, error } = await sb.rpc("tg_set_courier", { p_chat: st.chat_id, p_order: id, p_name: name, p_phone: phone, p_source: "miniapp" });
+      if (error) throw error;
+      const res = r?.[0] ?? { ok: false, code: "error" };
+      if (res.ok) { await dispatch(sb, { orderId: id }); await refreshOrder(sb, id); }
+      return res;
+    }
+    case "bookings": {
+      need("bookings.view");
+      const from = day(b.from), to = day(b.to);
+      let q = sb.from("bookings").select("id,code,guest_name,guest_phone,booking_date,booking_time,guests,comment,status,created_at");
+      if (from) q = q.gte("booking_date", from);
+      if (to) q = q.lte("booking_date", to);
+      if (["new", "confirmed", "declined", "cancelled"].includes(b.status)) q = q.eq("status", b.status);
+      const { data, error } = await q.order("booking_date").order("booking_time").limit(300);
+      if (error) throw error;
+      return { items: (data ?? []).map((x: any) => piiMask(x, pii)) };
+    }
+    case "booking_status": {
+      const id = uuid(b.id); if (!id) throw new Bad("id");
+      const { data: r, error } = await sb.rpc("tg_set_booking_status", { p_chat: st.chat_id, p_booking: id, p_to: String(b.to ?? ""), p_source: "miniapp" });
+      if (error) throw error;
+      const res = r?.[0] ?? { ok: false, code: "error" };
+      if (res.ok) { await dispatch(sb, { bookingId: id }); await refreshBooking(sb, id); }
+      return res;
+    }
+    case "log": {
+      need("history");
+      const page = Math.max(0, Math.min(200, Number(b.page) || 0)), size = 40;
+      let q = sb.from("staff_actions").select("id,at,actor_name,actor_role,source,action,entity,entity_id,details").order("at", { ascending: false });
+      if (b.entity === "order" || b.entity === "booking" || b.entity === "staff" || b.entity === "telegram_settings") q = q.eq("entity", b.entity);
+      const { data } = await q.range(page * size, page * size + size - 1);
+      // Номера заказов для читаемости журнала
+      const ids = [...new Set((data ?? []).filter((x: any) => x.entity === "order").map((x: any) => x.entity_id))];
+      const { data: os } = ids.length ? await sb.from("orders").select("id,number").in("id", ids) : { data: [] };
+      const num = Object.fromEntries((os ?? []).map((o: any) => [o.id, o.number]));
+      const bids = [...new Set((data ?? []).filter((x: any) => x.entity === "booking").map((x: any) => x.entity_id))];
+      const { data: bs } = bids.length ? await sb.from("bookings").select("id,code").in("id", bids) : { data: [] };
+      const code = Object.fromEntries((bs ?? []).map((o: any) => [o.id, o.code]));
+      return { items: (data ?? []).map((x: any) => ({ ...x, ref: x.entity === "order" ? num[x.entity_id] : x.entity === "booking" ? code[x.entity_id] : null })), page, size };
+    }
+    case "analytics": {
+      need("analytics");
+      const from = day(b.from), to = day(b.to);
+      if (!from || !to) throw new Bad("dates");
+      const { data } = await sb.rpc("tg_analytics", { p_from: from + "T00:00:00+05:00", p_to: to + "T23:59:59.999+05:00" });
+      return { data };
+    }
+    case "settings": {
+      need("settings");
+      const s = await settings(sb);
+      const ev: Record<string, { personal: boolean; group: boolean }> = {};
+      for (const e of EVENTS) ev[e] = { personal: (s["n_p_" + e] ?? "1") !== "0", group: (s["n_g_" + e] ?? "0") === "1" };
+      return { events: ev, group: { id: s.group_chat_id || null, title: s.group_title || null, pii: s.group_pii !== "0" },
+        bot: s.bot_username ?? null, miniapp_url: s.miniapp_url ?? null };
+    }
+    case "settings_set": {
+      need("settings");
+      let key: string | null = null, value: string | null = null;
+      if (EVENTS.includes(b.event) && (b.target === "personal" || b.target === "group")) {
+        key = (b.target === "personal" ? "n_p_" : "n_g_") + b.event; value = b.value ? "1" : "0";
+      } else if (b.key === "group_pii") { key = "group_pii"; value = b.value ? "1" : "0"; }
+      else if (b.key === "group_unlink") { key = "group_chat_id"; value = ""; }
+      if (!key) throw new Bad("key");
+      await sb.from("telegram_settings").upsert({ key, value, updated_at: new Date().toISOString() });
+      await logAction(sb, st, "miniapp", "setting", "telegram_settings", key, { value });
+      return { ok: true };
+    }
+    case "my_notify": {
+      const v = !!b.value;
+      await sb.from("staff_telegram").update({ notify: v, updated_at: new Date().toISOString() }).eq("chat_id", st.chat_id);
+      await logAction(sb, st, "miniapp", v ? "notify_on" : "notify_off", "staff", String(st.chat_id));
+      return { ok: true };
+    }
+    case "test": {
+      need("settings");
+      const s = await settings(sb);
+      const text = `📨 <b>Тестовое сообщение TAUFIK</b>\nОтправил: ${h(st.display_name ?? "")} (Mini App), ${dt(new Date().toISOString())}\nЕсли вы это видите — связь работает.`;
+      const me = await tg("sendMessage", { chat_id: st.chat_id, text, parse_mode: "HTML" });
+      let group: string = "not_linked";
+      if (s.group_chat_id) {
+        const r = await tg("sendMessage", { chat_id: Number(s.group_chat_id), text, parse_mode: "HTML" });
+        group = r.ok ? "ok" : String(r.data?.description ?? "error");
+      }
+      await logAction(sb, st, "miniapp", "test_message", "telegram", null, { personal: me.ok, group });
+      return { personal: me.ok ? "ok" : String(me.data?.description ?? "error"), group };
+    }
+    case "staff": {
+      need("staff");
+      const { data } = await sb.from("staff_telegram").select("chat_id,display_name,username,role,permissions,active,notify,started,created_at")
+        .order("created_at");
+      const out = [];
+      for (const x of data ?? []) {
+        const { data: ps } = await sb.rpc("tg_perms", { p_chat: x.chat_id });
+        out.push({ ...x, effective: x.active ? ps ?? [] : [] });
+      }
+      return { items: out, roles: ROLES.map((r) => ({ id: r, name: ROLE[r] })), perms: PERMS };
+    }
+    case "staff_save": {
+      need("staff");
+      const id = Math.floor(Number(b.chat_id));
+      if (!(id > 0 && id < 1e13)) throw new Bad("telegram_id");
+      const role = ROLES.includes(b.role) ? b.role : "staff";
+      const perms: Record<string, boolean> = {};
+      for (const [k, v] of Object.entries(b.permissions ?? {})) if (PERMS.includes(k) && typeof v === "boolean") perms[k] = v;
+      const { data: cur } = await sb.from("staff_telegram").select("role,active").eq("chat_id", id).maybeSingle();
+      // Назначать и менять владельцев может только владелец.
+      if ((role === "owner" || cur?.role === "owner") && st.role !== "owner") throw new Forbidden();
+      if (id === st.chat_id && role !== st.role) throw new Bad("self_role");
+      if (id === st.chat_id && perms.staff === false) throw new Bad("self_role");
+      const name = String(b.name ?? "").trim().slice(0, 80) || null;
+      const row: Record<string, unknown> = { chat_id: id, role, permissions: perms, active: true, updated_at: new Date().toISOString() };
+      if (name || !cur) row.display_name = name;
+      if (!cur) row.started = false; // напишет боту — начнёт получать уведомления
+      await sb.from("staff_telegram").upsert(row);
+      await logAction(sb, st, "miniapp", cur ? (cur.active ? "staff_update" : "staff_restore") : "staff_add", "staff", String(id), { role, permissions: perms });
+      return { ok: true };
+    }
+    case "staff_remove": {
+      need("staff");
+      const id = Math.floor(Number(b.chat_id));
+      if (id === st.chat_id) throw new Bad("self");
+      const { data: cur } = await sb.from("staff_telegram").select("role").eq("chat_id", id).maybeSingle();
+      if (!cur) throw new Bad("not_found");
+      if (cur.role === "owner" && st.role !== "owner") throw new Forbidden();
+      await sb.from("staff_telegram").update({ active: false, updated_at: new Date().toISOString() }).eq("chat_id", id);
+      await logAction(sb, st, "miniapp", "staff_remove", "staff", String(id));
+      return { ok: true };
+    }
+    default:
+      throw new Bad("action");
+  }
+}

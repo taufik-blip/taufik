@@ -718,7 +718,12 @@ body.hc .tf-ft{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 #ab .tf-f small{color:#7a6a5d}
 .tf-zz{max-width:none;padding:0;margin-top:clamp(50px,8vw,100px);gap:0}
 /* сцена */
-.sy{position:relative;height:calc(var(--n)*100svh + 40svh)}
+.sy{position:relative;height:calc(100svh + (var(--n) - 1)*60svh)}
+html{scroll-snap-type:y proximity}
+.sy-sn{position:absolute;left:0;width:1px;height:1px;scroll-snap-align:start;pointer-events:none}
+.sy-dt i{cursor:pointer;padding:0;border:0}
+.sy-dt i::after{content:"";position:absolute;inset:-8px}
+.sy-dt i{position:relative}
 .sy-pin{position:sticky;top:0;height:100svh;overflow:hidden;display:grid;grid-template-rows:auto 1fr;align-items:center;background:radial-gradient(70% 55% at 50% 42%,#fff8ee,#f3ebdf 70%)}
 .sy-wd{position:absolute;left:0;top:50%;display:flex;white-space:nowrap;transform:translate3d(calc(var(--pg,0)*-1*(var(--n) - 1)*100vw),-50%,0);pointer-events:none;z-index:0}
 .sy-wd span{flex:none;width:100vw;text-align:center;font:800 clamp(110px,30vw,440px)/.8 Unbounded,Manrope,sans-serif;letter-spacing:-.04em;text-transform:uppercase;color:#0000;-webkit-text-stroke:1.5px #c2551a2e}
@@ -1204,12 +1209,13 @@ function zz(){const z=$("tf-zz");if(!z)return;const big=C.filter(c=>c.o<3),sm=C.
 z.innerHTML='<div class="sy" style="--n:'+big.length+'"><div class="sy-pin"><div class="sy-wd" aria-hidden="true">'+big.map((c,k)=>'<span>'+esc(W[c.o]||c.n)+'</span>').join("")+'</div>'
 +'<div class="sy-pl" aria-hidden="true"><i class="sy-ring"></i>'+big.map((c,k)=>'<div class="sy-im sy-o'+c.o+(k?"":" on")+'"><img src="'+src(c)+'" alt="" decoding="async"></div>').join("")+'</div>'
 +'<div class="sy-tx">'+big.map((c,k)=>'<article class="sy-i'+(k?"":" on")+'" data-i="'+C.indexOf(c)+'"><span class="sy-n">'+pad(k+1)+' <u></u> '+pad(big.length)+'</span><small>'+esc(c.c)+'</small><h3>'+esc(c.n)+'</h3><p>'+esc(c.t||c.d||"")+'</p><div class="sy-f"><b>'+pr(c)+'</b><button class="sy-b" data-i="'+C.indexOf(c)+'">'+(c.cn?"Подробнее":"Смотреть в меню")+' <i>→</i></button></div></article>').join("")+'</div>'
-+'<div class="sy-dt">'+big.map((c,k)=>'<i'+(k?"":' class="on"')+'></i>').join("")+'</div></div></div>'
++'<div class="sy-dt">'+big.map((c,k)=>'<i role="button" tabindex="0" aria-label="'+esc(c.n)+'" data-k="'+k+'"'+(k?"":' class="on"')+'></i>').join("")+'</div></div>'+big.map((c,k)=>'<i class="sy-sn" style="top:calc('+k+' * (100% - 100svh) / '+Math.max(1,big.length-1)+')"></i>').join("")+'</div>'
 +(sm.length?'<div class="zz-more tf-r"><p class="tf-e">Ещё из кухни</p><div class="zz-g">'+sm.map(c=>'<button class="zz-t" data-i="'+C.indexOf(c)+'"><span class="zz-tp"><img src="'+src(c)+'" alt="" decoding="async" loading="lazy"></span><b>'+esc(c.n)+'</b><small>'+pr(c)+'</small></button>').join("")+'</div></div>':"");
 z.querySelectorAll(".tf-r").forEach(el=>zio.observe(el));syI=-1;syRun()}
 let syI=-1,syT=0;
+document.addEventListener("click",e=>{const d=e.target.closest(".sy-dt i");if(!d)return;const y=document.querySelector(".sy"),N=y.querySelectorAll(".sy-dt i").length;scrollTo({top:y.getBoundingClientRect().top+scrollY+(+d.dataset.k)*(y.offsetHeight-innerHeight)/Math.max(1,N-1),behavior:"smooth"})});
 function syRun(){syT=0;const y=document.querySelector(".sy");if(!y)return;const N=+getComputedStyle(y).getPropertyValue("--n")||1,r=y.getBoundingClientRect(),h=innerHeight;
-if(r.bottom<0||r.top>h)return;const pg=Math.max(0,Math.min(1,-r.top/Math.max(1,r.height-h))),k=Math.min(N-1,Math.floor(pg*N*.999));
+if(r.bottom<0||r.top>h)return;const pg=Math.max(0,Math.min(1,-r.top/Math.max(1,r.height-h))),k=Math.max(0,Math.min(N-1,Math.round(pg*(N-1))));
 y.style.setProperty("--pg",pg.toFixed(4));
 if(k!==syI){syI=k;y.querySelectorAll(".sy-im,.sy-i,.sy-dt i").forEach(e=>e.classList.remove("on"));[".sy-im",".sy-i",".sy-dt i"].forEach(q=>{const e=y.querySelectorAll(q)[k];if(e)e.classList.add("on")})}}
 addEventListener("scroll",()=>{if(!syT)syT=requestAnimationFrame(syRun)},{passive:true});addEventListener("resize",()=>{syI=-1;syRun()});

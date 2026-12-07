@@ -1,7 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import {
   db, tg, edit, h, money, dt, tm, ST, BS, ROLE, ACTIVE, DELIVERY, SECRET, TOKEN,
-  settings, staffOf, permsOf, miniUrl, loadOrder, orderText, orderKb, bookingText, bookingKb,
+  settings, staffOf, permsOf, miniUrl, loadOrder, orderText, orderKb, bookingText, bookingKb, loadBooking, PREP_NEXT_OF, PAY, PREP, ATT,
   refreshOrder, refreshBooking, dispatch, logAction,
 } from "./lib.ts";
 
@@ -26,7 +26,24 @@ const ACT: Record<string, { kind: "status" | "payment"; to: string; done: string
 };
 const CODE_MSG: Record<string, string> = {
   forbidden: "Недостаточно прав для этого действия", invalid: "Действие недоступно: статус уже изменён",
-  not_found: "Не найдено", same: "Уже выполнено",
+  not_found: "Не найдено", same: "Уже выполнено", amount_short: "Сумма меньше ожидаемой предоплаты",
+  too_early: "Отметить явку можно в день брони", too_late: "Время брони уже прошло", no_payment: "У брони нет платежа",
+};
+// Действия с бронью: оплата, явка, кухня.
+const BACT: Record<string, { action: string; to: string; done: string }> = {
+  p: { action: "payment", to: "paid", done: "Предоплата подтверждена" },
+  n: { action: "payment", to: "payment_failed", done: "Отмечено: оплата не пришла" },
+  R: { action: "payment", to: "refunded", done: "Возврат отмечен" },
+  A: { action: "attendance", to: "arrived", done: "Гость пришёл" },
+  N: { action: "attendance", to: "no_show", done: "Отмечена неявка" },
+};
+const histLabel = (a: string) => {
+  const [k, v] = String(a).split(":");
+  if (k === "payment") return "💳 " + (PAY[v] ?? v);
+  if (k === "attendance") return ATT[v] ?? v;
+  if (k === "prep") return "🍳 " + (PREP[v] ?? v);
+  if (k === "retry") return "💳 новая попытка оплаты";
+  return BS[v] ?? a;
 };
 
 // ---------- главный экран ----------
@@ -47,6 +64,9 @@ async function menu(sb: any, st: any) {
     `🏁 Завершено сегодня: <b>${x.completed_today ?? 0}</b>`,
   ];
   if (P.has("bookings.view")) L.push(`📅 Новые брони: <b>${x.bookings_new ?? 0}</b>  ·  на сегодня: ${x.bookings_today ?? 0}`);
+  if (P.has("payments") && x.pay_check) L.push(`💳 Проверить оплату броней: <b>${x.pay_check}</b>`);
+  if (P.has("payments") && x.refunds) L.push(`↩️ Ожидают возврата: <b>${x.refunds}</b>`);
+  if (P.has("orders.kitchen") || P.has("bookings.view")) L.push(`🍽 Предстоящие приготовления: <b>${x.prep_upcoming ?? 0}</b>`);
   if (P.has("analytics")) L.push("", `Сегодня: ${x.orders_today ?? 0} заказ(ов) на ${money(x.revenue_today ?? 0)}`);
   L.push("", `<i>Обновлено ${tm(new Date().toISOString())}</i>`);
   const kb: any[][] = [];
@@ -54,6 +74,10 @@ async function menu(sb: any, st: any) {
   const row2: any[] = [{ text: `🚕 Доставка (${x.delivery ?? 0})`, callback_data: "L|dlv|0" }];
   if (P.has("bookings.view")) row2.push({ text: `📅 Брони (${x.bookings_new ?? 0})`, callback_data: "B|new|0" });
   kb.push(row2);
+  const rowP: any[] = [];
+  if (P.has("payments")) rowP.push({ text: `💳 Оплаты (${(x.pay_check ?? 0) + (x.refunds ?? 0)})`, callback_data: "B|pay|0" });
+  if (P.has("orders.kitchen") || P.has("bookings.view")) rowP.push({ text: `🍽 Кухня (${x.prep_upcoming ?? 0})`, callback_data: "B|prep|0" });
+  if (rowP.length) kb.push(rowP);
   const row3: any[] = [];
   if (P.has("history")) row3.push({ text: "📚 История", callback_data: "L|his|0" });
   if (P.has("analytics")) row3.push({ text: "📊 Аналитика", callback_data: "A|1" });
@@ -97,14 +121,23 @@ async function orderList(sb: any, key: string, page: number) {
 
 async function bookingList(sb: any, key: string, page: number) {
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Almaty" });
-  let q = sb.from("bookings").select("id,code,status,guest_name,guests,booking_date,booking_time", { count: "exact" });
-  q = key === "new" ? q.eq("status", "new") : key === "up" ? q.eq("status", "confirmed").gte("booking_date", today) : q.in("status", ["declined", "cancelled", "confirmed"]).lt("booking_date", today);
-  q = q.order("booking_date", { ascending: key !== "old" }).order("booking_time", { ascending: key !== "old" }).range(page * PAGE, page * PAGE + PAGE - 1);
+  let q = sb.from("bookings").select("id,code,status,guest_name,guests,booking_date,booking_time,payment_status,prep_time,prep_status,prepay_amount", { count: "exact" });
+  if (key === "new") q = q.eq("status", "new");
+  else if (key === "up") q = q.eq("status", "confirmed").gte("booking_date", today);
+  else if (key === "pay") q = q.in("payment_status", ["payment_processing", "refund_pending"]);
+  else if (key === "prep") q = q.in("status", ["new", "confirmed"]).not("prep_time", "is", null).neq("prep_status", "ready").gte("booking_date", today);
+  else q = q.in("status", ["declined", "cancelled", "confirmed"]).lt("booking_date", today);
+  if (key === "prep") q = q.order("prep_time", { ascending: true });
+  else q = q.order("booking_date", { ascending: key !== "old" }).order("booking_time", { ascending: key !== "old" });
+  q = q.range(page * PAGE, page * PAGE + PAGE - 1);
   const { data, count } = await q;
-  const T: Record<string, string> = { new: "📅 Новые брони", up: "🗓 Предстоящие брони", old: "📚 Прошедшие брони" };
+  const T: Record<string, string> = { new: "📅 Новые брони", up: "🗓 Предстоящие брони", old: "📚 Прошедшие брони", pay: "💳 Оплаты: проверка и возвраты", prep: "🍽 Предстоящие приготовления" };
   const lines = [`<b>${T[key]}</b>${count ? ` · ${count}` : ""}`, ""];
   if (!data?.length) lines.push("Пусто 👌");
-  for (const b of data ?? []) lines.push(`<b>${b.code}</b> · ${new Date(b.booking_date + "T00:00:00").toLocaleDateString("ru-RU", { day: "numeric", month: "short" })} ${String(b.booking_time).slice(0, 5)} · 👥 ${b.guests} · ${BS[b.status]}`);
+  for (const b of data ?? []) {
+    const extra = key === "pay" ? ` · ${PAY[b.payment_status]} · ${money(b.prepay_amount)}` : key === "prep" ? ` · 🍳 к ${String(b.prep_time).slice(0, 5)} · ${PREP[b.prep_status]}` : "";
+    lines.push(`<b>${b.code}</b> · ${new Date(b.booking_date + "T00:00:00").toLocaleDateString("ru-RU", { day: "numeric", month: "short" })} ${String(b.booking_time).slice(0, 5)} · 👥 ${b.guests} · ${BS[b.status]}${extra}`);
+  }
   const kb: any[][] = [];
   for (let i = 0; i < (data ?? []).length; i += 2)
     kb.push(data.slice(i, i + 2).map((b: any) => ({ text: `${b.code} · ${String(b.guest_name).slice(0, 14)}`, callback_data: `K|${b.id}` })));
@@ -127,11 +160,11 @@ async function orderView(sb: any, id: string, pii: boolean) {
   return { text: orderText(o, items, pii, hist ? "<b>История</b>\n" + hist : ""), kb: orderKb(o, { back: true, details: false }) };
 }
 async function bookingView(sb: any, id: string, pii: boolean) {
-  const { data: b } = await sb.from("bookings").select("*").eq("id", id).maybeSingle();
+  const { b, items } = await loadBooking(sb, id);
   if (!b) return null;
   const { data: hs } = await sb.from("staff_actions").select("action,actor_name,at").eq("entity", "booking").eq("entity_id", id).order("at", { ascending: false }).limit(5);
-  const hist = (hs ?? []).map((x: any) => `${dt(x.at)} · ${BS[String(x.action).split(":")[1]] ?? x.action} · ${h(x.actor_name ?? "")}`).join("\n");
-  return { text: bookingText(b, pii, hist ? "<b>История</b>\n" + hist : ""), kb: bookingKb(b, { back: true }) };
+  const hist = (hs ?? []).map((x: any) => `${dt(x.at)} · ${histLabel(x.action)} · ${h(x.actor_name ?? "")}`).join("\n");
+  return { text: bookingText(b, items, pii, hist ? "<b>История</b>\n" + hist : ""), kb: bookingKb(b, { back: true }) };
 }
 
 // ---------- аналитика ----------
@@ -161,7 +194,7 @@ async function analytics(sb: any, days: number) {
 }
 
 // ---------- настройки уведомлений ----------
-const EV: [string, string][] = [["order_new", "Новые заказы"], ["order_status", "Смена статусов"], ["order_cancel", "Отмены"], ["payment", "Оплаты"], ["booking_new", "Новые брони"], ["booking_status", "Статусы броней"]];
+const EV: [string, string][] = [["order_new", "Новые заказы"], ["order_status", "Смена статусов"], ["order_cancel", "Отмены"], ["payment", "Оплаты"], ["booking_new", "Новые брони"], ["booking_status", "Статусы броней"], ["booking_payment", "Оплаты броней"], ["booking_prep", "Готовность предзаказа"]];
 async function settingsView(sb: any, st: any) {
   const s = await settings(sb);
   const on = (k: string, def = "1") => (s[k] ?? def) !== "0";
@@ -195,20 +228,21 @@ async function onCallback(sb: any, q: any) {
     if (!P.has(LISTS[m[1]].perm)) return answer(q.id, "Недостаточно прав", true);
     await answer(q.id); return show(await orderList(sb, m[1], +m[2]));
   }
-  m = data.match(/^B\|(new|up|old)\|(\d+)$/);
+  m = data.match(/^B\|(new|up|old|pay|prep)\|(\d+)$/);
   if (m) {
-    if (!P.has("bookings.view")) return answer(q.id, "Недостаточно прав", true);
+    const need = m[1] === "pay" ? P.has("payments") : m[1] === "prep" ? P.has("orders.kitchen") || P.has("bookings.view") : P.has("bookings.view");
+    if (!need) return answer(q.id, "Недостаточно прав", true);
     await answer(q.id); return show(await bookingList(sb, m[1], +m[2]));
   }
   m = data.match(/^O\|([0-9a-f-]{36})$/);
   if (m) { await answer(q.id); return show(await orderView(sb, m[1], pii)); }
   m = data.match(/^K\|([0-9a-f-]{36})$/);
   if (m) {
-    if (!P.has("bookings.view")) return answer(q.id, "Недостаточно прав", true);
+    if (!P.has("bookings.view") && !P.has("orders.kitchen")) return answer(q.id, "Недостаточно прав", true);
     await answer(q.id);
     const v = await bookingView(sb, m[1], pii);
     // Из уведомления открываем отдельным сообщением, чтобы не потерять ленту.
-    if (String(q.message?.text ?? "").startsWith("📅 Бронь ")) return v && say(chat, v.text, { reply_markup: v.kb });
+    if (/^(📅|💳|🍳|✅|🚫) ?(Бронь|Предзаказ|Гость|Неявка)/.test(String(q.message?.text ?? ""))) return v && say(chat, v.text, { reply_markup: v.kb });
     return show(v);
   }
   m = data.match(/^A\|(1|7|30)$/);
@@ -275,12 +309,30 @@ async function onCallback(sb: any, q: any) {
     return;
   }
   // Действия с бронью
-  m = data.match(/^b\|([0-9a-f-]{36})\|([cdx])$/);
+  m = data.match(/^b\|([0-9a-f-]{36})\|([cdxpnRANK])$/);
   if (m) {
-    const to = { c: "confirmed", d: "declined", x: "cancelled" }[m[2] as "c" | "d" | "x"];
-    const { data: r } = await sb.rpc("tg_set_booking_status", { p_chat: st.chat_id, p_booking: m[1], p_to: to, p_source: "bot" });
-    const code = r?.[0]?.code ?? "error";
-    await answer(q.id, code === "ok" ? BS[to] : CODE_MSG[code] ?? "Ошибка", code !== "ok" && code !== "same");
+    const a = m[2];
+    let code = "error", done = "";
+    if ("cdx".includes(a)) {
+      const to = { c: "confirmed", d: "declined", x: "cancelled" }[a as "c" | "d" | "x"];
+      const { data: r } = await sb.rpc("tg_set_booking_status", { p_chat: st.chat_id, p_booking: m[1], p_to: to, p_source: "bot" });
+      code = r?.[0]?.code ?? "error"; done = BS[to];
+    } else {
+      const { b } = await loadBooking(sb, m[1]);
+      if (!b) return answer(q.id, "Бронь не найдена", true);
+      let act = BACT[a];
+      if (a === "K") {
+        const nx = PREP_NEXT_OF[b.prep_status];
+        if (!nx) return answer(q.id, CODE_MSG.same);
+        act = { action: "prep", to: nx[0], done: nx[1] };
+      }
+      // «Оплата пришла» = сотрудник сверил поступление в Kaspi на сумму предоплаты.
+      const amount = a === "p" ? b.prepay_amount : null;
+      const { data: r } = await sb.rpc("tg_booking_action", { p_chat: st.chat_id, p_booking: m[1], p_action: act.action, p_to: act.to,
+        p_amount: amount, p_note: null, p_source: "bot" });
+      code = r?.[0]?.code ?? "error"; done = act.done;
+    }
+    await answer(q.id, code === "ok" ? done : CODE_MSG[code] ?? "Ошибка", code !== "ok" && code !== "same");
     await dispatch(sb, { bookingId: m[1] });
     const { data: tr } = await sb.from("booking_tg_messages").select("chat_id").eq("booking_id", m[1]).eq("chat_id", chat).eq("message_id", mid).maybeSingle();
     if (!tr) await show(await bookingView(sb, m[1], pii)); else await refreshBooking(sb, m[1]);

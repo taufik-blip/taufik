@@ -26,6 +26,13 @@ export const PS: Record<string, string> = {
   unpaid: "ожидает оплаты", check: "ожидает проверки", paid: "оплачен", rejected: "оплата не пришла", refunded: "возврат",
 };
 export const BS: Record<string, string> = { new: "🆕 Новая", confirmed: "✅ Подтверждена", declined: "⛔ Отклонена", cancelled: "❌ Отменена" };
+export const PAY: Record<string, string> = {
+  not_required: "без предоплаты", awaiting_payment: "⏳ ожидает оплаты", payment_processing: "🔎 гость сообщил об оплате — проверьте Kaspi",
+  paid: "✅ предоплата получена", payment_failed: "⚠️ оплата не прошла", payment_expired: "⌛ срок оплаты истёк",
+  refund_pending: "↩️ ожидает возврата", refunded: "↩️ возврат выполнен",
+};
+export const PREP: Record<string, string> = { waiting: "ожидает", prep_started: "подготовка начата", cooking: "готовится", ready: "готово ✅" };
+export const ATT: Record<string, string> = { arrived: "✅ Гость пришёл", no_show: "🚫 Неявка" };
 export const ROLE: Record<string, string> = { owner: "Владелец", admin: "Администратор", manager: "Менеджер", staff: "Сотрудник" };
 export const ACTIVE = ["new", "confirmed", "cooking", "ready", "courier_assigned", "picked_up", "delivering", "delivered"];
 export const DELIVERY = ["courier_assigned", "picked_up", "delivering", "delivered"];
@@ -94,6 +101,8 @@ export function orderText(o: any, items: any[], pii = true, extra = ""): string 
   L.push("", `<b>Состав</b> (${pos} поз.):`);
   for (const i of items) L.push(`• ${h(i.item_name)} × ${i.qty}${i.price != null ? `  —  ${money(i.price * i.qty)}` : ""}`);
   if (o.discount > 0) L.push(`🎟 Скидка${o.promo_code ? " " + h(o.promo_code) : ""}: −${money(o.discount)}`);
+  if (o.pack_fee > 0) L.push(`📦 Упаковка и одноразовая посуда (${o.pack_count} бл.): ${money(o.pack_fee)}`);
+  if (o.fulfillment === "delivery") L.push(`🚕 Доставка: ${o.delivery_fee != null ? money(o.delivery_fee) : "уточнить и указать стоимость"}`);
   L.push("", `💰 Итого: <b>${money(o.total)}</b>`,
     `💳 ${o.payment_method === "kaspi" ? "Kaspi" : o.payment_method ? h(o.payment_method) : "Оплата при получении"} · ${PS[o.payment_status] ?? o.payment_status}`);
   if (o.comment) L.push(`💬 ${h(o.comment)}`);
@@ -102,16 +111,34 @@ export function orderText(o: any, items: any[], pii = true, extra = ""): string 
   return L.join("\n");
 }
 
-export function bookingText(b: any, pii = true, extra = ""): string {
+export async function loadBooking(sb: any, id: string) {
+  const { data: b } = await sb.from("bookings").select("*").eq("id", id).maybeSingle();
+  const { data: items } = b ? await sb.from("booking_items").select("item_name,qty,price").eq("booking_id", id).order("item_name") : { data: [] };
+  return { b, items: items ?? [] };
+}
+export function bookingText(b: any, items: any[] = [], pii = true, extra = ""): string {
   const d = new Date(b.booking_date + "T00:00:00").toLocaleDateString("ru-RU", { weekday: "short", day: "numeric", month: "long" });
   const L = [
-    `${b.status === "new" ? "📅 <b>НОВАЯ БРОНЬ" : "📅 <b>БРОНЬ"} ${h(b.code)}</b>`,
-    `Статус: <b>${BS[b.status] ?? b.status}</b>`,
+    `${b.status === "new" ? "📅 <b>НОВОЕ БРОНИРОВАНИЕ" : "📅 <b>БРОНИРОВАНИЕ"} ${h(b.code)}</b>`,
+    `Статус: <b>${BS[b.status] ?? b.status}</b>${b.attendance ? " · " + ATT[b.attendance] : ""}`,
     "",
     `🗓 ${d}, <b>${String(b.booking_time).slice(0, 5)}</b>  ·  👥 ${b.guests}`,
-    `👤 ${h(b.guest_name)}${pii ? `  ·  📞 ${h(b.guest_phone)}` : ""}`,
+    `👤 Гость: ${h(b.guest_name)}${pii ? `  ·  📞 ${h(b.guest_phone)}` : ""}`,
   ];
+  if (b.payer_name && pii) L.push(`💳 Плательщик: ${h(b.payer_name)}`);
+  if (items.length) {
+    L.push("", `<b>ПРЕДЗАКАЗ</b> (${items.reduce((s, i) => s + i.qty, 0)} поз.):`);
+    for (const i of items) L.push(`• ${h(i.item_name)} × ${i.qty}${i.price != null ? `  —  ${money(i.price * i.qty)}` : ""}`);
+    L.push("", `💰 Сумма: <b>${money(b.subtotal)}</b>`);
+    if (b.prepay_amount > 0) L.push(`Предоплата ${b.prepay_percent ?? 50}%: <b>${money(b.prepay_amount)}</b>  ·  остаток: ${money(b.rest_amount)}`);
+    L.push(`Оплата: ${PAY[b.payment_status] ?? b.payment_status}`);
+    if (b.refund_amount != null && ["refund_pending", "refunded"].includes(b.payment_status)) L.push(`К возврату: ${money(b.refund_amount)}`);
+    L.push(`🍳 Готовность к <b>${String(b.prep_time ?? b.booking_time).slice(0, 5)}</b> · кухня: ${PREP[b.prep_status] ?? b.prep_status}`);
+    if (b.kitchen_comment) L.push(`👨‍🍳 ${h(b.kitchen_comment)}`);
+  }
+  if (b.wishes) L.push(`✨ ${h(b.wishes)}`);
   if (b.comment) L.push(`💬 ${h(b.comment)}`);
+  if (b.refund_note) L.push(`📝 ${h(b.refund_note)}`);
   L.push(`<i>Заявка от ${dt(b.created_at)}</i>`);
   if (extra) L.push("", extra);
   return L.join("\n");
@@ -139,15 +166,24 @@ export function orderKb(o: any, opts: { back?: boolean; details?: boolean } = {}
   if (opts.back) rows.push([{ text: "« Меню", callback_data: "M" }]);
   return { inline_keyboard: rows };
 }
-export function bookingKb(b: any, opts: { back?: boolean } = {}) {
+const PREP_NEXT: Record<string, [string, string]> = { waiting: ["prep_started", "🔪 Подготовка начата"], prep_started: ["cooking", "🍳 Готовится"], cooking: ["ready", "✅ Предзаказ готов"] };
+export function bookingKb(b: any, opts: { back?: boolean; open?: boolean } = {}) {
   const k = (t: string, a: string) => ({ text: t, callback_data: `b|${b.id}|${a}` });
   const rows: any[][] = [];
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: TZ });
   if (b.status === "new") rows.push([k("✅ Подтвердить", "c"), k("⛔ Отклонить", "d")]);
-  else if (b.status === "confirmed") rows.push([k("❌ Отменить бронь", "x")]);
-  else rows.push([k("↩️ Подтвердить снова", "c")]);
+  if (["awaiting_payment", "payment_processing", "payment_failed", "payment_expired"].includes(b.payment_status) && ["new", "confirmed"].includes(b.status))
+    rows.push([k(`💳 Оплата пришла · ${money(b.prepay_amount)}`, "p")].concat(b.payment_status === "payment_processing" || b.payment_status === "awaiting_payment" ? [k("⚠️ Не пришла", "n")] : []));
+  if (b.payment_status === "refund_pending") rows.push([k("↩️ Возврат выполнен", "R")]);
+  if (b.status === "confirmed" && !b.attendance && b.booking_date <= today) rows.push([k("🙋 Гость пришёл", "A"), k("🚫 Неявка", "N")]);
+  if (b.prep_time && PREP_NEXT[b.prep_status] && ["new", "confirmed"].includes(b.status)) rows.push([k(PREP_NEXT[b.prep_status][1], "K")]);
+  if (b.status === "confirmed" && !b.attendance) rows.push([k("❌ Отменить бронь", "x")]);
+  else if (b.status === "declined" || b.status === "cancelled") rows.push([k("↩️ Подтвердить снова", "c")]);
+  if (opts.open) rows.push([{ text: "📋 Открыть бронирование", callback_data: `K|${b.id}` }]);
   if (opts.back) rows.push([{ text: "« Брони", callback_data: "B|new|0" }, { text: "« Меню", callback_data: "M" }]);
   return { inline_keyboard: rows };
 }
+export const PREP_NEXT_OF = PREP_NEXT;
 
 // ---------- обновление уже отправленных карточек ----------
 export async function refreshOrder(sb: any, id: string) {
@@ -163,7 +199,7 @@ export async function refreshOrder(sb: any, id: string) {
   }
 }
 export async function refreshBooking(sb: any, id: string) {
-  const { data: b } = await sb.from("bookings").select("*").eq("id", id).maybeSingle();
+  const { b, items } = await loadBooking(sb, id);
   if (!b) return;
   const s = await settings(sb);
   const gid = Number(s.group_chat_id || 0);
@@ -171,7 +207,7 @@ export async function refreshBooking(sb: any, id: string) {
   for (const m of ms ?? []) {
     const chat = Number(m.chat_id);
     const pii = chat === gid ? s.group_pii !== "0" : (await permsOf(sb, chat)).has("pii");
-    await edit(chat, Number(m.message_id), bookingText(b, pii), bookingKb(b));
+    await edit(chat, Number(m.message_id), bookingText(b, items, pii), bookingKb(b, { open: true }));
   }
 }
 
@@ -180,11 +216,11 @@ export async function refreshBooking(sb: any, id: string) {
 // Доставки отправляются с повторными попытками; уникальный индекс (parent_id, chat_id) не даёт задвоить.
 const CAT: Record<string, string> = {
   order_new: "order_new", order_status: "order_status", order_cancel: "order_cancel", payment: "payment",
-  booking_new: "booking_new", booking_status: "booking_status",
+  booking_new: "booking_new", booking_status: "booking_status", booking_payment: "booking_payment", booking_prep: "booking_prep",
 };
 const NEED: Record<string, string> = {
   order_new: "orders.view", order_status: "orders.view", order_cancel: "orders.view", payment: "payments",
-  booking_new: "bookings.view", booking_status: "bookings.view",
+  booking_new: "bookings.view", booking_status: "bookings.view", booking_payment: "bookings.view", booking_prep: "orders.kitchen",
 };
 const MAX_ATTEMPTS = 12;
 const later = (min: number) => new Date(Date.now() + min * 60_000).toISOString();
@@ -225,12 +261,17 @@ async function render(sb: any, row: any, s: Record<string, string>) {
     return { text: `🔄 <b>Заказ #${o.number}</b>: ${ST[p.from] ?? p.from ?? ""} → <b>${ST[p.to] ?? p.to}</b>${cour}${who}`, kb: open };
   }
   if (row.booking_id) {
-    const { data: b } = await sb.from("bookings").select("*").eq("id", row.booking_id).maybeSingle();
+    const { b, items } = await loadBooking(sb, row.booking_id);
     if (!b) return null;
-    if (row.kind === "booking_new") return { text: bookingText(b, pii), kb: bookingKb(b), track: "booking" };
+    if (row.kind === "booking_new") return { text: bookingText(b, items, pii), kb: bookingKb(b, { open: true }), track: "booking" };
+    const head = row.kind === "booking_payment"
+      ? `💳 <b>Бронь ${h(b.code)}</b>: ${PAY[p.to] ?? p.to}${p.to === "paid" ? ` · получено ${money(p.received ?? p.amount)}` : p.to === "refund_pending" || p.to === "refunded" ? ` · ${money(p.refund ?? 0)}` : ` · ${money(p.amount)}`}${pii && b.payer_name ? `\nПлательщик: ${h(b.payer_name)}` : ""}`
+      : row.kind === "booking_prep" ? `🍳 <b>Предзаказ ${h(b.code)} готов</b> · гостей ${b.guests}, стол к ${String(b.booking_time).slice(0, 5)}`
+      : p.field === "attendance" ? `${ATT[p.to] ?? p.to} · <b>бронь ${h(b.code)}</b>${p.to === "no_show" && b.payment_status === "paid" ? "\nПредоплата получена — решите вопрос возврата в карточке брони." : ""}`
+      : `📅 <b>Бронь ${h(b.code)}</b>: ${BS[p.to] ?? p.to}${p.by === "guest" ? " (гостем)" : ""}`;
     return {
-      text: `📅 <b>Бронь ${h(b.code)}</b>: ${BS[p.to] ?? p.to}\n${h(b.guest_name)} · ${String(b.booking_time).slice(0, 5)}, ${new Date(b.booking_date + "T00:00:00").toLocaleDateString("ru-RU", { day: "numeric", month: "long" })} · 👥 ${b.guests}`,
-      kb: { inline_keyboard: [[{ text: "📋 Открыть бронь", callback_data: `K|${b.id}` }]] },
+      text: `${head}\n${h(b.guest_name)} · ${String(b.booking_time).slice(0, 5)}, ${new Date(b.booking_date + "T00:00:00").toLocaleDateString("ru-RU", { day: "numeric", month: "long" })} · 👥 ${b.guests}`,
+      kb: { inline_keyboard: [[{ text: "📋 Открыть бронирование", callback_data: `K|${b.id}` }]] },
     };
   }
   void gid;
@@ -268,7 +309,7 @@ export async function dispatch(sb: any, only: { orderId?: string; bookingId?: st
     }
     // Карточки, уже отправленные в Telegram, показывают актуальный статус.
     if (ev.order_id && ev.kind !== "order_new") await refreshOrder(sb, ev.order_id);
-    if (ev.booking_id && ev.kind === "booking_status") await refreshBooking(sb, ev.booking_id);
+    if (ev.booking_id && ev.kind !== "booking_new") await refreshBooking(sb, ev.booking_id);
   }
 
   // 2) доставки

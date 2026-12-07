@@ -463,6 +463,8 @@ body.mo .lg{pointer-events:none}
 .ck-fd{position:relative}
 .ck-fd label{position:absolute;left:16px;top:9px;margin:0;line-height:1.2;z-index:1;pointer-events:none;font:600 12px Manrope,sans-serif;color:var(--mu);transition:color .2s}
 .ck-fd:focus-within label{color:var(--or)}
+.ck-fd select{display:block;width:100%;height:60px;padding:24px 16px 6px;border-radius:12px;border:1px solid var(--ln);background:var(--sf);color:var(--tx);font:600 15px Manrope,sans-serif}
+.ck-fd.er select{border-color:#e5484d}
 .ck-fd input,.ck-fd textarea{display:block;width:100%;height:60px;padding:26px 16px 8px;border-radius:12px;border:1px solid var(--ln);background:var(--sf);color:var(--tx);font:600 16px Manrope,sans-serif;-webkit-appearance:none;appearance:none;transition:border-color .2s}
 .ck-fd textarea{height:auto;min-height:84px;padding-top:30px;resize:none;line-height:1.4}
 .ck-fd input::placeholder,.ck-fd textarea::placeholder{color:#5c5c5c;font-weight:500}
@@ -909,7 +911,7 @@ background:linear-gradient(to bottom,#0a0a0a calc(var(--L)*0.000),#0b0a0a calc(v
 /* нижняя панель */
 .bq-ft{flex:none;border-top:1px solid #ffffff14;background:#14110fF2;padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px))}
 .bq-fi{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:14px}
-.bq-sum{flex:1;min-width:0;font:700 14px/1.35 Manrope;color:#f3ebdf}
+.bq-sum{flex:1;min-width:0;font:700 14px/1.35 Manrope;color:#f3ebdf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bq-sum small{display:block;font:600 12px Manrope;color:#9d9288;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bq-go{flex:none;display:flex;align-items:center;gap:10px;padding:16px 22px;border:0;border-radius:40px;background:#f2792a;color:#140d07;font:800 13px Manrope;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:opacity .25s,transform .25s}
 .bq-go:disabled{opacity:.4;cursor:default}
@@ -930,6 +932,52 @@ background:linear-gradient(to bottom,#0a0a0a calc(var(--L)*0.000),#0b0a0a calc(v
 .bq-ok a{color:#f2792a}
 .bq-btn{width:100%;padding:16px;border-radius:40px;border:0;background:#f2792a;color:#140d07;font:800 13px Manrope;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
 .bq-btn.g{background:#ffffff14;color:#fff}
+.bq-stp{flex:none;display:flex;gap:6px;overflow-x:auto;padding:10px 18px;border-bottom:1px solid #ffffff14;scrollbar-width:none}
+.bq-stp::-webkit-scrollbar{display:none}
+.bq-stp span{flex:none;display:flex;align-items:center;gap:7px;padding:6px 12px 6px 6px;border-radius:30px;font:700 12px Manrope;color:#7d736a;background:#ffffff08}
+.bq-stp i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:800 11px Manrope;font-style:normal;background:#ffffff14}
+.bq-stp .on{color:#fff;background:#f2792a22}.bq-stp .on i{background:#f2792a;color:#140d07}
+.bq-stp .dn{color:#c9bdb1}.bq-stp .dn i{background:#3ecf8e33;color:#3ecf8e}
+.bq-in.bq-one{grid-template-columns:minmax(0,1fr)!important;max-width:760px}
+.bq-d:disabled{opacity:.35;cursor:default}
+.bq-cart{display:grid;gap:8px;padding:14px 16px;border-radius:20px;background:#1d1916;border:1px solid #ffffff14}
+.bq-cr{display:grid;grid-template-columns:minmax(0,1fr) auto 84px 28px;align-items:center;gap:10px;font:600 14px Manrope}
+.bq-cr span{overflow:hidden;text-overflow:ellipsis}.bq-cr b{text-align:right;color:#fff}
+.bq-rm{width:28px;height:28px;border-radius:50%;border:0;background:#ffffff10;color:#c9bdb1;font-size:16px;cursor:pointer}
+.bq-cats{display:flex;gap:8px;overflow-x:auto;position:sticky;top:0;z-index:2;padding:8px 0;background:#14110f;scrollbar-width:none}
+.bq-cats::-webkit-scrollbar{display:none}
+.bq-cat{flex:none;padding:9px 15px;border-radius:30px;border:1px solid #ffffff1f;background:#1d1916;color:#c9bdb1;font:700 13px Manrope;cursor:pointer}
+.bq-cat.on{background:#f3ebdf;color:#140d07;border-color:#f3ebdf}
+.bq-ml{display:grid;gap:10px}
+@media(min-width:700px){.bq-ml{grid-template-columns:1fr 1fr}}
+.bq-di{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;padding:10px;border-radius:20px;background:#1d1916;border:1px solid #ffffff10;transition:border-color .25s}
+.bq-di.on{border-color:#f2792a88}
+.bq-di img,.bq-ni{width:96px;height:96px;border-radius:14px;object-fit:cover;background:#2a2420;display:grid;place-items:center;font:800 28px Manrope;color:#5c5047}
+.bq-dx{display:flex;flex-direction:column;gap:3px;min-width:0}
+.bq-dx small{font:700 10px Manrope;letter-spacing:.14em;text-transform:uppercase;color:#7d736a}
+.bq-dx b{font:700 15px/1.25 Manrope;color:#fff}
+.bq-dx p{margin:0;font:500 12.5px/1.4 Manrope;color:#9d9288;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bq-dr{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:6px}
+.bq-dr span{font:800 15px Manrope;color:#f3ebdf}
+.bq-add{padding:8px 14px;border-radius:30px;border:0;background:#f2792a;color:#140d07;font:800 12px Manrope;cursor:pointer}
+.bq-q{display:flex;align-items:center;gap:2px;border-radius:30px;background:#ffffff12}
+.bq-q button{width:32px;height:32px;border-radius:50%;border:0;background:transparent;color:#fff;font:700 18px Manrope;cursor:pointer}
+.bq-q b{min-width:20px;text-align:center;font:800 14px Manrope}
+.bq-l{display:grid;gap:8px;font:600 13px Manrope;color:#c9bdb1}
+.bq-l select{width:100%;padding:14px 16px;border-radius:16px;border:1px solid #ffffff24;background:#1d1916;color:#fff;font:700 16px Manrope}
+.bq-hl{padding:12px 14px;border-radius:14px;background:#f2792a14;color:#f3c9a8}
+.bq-ck{display:flex;gap:10px;align-items:flex-start;font:600 14px/1.4 Manrope;color:#f3ebdf;cursor:pointer}
+.bq-ck input{width:20px;height:20px;flex:none;margin-top:1px;accent-color:#f2792a}
+.bq-sl{border-radius:20px;background:#1d1916;padding:6px 18px}
+.bq-sl div{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #ffffff10;font:600 14px Manrope;color:#c9bdb1}
+.bq-sl div:last-child{border:0}.bq-sl b{color:#fff;white-space:nowrap}.bq-sl i{font-style:normal;color:#7d736a}
+.bq-sl .bq-tt{border-top:1px solid #ffffff24}.bq-sl .bq-tt b{font-size:16px}
+.bq-sl .bq-pp span,.bq-sl .bq-pp b{color:#f2792a;font-weight:800;font-size:16px}
+.bq-terms{padding:16px;border-radius:20px;border:1px solid #f2792a44;background:#f2792a0d}
+.bq-lead{margin:0;font:700 15px/1.45 Manrope;color:#fff}
+.bq-tx{max-height:180px;overflow:auto;padding:12px 14px;border-radius:14px;background:#00000040;font:500 13px/1.55 Manrope;color:#c9bdb1}
+.bq-bk{flex:none;width:48px;height:48px;border-radius:50%;border:1px solid #ffffff24;background:transparent;color:#fff;font:700 22px Manrope;cursor:pointer}
+a.bq-btn{display:block;text-align:center;text-decoration:none;box-sizing:border-box}
 .bq-tb .st{font:700 9px Manrope;fill:#8a7260;text-anchor:middle;pointer-events:none}
 .bq-tb.sm{opacity:.35;cursor:not-allowed}
 .bq-tb.on .st{fill:#c2551a}
@@ -1278,7 +1326,7 @@ sh.addEventListener("pointermove",e=>{if(!dg)return;dg.d=Math.max(0,e.clientY-dg
 const dgEnd=()=>{if(!dg)return;const d=dg.d;dg=null;sh.style.transition="";sh.style.transform="";if(d>110)closeSh()};
 sh.addEventListener("pointerup",dgEnd);sh.addEventListener("pointercancel",dgEnd);
 const PRM={c:"",d:0,s:-1,ok:0,msg:""},due=()=>PRM.ok&&tot()==PRM.s?Math.max(0,tot()-PRM.d):tot();
-const F={n:"",p:"",m:"d",a:"",c:"",k:0,pd:0},now=new Date(),B={y:now.getFullYear(),m:now.getMonth(),d:"",t:"",g:2,n:"",p:""};
+const F={n:"",p:"",m:"d",a:"",c:"",z:"",rid:"",k:0,pd:0},now=new Date(),B={y:now.getFullYear(),m:now.getMonth(),d:"",t:"",g:2,n:"",p:""};
 const inp=(l,o,t)=>'<label>'+l+'</label><input '+(t||"")+' '+o+'>';
 const nav=(nx)=>'<div class="row2"><button class="btn g" data-a="p">Назад</button><button class="btn" data-a="n">'+nx+'</button></div>';
 const wa=t=>window.open("https://wa.me/"+PHONE+"?text="+encodeURIComponent(t),"_blank");
@@ -1293,7 +1341,7 @@ else{
  else if(st==2)h='<h3>Гости</h3><p class="mu">Шаг 3 из 5</p><div class="gs"><button data-a="g" data-d="-1">−</button><span>'+B.g+'</span><button data-a="g" data-d="1">+</button></div>'+nav("Далее");
  else if(st==3)h='<h3>Ваши данные</h3><p class="mu">Шаг 4 из 5</p>'+inp("Имя",'value="'+esc(B.n)+'" oninput="B.n=this.value" autocomplete="name"')+inp("Телефон",'value="'+esc(B.p)+'" oninput="B.p=this.value" autocomplete="tel"','type="tel"')+nav("Далее");
  else if(st==4)h='<h3>Заявка</h3><p class="mu">Шаг 5 из 5</p><div class="ln"><b>'+new Date(B.d+"T00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"long",weekday:"short"})+', '+B.t+'</b></div><div class="ln"><b>Гостей: '+B.g+(B.tb?' · стол '+B.tb:'')+'</b></div><div class="ln"><b>'+esc(B.n)+' · '+esc(B.p)+'</b></div><p class="mu">Это заявка. Стол считается забронированным, только когда ресторан подтвердит её.</p>'+nav("Отправить заявку");
- else h=B.code?'<h3>Заявка принята</h3><p class="mu">Ваш код: <b>'+B.code+'</b>. Сохраните его: по коду и телефону можно проверить статус на странице <a href="booking-status/">«Проверить бронь»</a>. Стол считается забронированным, когда ресторан подтвердит заявку.</p><button class="btn w" data-a="x">Закрыть</button>':'<h3>Не удалось отправить</h3><p class="mu">Заявка не ушла на сервер. Отправьте её в WhatsApp ресторана.</p><button class="btn w" data-a="wb">Отправить в WhatsApp</button><button class="btn g w" data-a="x">Закрыть</button>'}
+ else h=B.code?'<h3>Заявка принята</h3><p class="mu">Ваш код: <b>'+B.code+'</b>. Сохраните его: по коду и телефону можно проверить статус на странице <a href="booking-status.html">«Проверить бронь»</a>. Стол считается забронированным, когда ресторан подтвердит заявку.</p><button class="btn w" data-a="x">Закрыть</button>':'<h3>Не удалось отправить</h3><p class="mu">Заявка не ушла на сервер. Отправьте её в WhatsApp ресторана.</p><button class="btn w" data-a="wb">Отправить в WhatsApp</button><button class="btn g w" data-a="x">Закрыть</button>'}
 sh.innerHTML=(mode=="c"?"":'<button class="x" data-a="x" aria-label="Закрыть">×</button>')+h;if(an)sh.scrollTop=0;}
 function waText(){return "Заявка на бронь TAUFIK\nИмя: "+B.n+"\nТелефон: "+B.p+"\nДата: "+B.d+"\nВремя: "+B.t+"\nГостей: "+B.g+(B.tb?"\nСтол: "+B.tb:"")}
 async function bk(){try{const r=await fetch((CFG.SUPABASE_URL||"")+"/functions/v1/create-booking",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:B.n,phone:B.p,date:B.d,time:B.t,guests:B.g,comment:B.tb?("Стол "+B.tb):"",website:""})});const j=await r.json().catch(()=>({}));B.code=(r.ok&&j.code)?j.code:""}catch(e){B.code=""}B.busy=0;st=5;rd()}
@@ -1337,10 +1385,10 @@ function ckView(k,an){const pc=an?(cdir<0?" bw":""):" st",N=cnt(),T=money(tot())
    +ckFd("Имя",'<input value="'+esc(F.n)+'" oninput="F.n=this.value;this.parentNode.classList.remove(\'er\')" autocomplete="name" enterkeyhint="next" placeholder="Как к вам обращаться">',"f-n")
    +ckFd("Телефон",'<input type="tel" inputmode="tel" value="'+esc(F.p)+'" oninput="F.p=this.value;this.parentNode.classList.remove(\'er\')" autocomplete="tel" enterkeyhint="next" placeholder="+7 ___ ___ __ __">',"f-p")
    +'<div class="ck-gp"><span class="ck-lb">Способ получения</span><div class="ck-sg2" role="group" aria-label="Способ получения" data-m="'+F.m+'"><button type="button" class="'+(F.m=="d"?"on":"")+'" data-a="m" data-v="d"><i class="ic">'+CKI.dl+'</i><span><b>Доставка</b><small>По адресу</small></span></button><button type="button" class="'+(F.m=="s"?"on":"")+'" data-a="m" data-v="s"><i class="ic">'+CKI.pk+'</i><span><b>Самовывоз</b><small>В ресторане</small></span></button></div></div>'
-   +'<div class="ck-ad'+(F.m=="d"?" open":"")+'"><div>'+ckFd("Адрес доставки",'<input value="'+esc(F.a)+'" oninput="F.a=this.value;this.parentNode.classList.remove(\'er\')" autocomplete="street-address" placeholder="Улица, дом, квартира">',"f-a")+'</div></div>'
+   +'<div class="ck-ad'+(F.m=="d"?" open":"")+'"><div>'+(ZN.l.length?ckFd("Зона доставки",'<select onchange="F.z=this.value;this.parentNode.classList.remove(\'er\')"><option value="">Выберите район</option>'+ZN.l.map(z=>'<option value="'+z.id+'"'+(F.z==z.id?" selected":"")+'>'+esc(z.name)+' — '+(z.fee?money(z.fee):"бесплатно")+(z.min_order?", от "+money(z.min_order):"")+'</option>').join("")+'</select>',"f-z"):"")+ckFd("Адрес доставки",'<input value="'+esc(F.a)+'" oninput="F.a=this.value;this.parentNode.classList.remove(\'er\')" autocomplete="street-address" placeholder="Улица, дом, квартира">',"f-a")+'<p class="ck-nt">К доставке добавляется «Упаковка и одноразовая посуда» — сумма зависит от количества блюд и видна на шаге оплаты.</p></div></div>'
    +ckFd("Комментарий",'<textarea rows="2" oninput="F.c=this.value" placeholder="Пожелания к заказу (необязательно)">'+esc(F.c)+'</textarea>')+ckFd("Промокод",'<input id="pm-i" value="'+esc(PRM.c)+'" oninput="PRM.c=this.value;PRM.ok=0" autocapitalize="characters" autocomplete="off" placeholder="Если есть">')+'<button type="button" class="ck-lk" data-a="pr">Применить промокод</button><p class="ck-nt" id="pm-m">'+esc(PRM.ok&&tot()==PRM.s?PRM.msg:"")+'</p></div>';
   bar='<div class="ck-bar"><div class="ck-bt"><small>Итого</small><b>'+T+'</b></div><button class="ck-go" data-a="n"><span>Продолжить</span></button></div>'}
- else if(st==2){const S=due().toLocaleString("ru-RU"),dm=F.m=="d";
+ else if(st==2){const S=pay().toLocaleString("ru-RU"),dm=F.m=="d",q=qOk()?Q.d:null;
   body='<h3 class="ck-h">Оплата заказа</h3><p class="ck-sub">'+N+' '+plr(N)+' · '+(dm?"Доставка":"Самовывоз")+'</p>'
    +'<div class="co-pay"><div class="co-ar"><span>К оплате</span><button class="co-cp" type="button" data-a="cp" aria-label="Скопировать сумму">'+CKI.cp+'<em>Скопировать</em></button></div><div class="co-av"><b>'+S+'</b><small>₸</small></div>'
    +'<div class="co-km"><i class="co-kb">K</i><div><b>Kaspi</b><span>Оплата по ссылке, сумма вручную</span></div><i class="co-ck" aria-hidden="true">'+CKI.cc+'</i></div></div>'
@@ -1349,7 +1397,11 @@ function ckView(k,an){const pc=an?(cdir<0?" bw":""):" st",N=cnt(),T=money(tot())
    +'<h4 class="co-hd">Состав заказа</h4><div class="co-rc">'+k.map(n=>'<div><span>'+esc(n)+' × '+cart[n].q+'</span><b>'+money(cart[n].q*cart[n].p)+'</b></div>').join("")
    +'<div><span>Получение</span><b>'+(dm?"Доставка":"Самовывоз")+'</b></div>'+(dm?'<div><span>Адрес</span><b>'+esc(F.a)+'</b></div>':"")
    +'<div><span>Контакты</span><b>'+esc(F.n)+' · '+esc(F.p)+'</b></div>'+(F.c.trim()?'<div><span>Комментарий</span><b>'+esc(F.c)+'</b></div>':"")
-   +(due()<tot()?'<div><span>Промокод '+esc(PRM.c.toUpperCase())+'</span><b>−'+money(tot()-due())+'</b></div>':"")+'<div><span>Итого</span><b>'+money(due())+'</b></div></div>'
+   +(q?'<div class="co-br"><span>Блюда</span><b>'+money(q.subtotal)+'</b></div>'+(dm&&q.pack_fee?'<div><span>Упаковка и одноразовая посуда ('+q.pack_count+' шт.)</span><b>'+money(q.pack_fee)+'</b></div>':"")
+   +(dm?'<div><span>Доставка'+(q.zone?" · "+esc(q.zone):"")+'</span><b>'+(q.delivery_fee==null?"уточнит ресторан":q.delivery_fee?money(q.delivery_fee):"бесплатно")+'</b></div>':"")
+   +(q.discount?'<div><span>Скидка'+(q.promo?" · "+esc(q.promo):"")+'</span><b>−'+money(q.discount)+'</b></div>':""):(due()<tot()?'<div><span>Промокод '+esc(PRM.c.toUpperCase())+'</span><b>−'+money(tot()-due())+'</b></div>':""))
+   +'<div><span>Итого'+(q&&q.delivery_pending?" без доставки":"")+'</span><b>'+money(pay())+'</b></div></div>'
+   +(q&&q.delivery_pending?'<p class="ck-nt">Стоимость доставки ресторан сообщит после подтверждения заказа — её оплачивают отдельно.</p>':"")
    +'<button class="ck-lk" data-a="nopay">Отправить заказ без онлайн-оплаты</button>';
   bar='<div class="ck-bar col"><button class="ck-go ck-pd'+(F.k?" hot":"")+'" data-a="paid"><span>Я оплатил</span>'+CKI.cc+'</button><p class="ck-fn">Оплату проверит администратор вручную: Kaspi не сообщает сайту о платеже.</p></div>'}
  else{const p=F.pd;
@@ -1362,6 +1414,14 @@ function ckView(k,an){const pc=an?(cdir<0?" bw":""):" st",N=cnt(),T=money(tot())
 const PMSG={not_found:"Промокод не найден",inactive:"Промокод отключён",not_started:"Промокод ещё не действует",expired:"Срок действия промокода закончился",limit:"Лимит использований исчерпан",min_order:"Сумма заказа меньше минимальной для этого промокода",zero:"Скидка не применима",bad_subtotal:"Скидка не применима"};
 const OAPI=b=>fetch(CFG.SUPABASE_URL+"/functions/v1/create-order",{method:"POST",headers:{"Content-Type":"application/json",apikey:CFG.SUPABASE_KEY},body:JSON.stringify(b)}).then(r=>r.json());
 const ITM=()=>Object.keys(cart).map(n=>({name:n,qty:cart[n].q}));
+/* Итог заказа считает сервер (create-order, preview): блюда, упаковка для доставки, доставка по зоне, скидка. Браузер только показывает. */
+const ZN={l:[]};fetch(CFG.SUPABASE_URL+"/rest/v1/delivery_zones?select=id,name,fee,min_order&is_active=eq.true&order=sort_order",{headers:{apikey:CFG.SUPABASE_KEY}}).then(r=>r.ok?r.json():[]).then(a=>{ZN.l=Array.isArray(a)?a:[]}).catch(()=>{});
+const Q={k:"",d:null},prm=()=>PRM.ok&&tot()==PRM.s?PRM.c.toUpperCase():"",dlv=()=>F.m=="d"?"delivery":"pickup";
+const qKey=()=>JSON.stringify([ITM(),F.m,F.z||"",prm()]),qOk=()=>Q.d&&Q.k==qKey(),pay=()=>qOk()?Q.d.total:due();
+const QERR={zone:"Выберите зону доставки",unavailable:"Некоторых блюд сейчас нет в меню — уберите их из корзины",items:"Проверьте состав корзины",promo:"Промокод больше не действует — удалите его"};
+function quote(cb){const k=qKey();if(qOk())return cb(null);
+ OAPI({preview:true,fulfillment:dlv(),zone_id:F.m=="d"&&F.z||null,promo:prm(),items:ITM()}).then(d=>{if(d&&d.ok){Q.k=k;Q.d=d;F.rid=rid();cb(null)}else{Q.d=null;cb(d&&d.error=="min_order"?"Минимальная сумма заказа для этой зоны — "+money(d.min_order):QERR[d&&d.error]||"Не удалось рассчитать сумму. Попробуйте ещё раз")}}).catch(()=>{Q.d=null;cb("Нет связи с сервером. Попробуйте ещё раз")})}
+const rid=()=>{try{return crypto.randomUUID()}catch(e){return "o"+Date.now().toString(36)+Math.random().toString(36).slice(2,12)}};
 function promoApply(){const c=(PRM.c||"").trim().toUpperCase(),sh0=tot(),say=t=>{const e=$("pm-m");if(e)e.textContent=t};if(!c){say("Введите промокод");return}
   say("Проверяем…");
   OAPI({preview:true,promo:c,items:ITM()}).then(d=>{if(d&&d.ok){PRM.c=c;PRM.d=d.discount;PRM.s=sh0;PRM.ok=1;PRM.msg="Скидка "+money(d.discount)+" применена";say(PRM.msg)}
@@ -1371,9 +1431,11 @@ function ckSend(paid){const k=Object.keys(cart);if(!k.length)return;ORD=null;
  const m=["Заказ TAUFIK","","Имя: "+F.n.trim(),"Телефон: "+F.p.trim(),"Получение: "+(F.m=="d"?"Доставка":"Самовывоз")];
  if(F.m=="d")m.push("Адрес: "+F.a.trim());
  m.push("","Блюда:");k.forEach((n,i)=>m.push((i+1)+". "+n+" × "+cart[n].q+" — "+money(cart[n].q*cart[n].p)));
- if(due()<tot())m.push("","Промокод: "+PRM.c.toUpperCase()+" (−"+money(tot()-due())+")");m.push("","Итого: "+money(due()));if(F.c.trim())m.push("Комментарий: "+F.c.trim());
+ const q=qOk()?Q.d:null;
+ if(q){m.push("","Блюда: "+money(q.subtotal));if(q.pack_fee)m.push("Упаковка и одноразовая посуда: "+money(q.pack_fee));if(F.m=="d")m.push("Доставка: "+(q.delivery_fee==null?"уточняется":money(q.delivery_fee)));if(q.discount)m.push("Скидка: −"+money(q.discount))}
+ else if(due()<tot())m.push("","Промокод: "+PRM.c.toUpperCase()+" (−"+money(tot()-due())+")");m.push("","Итого: "+money(pay())+(q&&q.delivery_pending?" (без доставки)":""));if(F.c.trim())m.push("Комментарий: "+F.c.trim());
  m.push("","Статус: "+(paid?"Клиент сообщил об оплате Kaspi — требуется проверка":"Онлайн-оплата не выполнялась — уточнить способ оплаты"));
- OAPI({name:F.n.trim(),phone:F.p.trim(),fulfillment:F.m=="d"?"delivery":"pickup",address:F.a.trim(),comment:F.c.trim(),payment_method:paid?"kaspi":null,promo:PRM.ok&&tot()==PRM.s?PRM.c.toUpperCase():"",items:ITM()}).then(d=>{if(d&&d.ok&&d.tracking_token){ORD={n:d.number,t:d.tracking_token};try{localStorage.setItem("taufik_last_order",JSON.stringify(ORD))}catch(e){}ckTrk()}}).catch(()=>{});
+ OAPI({name:F.n.trim(),phone:F.p.trim(),fulfillment:F.m=="d"?"delivery":"pickup",address:F.a.trim(),comment:F.c.trim(),payment_method:paid?"kaspi":null,promo:prm(),zone_id:F.m=="d"&&F.z||null,client_request_id:F.rid||null,items:ITM()}).then(d=>{if(d&&d.ok&&d.tracking_token){ORD={n:d.number,t:d.tracking_token};try{localStorage.setItem("taufik_last_order",JSON.stringify(ORD))}catch(e){}ckTrk()}}).catch(()=>{});
  ckLast=m.join("\n").replace(/[\u00a0\u202f]/g," ");wa(ckLast);F.pd=paid;cdir=1;ckGo(()=>{cani=1;st=3;rd()})}
 sh.onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,v=b.dataset.v;
 if(a=="x")return closeSh();
@@ -1385,16 +1447,18 @@ if(mode=="c"){const k=Object.keys(cart);
  else if(a=="p"){cdir=-1;ckGo(()=>{cani=1;st--;rd()})}
  else if(a=="b0"){cdir=-1;ckGo(()=>{cani=1;st=0;rd()})}
  else if(a=="menu"){closeSh();openMenu()}
- else if(a=="clr"){k.forEach(n=>delete cart[n]);F.k=0;F.pd=0;fab();closeSh()}
+ else if(a=="clr"){k.forEach(n=>delete cart[n]);F.k=0;F.pd=0;F.rid="";Q.d=null;fab();closeSh()}
  else if(a=="kp"){F.k=1;const p=sh.querySelector(".ck-pd");if(p)p.classList.add("hot");b.classList.add("again");const sp=b.querySelector("span");if(sp)sp.textContent="Открыть Kaspi снова"}
- else if(a=="cp"){const t=String(tot()),ok=()=>toast("Сумма "+tot().toLocaleString("ru-RU")+" ₸ скопирована");try{navigator.clipboard.writeText(t).then(ok,()=>cpFb(t,ok))}catch(_){cpFb(t,ok)}}
+ else if(a=="cp"){const t=String(pay()),ok=()=>toast("Сумма "+pay().toLocaleString("ru-RU")+" ₸ скопирована");try{navigator.clipboard.writeText(t).then(ok,()=>cpFb(t,ok))}catch(_){cpFb(t,ok)}}
  else if(a=="wa2"){if(ckLast)wa(ckLast)}
  else if(a=="pr")promoApply();else if(a=="paid")ckSend(1)
  else if(a=="nopay")ckSend(0)
  else if(a=="n"){
   if(st==0&&!k.length)return;
-  if(st==1){if(!F.n.trim())return ckBad(".f-n","Укажите имя");if(F.p.replace(/\D/g,"").length<6)return ckBad(".f-p","Укажите телефон");if(F.m=="d"&&!F.a.trim())return ckBad(".f-a","Укажите адрес доставки")}
-  cdir=1;ckGo(()=>{cani=1;st++;rd()})}}
+  if(st==1){if(!F.n.trim())return ckBad(".f-n","Укажите имя");if(F.p.replace(/\D/g,"").length<6)return ckBad(".f-p","Укажите телефон");if(F.m=="d"&&!F.a.trim())return ckBad(".f-a","Укажите адрес доставки");if(F.m=="d"&&ZN.l.length&&!F.z)return ckBad(".f-z","Выберите зону доставки")}
+  const fw=()=>{cdir=1;ckGo(()=>{cani=1;st++;rd()})};
+  if(st==1){if(b.disabled)return;b.disabled=true;return quote(er=>{b.disabled=false;if(er)return toast(er);fw()})}
+  fw()}}
 else{
  if(a=="pm"){if(B.y>now.getFullYear()||B.m>now.getMonth()){B.m--;if(B.m<0){B.m=11;B.y--}rd()}}
  else if(a=="nm"){B.m++;if(B.m>11){B.m=0;B.y++}rd()}
@@ -1632,7 +1696,8 @@ document.getElementById("bk2-go").addEventListener("click",function(){var pre={g
  if(window.openBQ)window.openBQ(pre);else document.getElementById("ob").click()});})();
 </script>
 <script type="text/boot">
-/* БРОНЬ v13: отдельный экран брони. Стол передаётся в create-booking полем comment («Стол N»). */
+/* БРОНЬ v15: бронь с предзаказом. Шаги: 1) стол, дата, время, гости 2) блюда из меню сайта 3) кухня, гость, плательщик 4) итог, условия, оплата.
+   Суммы на экране — для гостя; сервер (create-booking) пересчитывает всё по ценам из базы. Стол передаётся полем comment («Стол N»). */
 (()=>{
 const TB0=[{n:"1",x:80,y:98,r:12,s:0},{n:"2",x:190,y:84,r:28,s:0},{n:"3",x:68,y:208,r:0,s:0},{n:"4",x:70,y:318,r:-6,s:0},{n:"5",x:236,y:236,r:22,s:0}];
 /* столы из админки (Столы): номер, места, положение на схеме в %, поворот */
@@ -1642,8 +1707,24 @@ const DW=["вс","пн","вт","ср","чт","пт","сб"],MS=["янв","фев
 const p2=n=>String(n).padStart(2,"0"),iso=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());
 const E=s=>String(s).replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
 const gw=k=>{const a=k%10,b=k%100;return a==1&&b!=11?"гость":a>=2&&a<=4&&(b<12||b>14)?"гостя":"гостей"};
-const S={tb:"",d:iso(new Date()),t:"",g:2,n:"",p:"",c:"",busy:0};
+const rub=n=>Math.round(+n||0).toLocaleString("ru-RU")+" ₸";
+/* правила брони — из настроек админки (таблица settings) */
+const SET={prepay_percent:"50",booking_preorder_required:"1",booking_min_lead_minutes:"60",booking_max_days:"60",booking_slot_minutes:"30",booking_free_cancel_hours:"24",booking_payment_minutes:"60",booking_terms:"",booking_terms_version:""};
+let setP=null;
+const loadSet=()=>setP||(setP=fetch((CFG.SUPABASE_URL||"")+"/rest/v1/settings?select=key,value",{headers:{apikey:CFG.SUPABASE_KEY},cache:"no-store"})
+ .then(r=>r.ok?r.json():Promise.reject()).then(a=>{a.forEach(x=>SET[x.key]=x.value)}).catch(()=>{setP=null}));
+const num=(k,d)=>{const v=parseInt(SET[k],10);return isNaN(v)?d:v};
+const pct=()=>Math.max(0,Math.min(100,num("prepay_percent",50))),req=()=>SET.booking_preorder_required!=="0";
+const rid=()=>{try{return crypto.randomUUID()}catch(e){return "b"+Date.now().toString(36)+Math.random().toString(36).slice(2,12)}};
+const S={st:1,tb:"",d:iso(new Date()),t:"",g:2,n:"",p:"",c:"",payer:"",cm:"",kc:"",prep:"",it:{},cat:0,agree:false,busy:0,rid:rid()};
+const STEPS=["Стол и время","Блюда","Детали","Итог и оплата"];
 const el=document.createElement("div");el.className="bq";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Бронь стола");document.body.appendChild(el);
+/* меню — то же, что на сайте (из базы); цена здесь только для показа */
+const PR={};
+function menu(){const PH=window.__PH||{},CP=window.__CP||{},TG=window.__TG||{};
+ return (window.__MENU||[]).map(k=>({t:k[0],it:String(k[1]).split(";").map(r=>{const x=r.split("|");return{n:x[0],p:x[1]===""||x[1]==null?null:+x[1],im:PH[x[0]]||CP[x[0]]||"",d:TG[x[0]]||""}}).filter(x=>x.n&&x.p!=null)})).filter(k=>k.it.length)}
+const cart=()=>Object.keys(S.it).filter(n=>S.it[n]>0).map(n=>({n,q:S.it[n],p:PR[n]||0}));
+const sub=()=>cart().reduce((s,x)=>s+x.p*x.q,0),cnt=()=>cart().reduce((s,x)=>s+x.q,0),pre=()=>Math.round(sub()*pct()/100);
 function plan(){
  const chairs=n=>{n=Math.max(1,Math.min(12,n||6));const o=[];for(let k=0;k<n;k++){const a=2*Math.PI*k/n-Math.PI/2;o.push([29*Math.cos(a),45*Math.sin(a),a*180/Math.PI+90])}return o};
  return '<svg viewBox="0 0 300 400" role="group" aria-label="Схема зала"><defs>'
@@ -1659,66 +1740,142 @@ function plan(){
    +chairs(t.s).map(c=>'<rect class="ch" x="-7" y="-4.5" width="14" height="9" rx="3.5" transform="translate('+c[0]+' '+c[1]+') rotate('+c[2]+')"/>').join("")
    +'<ellipse class="top" rx="20" ry="34"/></g><text class="nm" transform="rotate('+(-t.r)+')">'+E(t.n)+'</text>'+(t.s?'<text class="st" y="60" transform="rotate('+(-t.r)+')">'+t.s+' '+(t.s%10==1&&t.s%100!=11?'место':t.s%10>=2&&t.s%10<=4&&(t.s%100<12||t.s%100>14)?'места':'мест')+'</text>':'')+'</g>').join("")
  +'</svg>'}
-function dates(){let h="";const t=new Date();for(let i=0;i<30;i++){const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i),v=iso(d);
- h+='<button type="button" class="bq-d'+(S.d==v?" on":"")+'" data-d="'+v+'"><small>'+DW[d.getDay()]+'</small><b>'+d.getDate()+'</b><span>'+(i==0?"сегодня":i==1?"завтра":MS[d.getMonth()])+'</span></button>'}return h}
-function times(){const now=new Date(),today=S.d==iso(now),lim=now.getHours()*60+now.getMinutes()+30;let a="",b="";
- for(let H=11;H<=22;H++)for(const M of[0,30]){const v=p2(H)+":"+p2(M),off=today&&H*60+M<lim;const x='<button type="button" class="bq-t'+(S.t==v?" on":"")+'" data-tm="'+v+'"'+(off?" disabled":"")+'>'+v+'</button>';if(H<17)a+=x;else b+=x}
- return '<div class="bq-tg"><p>День</p><div class="bq-ts">'+a+'</div><p>Вечер</p><div class="bq-ts">'+b+'</div></div>'}
-function form(){
- el.innerHTML='<div class="bq-hd"><div><small>TAUFIK</small><h2>Бронь стола</h2></div><button class="bq-x" data-x aria-label="Закрыть">×</button></div>'
- +'<div class="bq-bd"><div class="bq-in">'
- +'<div class="bq-pl bq-sc"><div class="bq-lb">Выберите столик<em id="bq-tl"></em></div><div class="bq-map">'+plan()+'<div class="bq-tip"><span><i style="background:#9a6c47"></i>свободен для выбора</span><span><i style="background:#f2792a"></i>ваш выбор</span></div></div><p class="bq-nt">Можно не выбирать: тогда стол подберёт администратор.</p></div>'
+/* часы работы на день недели (настройка hours_1…hours_7, как проверяет сервер), иначе 11:00–23:00; последняя бронь за 30 минут до закрытия */
+function hrs(v){const d=new Date(v+"T00:00"),k=SET["hours_"+(d.getDay()||7)];if(k&&/выходн/i.test(k))return null;
+ const m=k&&k.match(/(\d{1,2}):(\d{2})\D+(\d{1,2}):(\d{2})/);let o=660,c=1380;if(m){o=+m[1]*60+ +m[2];c=Math.min(+m[3],23)*60+ +m[4]}return[Math.max(o,660),Math.min(c-30,1350)]}
+function slots(v){const h=hrs(v);if(!h)return[];const now=new Date(),lim=v==iso(now)?now.getHours()*60+now.getMinutes()+num("booking_min_lead_minutes",60):-1,sl=num("booking_slot_minutes",30),o=[];
+ for(let m=Math.ceil(h[0]/sl)*sl;m<=h[1];m+=sl)if(m>=lim)o.push(p2(Math.floor(m/60))+":"+p2(m%60));return o}
+function dates(){let h="";const t=new Date(),n=Math.min(30,num("booking_max_days",60)+1);for(let i=0;i<n;i++){const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i),v=iso(d),off=!slots(v).length;
+ h+='<button type="button" class="bq-d'+(S.d==v?" on":"")+'" data-d="'+v+'"'+(off?' disabled title="Нет свободного времени"':'')+'><small>'+DW[d.getDay()]+'</small><b>'+d.getDate()+'</b><span>'+(off?"нет мест":i==0?"сегодня":i==1?"завтра":MS[d.getMonth()])+'</span></button>'}return h}
+function times(){const L=slots(S.d);if(!L.length)return '<p class="bq-nt">На этот день свободного времени нет — выберите другую дату.</p>';
+ const b=x=>'<button type="button" class="bq-t'+(S.t==x?" on":"")+'" data-tm="'+x+'">'+x+'</button>',a=L.filter(x=>x<"17:00"),e=L.filter(x=>x>="17:00");
+ return '<div class="bq-tg">'+(a.length?'<p>День</p><div class="bq-ts">'+a.map(b).join("")+'</div>':'')+(e.length?'<p>Вечер</p><div class="bq-ts">'+e.map(b).join("")+'</div>':'')+'</div>'}
+function step1(){return '<div class="bq-pl bq-sc"><div class="bq-lb">Выберите столик<em id="bq-tl"></em></div><div class="bq-map">'+plan()+'<div class="bq-tip"><span><i style="background:#9a6c47"></i>свободен для выбора</span><span><i style="background:#f2792a"></i>ваш выбор</span></div></div><p class="bq-nt">Можно не выбирать: тогда стол подберёт администратор.</p></div>'
  +'<div class="bq-sc" style="gap:26px">'
  +'<div class="bq-sc"><div class="bq-lb">Дата</div><div class="bq-dt" id="bq-dt">'+dates()+'</div></div>'
- +'<div class="bq-sc"><div class="bq-lb">Время<em>пожелание, подтвердит администратор</em></div><div id="bq-tm">'+times()+'</div></div>'
+ +'<div class="bq-sc"><div class="bq-lb">Время<em>только свободные интервалы</em></div><div id="bq-tm">'+times()+'</div></div>'
  +'<div class="bq-sc"><div class="bq-lb">Гости</div><div class="bq-gs"><b id="bq-g">'+S.g+'<small>'+gw(S.g)+'</small></b><div><button type="button" data-g="-1" aria-label="Меньше">−</button><button type="button" data-g="1" aria-label="Больше">+</button></div></div></div>'
- +'<div class="bq-sc"><div class="bq-lb">Контакты</div><div class="bq-f"><input id="bq-n" placeholder="Имя" autocomplete="name" value="'+E(S.n)+'"><input id="bq-p" type="tel" placeholder="Телефон, например +7 700 123 45 67" autocomplete="tel" value="'+E(S.p)+'"><textarea id="bq-c" placeholder="Пожелания (необязательно)">'+E(S.c)+'</textarea><input class="bq-hp" id="bq-hp" tabindex="-1" autocomplete="off" aria-hidden="true"></div></div>'
- +'</div></div></div>'
- +'<div class="bq-ft"><div class="bq-fi"><div class="bq-sum" id="bq-sum"></div><button class="bq-go" id="bq-go" type="button">Забронировать <span>→</span></button></div><p class="bq-msg" id="bq-msg"></p></div>';
- sync()}
+ +'</div>'}
+function qc(n,q){return q?'<div class="bq-q"><button type="button" data-q="-1" data-n="'+E(n)+'" aria-label="Меньше">−</button><b>'+q+'</b><button type="button" data-q="1" data-n="'+E(n)+'" aria-label="Больше">+</button></div>'
+ :'<button type="button" class="bq-add" data-q="1" data-n="'+E(n)+'">Добавить</button>'}
+function dish(x,cat){const q=S.it[x.n]||0;return '<div class="bq-di'+(q?' on':'')+'">'+(x.im?'<img src="'+E(x.im)+'" alt="" loading="lazy" decoding="async">':'<div class="bq-ni">'+E(String(x.n).slice(0,1))+'</div>')
+ +'<div class="bq-dx"><small>'+E(cat)+'</small><b>'+E(x.n)+'</b>'+(x.d?'<p>'+E(x.d)+'</p>':'')+'<div class="bq-dr"><span>'+rub(x.p)+'</span>'+qc(x.n,q)+'</div></div></div>'}
+function cartHtml(){const L=cart();if(!L.length)return '<p class="bq-nt">Пока ничего не выбрано.'+(req()?' Добавьте хотя бы одно блюдо, чтобы продолжить.':'')+'</p>';
+ return '<div class="bq-lb">Ваш предзаказ<em>'+cnt()+' поз. · '+rub(sub())+'</em></div>'+L.map(x=>'<div class="bq-cr"><span>'+E(x.n)+'</span>'+qc(x.n,x.q)+'<b>'+rub(x.p*x.q)+'</b><button type="button" class="bq-rm" data-rm="'+E(x.n)+'" aria-label="Удалить '+E(x.n)+'">×</button></div>').join("")}
+function step2(){const M=menu();M.forEach(k=>k.it.forEach(x=>PR[x.n]=x.p));
+ const head='<div class="bq-sc"><div class="bq-lb">Предзаказ<em>'+(req()?'нужен для брони':'по желанию')+'</em></div><p class="bq-nt">Выберите блюда — кухня приготовит их к вашему приходу.'+(pct()?' Предоплата '+pct()+'% от суммы предзаказа подтверждает бронь, остаток — в ресторане.':'')+'</p></div>';
+ if(!M.length)return head+'<p class="bq-nt">Меню не загрузилось. Обновите страницу или позвоните нам.</p>';
+ const ci=Math.min(S.cat,M.length-1);
+ return head+'<div class="bq-cart" id="bq-cart">'+cartHtml()+'</div>'
+ +'<div class="bq-cats" role="tablist">'+M.map((k,i)=>'<button type="button" role="tab" aria-selected="'+(i==ci)+'" class="bq-cat'+(i==ci?' on':'')+'" data-cat="'+i+'">'+E(k.t)+'</button>').join("")+'</div>'
+ +'<div class="bq-ml" id="bq-ml">'+M[ci].it.map(x=>dish(x,M[ci].t)).join("")+'</div>'}
+function prepOpts(){const [h,m]=S.t.split(":").map(Number),b=h*60+m,sl=num("booking_slot_minutes",30);let o="";
+ for(let x=b-60;x<=b+180;x+=sl){if(x<0||x>1439)continue;const v=p2(Math.floor(x/60))+":"+p2(x%60);o+='<option value="'+v+'"'+(v==(S.prep||S.t)?' selected':'')+'>'+v+(v==S.t?' — ко времени брони':'')+'</option>'}return o}
+function step3(){const L=cart(),pp=pre();
+ return (L.length?'<div class="bq-sc"><div class="bq-lb">Кухня</div><div class="bq-f"><label class="bq-l"><span>Предзаказ должен быть готов к</span><select id="bq-pt">'+prepOpts()+'</select></label>'
+  +'<textarea id="bq-kc" maxlength="500" placeholder="Комментарий для кухни и особые требования к приготовлению: аллергии, прожарка, порядок подачи. Например: «Хотим, чтобы все блюда были готовы к 12:00»">'+E(S.kc)+'</textarea></div></div>':'')
+ +'<div class="bq-sc"><div class="bq-lb">Гость<em>'+S.g+' '+gw(S.g)+'</em></div><div class="bq-f"><input id="bq-n" maxlength="80" placeholder="Имя и фамилия" autocomplete="name" value="'+E(S.n)+'"><input id="bq-p" type="tel" placeholder="Телефон, например +7 700 123 45 67" autocomplete="tel" value="'+E(S.p)+'"></div></div>'
+ +(pp?'<div class="bq-sc"><div class="bq-lb">Плательщик</div><div class="bq-f"><input id="bq-pay" maxlength="80" placeholder="Имя и фамилия плательщика" autocomplete="off" value="'+E(S.payer)+'">'
+  +'<p class="bq-nt bq-hl">Укажите имя и фамилию, которые будете использовать при оплате. Это поможет идентифицировать платёж.</p><label class="bq-ck"><input type="checkbox" id="bq-same"> Оплачу сам(а) — как у гостя</label></div></div>':'')
+ +'<div class="bq-sc"><div class="bq-lb">Пожелания<em>необязательно</em></div><div class="bq-f"><textarea id="bq-c" maxlength="500" placeholder="Пожелания: повод, детский стул, место у окна">'+E(S.c)+'</textarea>'
+ +'<textarea id="bq-cm" maxlength="400" placeholder="Комментарий к брони">'+E(S.cm)+'</textarea><input class="bq-hp" id="bq-hp" tabindex="-1" autocomplete="off" aria-hidden="true"></div></div>'}
+function step4(){const d=new Date(S.d+"T00:00"),L=cart(),pp=pre(),P=pct();
+ let h='<div class="bq-sc"><div class="bq-lb">Итог бронирования</div><div class="bq-rc">'
+ +'<div><span>Дата</span><b>'+DW[d.getDay()]+', '+d.getDate()+' '+MS[d.getMonth()]+'</b></div><div><span>Время</span><b>'+S.t+'</b></div><div><span>Гости</span><b>'+S.g+'</b></div>'
+ +'<div><span>Стол</span><b>'+(S.tb?E(S.tb):"подберёт администратор")+'</b></div>'+(L.length?'<div><span>Готовность предзаказа</span><b>'+(S.prep||S.t)+'</b></div>':'')
+ +'<div><span>Гость</span><b>'+E(S.n)+'</b></div>'+(pp?'<div><span>Плательщик</span><b>'+E(S.payer)+'</b></div>':'')+'</div></div>';
+ if(L.length)h+='<div class="bq-sc"><div class="bq-lb">Предзаказ<em>'+cnt()+' поз.</em></div><div class="bq-sl">'+L.map(x=>'<div><span>'+E(x.n)+' <i>× '+x.q+'</i></span><b>'+rub(x.p*x.q)+'</b></div>').join("")
+  +'<div class="bq-tt"><span>Стоимость предзаказа</span><b>'+rub(sub())+'</b></div>'+(pp?'<div class="bq-pp"><span>Предоплата '+P+'%</span><b>'+rub(pp)+'</b></div><div><span>Остаток к оплате в ресторане</span><b>'+rub(sub()-pp)+'</b></div>':'')+'</div></div>';
+ if(pp)h+='<div class="bq-sc bq-terms"><div class="bq-lb">Условия предоплаты</div><p class="bq-lead">Для подтверждения бронирования необходимо внести предоплату в размере '+P+'% от стоимости предварительного заказа.</p>'
+  +(SET.booking_terms?'<div class="bq-tx">'+E(SET.booking_terms).replace(/\n/g,"<br>")+'</div>':'')
+  +'<label class="bq-ck"><input type="checkbox" id="bq-ag"'+(S.agree?' checked':'')+'> Я ознакомлен(а) и согласен(на) с условиями предоплаты, отмены и возврата</label>'
+  +'<p class="bq-nt">Оплата — через Kaspi по ссылке ИП TAUFIK на следующем шаге. Бронь подтверждается, когда администратор увидит поступление; оплатить нужно в течение '+num("booking_payment_minutes",60)+' мин.</p></div>';
+ return h}
+function form(){
+ el.innerHTML='<div class="bq-hd"><div><small>TAUFIK</small><h2>Бронь стола</h2></div><button class="bq-x" data-x aria-label="Закрыть">×</button></div>'
+ +'<div class="bq-stp" aria-label="Шаги">'+STEPS.map((s,i)=>'<span class="'+(i+1==S.st?"on":i+1<S.st?"dn":"")+'"><i>'+(i+1<S.st?"✓":i+1)+'</i>'+s+'</span>').join("")+'</div>'
+ +'<div class="bq-bd"><div class="bq-in'+(S.st>1?' bq-one':'')+'">'+[step1,step2,step3,step4][S.st-1]()+'</div></div>'
+ +'<div class="bq-ft"><div class="bq-fi">'+(S.st>1?'<button class="bq-bk" type="button" data-back aria-label="Назад">‹</button>':'')+'<div class="bq-sum" id="bq-sum"></div><button class="bq-go" id="bq-go" type="button"><b>Далее</b> <span>→</span></button></div><p class="bq-msg" id="bq-msg"></p></div>';
+ el.querySelector(".bq-bd").scrollTop=0;const sp=el.querySelector(".bq-stp"),so=sp&&sp.querySelector(".on");if(so)sp.scrollLeft=Math.max(0,so.offsetLeft-sp.clientWidth/2+so.clientWidth/2);sync()}
 function sync(){if(!el.querySelector("#bq-sum"))return;
  el.querySelectorAll(".bq-tb").forEach(g=>{const on=g.dataset.t==S.tb,sv=+g.dataset.s;g.classList.toggle("on",on);g.classList.toggle("sm",!!sv&&sv<S.g);g.setAttribute("aria-pressed",on)});
- el.querySelector("#bq-tl").textContent=S.tb?"Стол "+S.tb:"";
- const d=new Date(S.d+"T00:00");
- el.querySelector("#bq-sum").innerHTML=DW[d.getDay()]+", "+d.getDate()+" "+MS[d.getMonth()]+(S.t?" · "+S.t:"")+" · "+S.g+" "+gw(S.g)+'<small>'+(S.tb?"Стол "+S.tb:"Стол подберёт администратор")+(S.t?"":" · выберите время")+'</small>';
- el.querySelector("#bq-go").disabled=!S.t||S.busy}
+ const tl=el.querySelector("#bq-tl");if(tl)tl.textContent=S.tb?"Стол "+S.tb:"";
+ const d=new Date(S.d+"T00:00"),n=cnt(),pp=pre();
+ el.querySelector("#bq-sum").innerHTML=S.st==1?DW[d.getDay()]+", "+d.getDate()+" "+MS[d.getMonth()]+(S.t?" · "+S.t:"")+" · "+S.g+" "+gw(S.g)+'<small>'+(S.tb?"Стол "+S.tb:"Стол подберёт администратор")+(S.t?"":" · выберите время")+'</small>'
+  :(n?n+" поз. · "+rub(sub()):"Без предзаказа")+'<small>'+(pp?"Предоплата "+rub(pp)+" · остаток "+rub(sub()-pp):S.t+", "+d.getDate()+" "+MS[d.getMonth()])+'</small>';
+ const go=el.querySelector("#bq-go");
+ go.firstChild.textContent=S.busy?"Отправляем…":S.st==4?"Забронировать":"Далее";
+ go.disabled=!!S.busy||(S.st==1&&!S.t)||(S.st==2&&req()&&!n)||(S.st==4&&pp>0&&!S.agree)}
 function msg(t){const m=el.querySelector("#bq-msg");if(m)m.innerHTML=t}
-function waTxt(){return "Заявка на бронь TAUFIK\nИмя: "+S.n+"\nТелефон: "+S.p+"\nДата: "+S.d+"\nВремя: "+S.t+"\nГостей: "+S.g+(S.tb?"\nСтол: "+S.tb:"")+(S.c?"\nПожелания: "+S.c:"")}
-function bad(id,t){const i=el.querySelector(id);i.classList.add("er");i.focus();msg(t);setTimeout(()=>i.classList.remove("er"),1800)}
-async function send(){if(S.busy)return;
- if(!S.t)return msg("Выберите время");
- if(!S.n.trim())return bad("#bq-n","Укажите имя");
- const dg=S.p.replace(/\D/g,"");if(dg.length<10||dg.length>15)return bad("#bq-p","Укажите телефон полностью, с кодом");
- S.busy=1;sync();msg("");el.querySelector("#bq-go").firstChild.textContent="Отправляем… ";
- const cm=[S.tb?"Стол "+S.tb:"",S.c.trim()].filter(Boolean).join(". ").slice(0,500);
- let code="",err="";
- try{const r=await fetch((CFG.SUPABASE_URL||"")+"/functions/v1/create-booking",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:S.n.trim(),phone:S.p.trim(),date:S.d,time:S.t,guests:S.g,comment:cm,website:el.querySelector("#bq-hp").value})});
-  const j=await r.json().catch(()=>({}));if(r.ok&&j.code)code=j.code;else err=j.error||"fail"}catch(e){err="net"}
+function bad(id,t){const i=el.querySelector(id);if(i){i.classList.add("er");i.focus();setTimeout(()=>i.classList.remove("er"),1800)}msg(t)}
+function waTxt(){return "Заявка на бронь TAUFIK\nИмя: "+S.n+"\nТелефон: "+S.p+"\nДата: "+S.d+"\nВремя: "+S.t+"\nГостей: "+S.g+(S.tb?"\nСтол: "+S.tb:"")+(cart().length?"\nПредзаказ: "+cart().map(x=>x.n+" × "+x.q).join(", "):"")+(S.c?"\nПожелания: "+S.c:"")}
+function go(to){msg("");S.st=to;form()}
+function next(){
+ if(S.st==1){if(!S.t)return msg("Выберите время");if(!S.prep||!prepOk())S.prep=S.t;return go(2)}
+ if(S.st==2){if(req()&&!cnt())return msg("Добавьте хотя бы одно блюдо в предзаказ");return go(3)}
+ if(S.st==3){if(S.n.trim().length<2)return bad("#bq-n","Укажите имя и фамилию");
+  const dg=S.p.replace(/\D/g,"");if(dg.length<10||dg.length>15)return bad("#bq-p","Укажите телефон полностью, с кодом");
+  if(pre()>0&&S.payer.trim().length<3)return bad("#bq-pay","Укажите имя и фамилию плательщика");return go(4)}
+ if(S.st==4)return send()}
+function prepOk(){const [h,m]=S.t.split(":").map(Number),[a,b]=String(S.prep).split(":").map(Number),x=a*60+b-(h*60+m);return x>=-60&&x<=180}
+async function send(){if(S.busy)return;const pp=pre();
+ if(pp>0&&!S.agree)return msg("Подтвердите согласие с условиями предоплаты");
+ S.busy=1;sync();msg("");
+ const cm=[S.tb?"Стол "+S.tb:"",S.cm.trim()].filter(Boolean).join(". ").slice(0,500),L=cart();
+ let j={},err="";
+ try{const r=await fetch((CFG.SUPABASE_URL||"")+"/functions/v1/create-booking",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+   name:S.n.trim(),phone:S.p.trim(),date:S.d,time:S.t,guests:S.g,items:L.map(x=>({name:x.n,qty:x.q})),prep_time:L.length?(S.prep||S.t):"",
+   kitchen_comment:S.kc.trim(),wishes:S.c.trim(),comment:cm,payer_name:pp>0?S.payer.trim():"",terms_accepted:pp>0&&S.agree,terms_version:SET.booking_terms_version||"",
+   client_request_id:S.rid,website:(el.querySelector("#bq-hp")||{}).value||""})});
+  j=await r.json().catch(()=>({}));if(!(r.ok&&j.code))err=j.error||"fail"}catch(e){err="net"}
  S.busy=0;
- if(code)return done(code);
- const M={too_many_requests:"Слишком много заявок с этого номера. Попробуйте позже или напишите нам в WhatsApp.",invalid_phone:"Проверьте номер телефона.",invalid_name:"Проверьте имя.",date_out_of_range:"На эту дату бронь пока недоступна.",invalid_time:"Выберите другое время."};
- const b=el.querySelector("#bq-go");b.firstChild.textContent="Забронировать ";sync();
- msg((M[err]||"Не удалось отправить заявку.")+(PHONE?' <a href="#" data-wa style="color:#f2792a">Отправить в WhatsApp</a>':""))}
-function done(code){const d=new Date(S.d+"T00:00");
- el.querySelector(".bq-bd").innerHTML='<div class="bq-ok"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29"/><path d="M19 33l9 9 17-19"/></svg><h3>Заявка принята</h3><p>Администратор подтвердит бронь. Сохраните код: по нему и телефону можно проверить статус.</p><div class="bq-code">'+E(code)+'</div>'
- +'<div class="bq-rc"><div><span>Дата</span><b>'+DW[d.getDay()]+', '+d.getDate()+' '+MS[d.getMonth()]+'</b></div><div><span>Время</span><b>'+S.t+'</b></div><div><span>Гости</span><b>'+S.g+'</b></div><div><span>Стол</span><b>'+(S.tb||"подберёт администратор")+'</b></div></div>'
- +'<p><a href="booking-status/">Проверить статус брони</a></p><button class="bq-btn" data-x>Готово</button></div>';
- el.querySelector(".bq-ft").remove();el.querySelector(".bq-bd").scrollTop=0}
-function open(pre){pre=pre||{};if(pre.d)S.d=pre.d;if(pre.g)S.g=pre.g;if(pre.tb!==undefined)S.tb=pre.tb;S.t="";
+ if(!err)return done(j);
+ if(err=="terms"){setP=null;loadSet().then(()=>{if(S.st==4)form()})}
+ const M={too_many_requests:"Слишком много заявок с этого номера. Попробуйте позже или напишите нам в WhatsApp.",invalid_phone:"Проверьте номер телефона.",invalid_name:"Проверьте имя и фамилию.",
+  date_out_of_range:"На эту дату бронь пока недоступна.",invalid_time:"Выберите другое время.",too_soon:"Это время уже недоступно — выберите время позже.",day_off:"В этот день ресторан не работает.",
+  invalid_prep_time:"Время готовности должно быть не раньше чем за час и не позже трёх часов от времени брони.",items_required:"Добавьте блюда в предзаказ.",
+  unavailable:"Блюдо «"+E(j.item||"")+"» сейчас недоступно — уберите его из предзаказа.",invalid_payer:"Укажите имя и фамилию плательщика.",terms:"Условия предоплаты обновились — прочитайте их ещё раз и подтвердите согласие.",items:"Проверьте состав предзаказа."};
+ if(err=="terms")S.agree=false;
+ sync();msg((M[err]||"Не удалось отправить заявку.")+(PHONE&&!M[err]?' <a href="#" data-wa style="color:#f2792a">Отправить в WhatsApp</a>':""))}
+function done(j){const d=new Date(S.d+"T00:00"),link="booking-status.html?t="+encodeURIComponent(j.token||"");
+ try{localStorage.setItem("taufik_last_booking",JSON.stringify({c:j.code,t:j.token}))}catch(e){}
+ const pay=j.prepay>0;
+ el.querySelector(".bq-stp").remove();
+ el.querySelector(".bq-bd").innerHTML='<div class="bq-ok"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29"/><path d="M19 33l9 9 17-19"/></svg>'
+ +'<h3>'+(pay?"Осталась предоплата":"Заявка принята")+'</h3><p>'+(pay?"Бронь создана и ждёт предоплаты. Оплатите "+rub(j.prepay)+" через Kaspi — после проверки поступления администратор подтвердит бронь.":"Администратор подтвердит бронь. Сохраните код и ссылку на бронь.")+'</p><div class="bq-code">'+E(j.code)+'</div>'
+ +'<div class="bq-rc"><div><span>Дата</span><b>'+DW[d.getDay()]+', '+d.getDate()+' '+MS[d.getMonth()]+'</b></div><div><span>Время</span><b>'+S.t+'</b></div><div><span>Гости</span><b>'+S.g+'</b></div>'
+ +(j.subtotal?'<div><span>Предзаказ</span><b>'+rub(j.subtotal)+'</b></div>':'')+(pay?'<div><span>Предоплата</span><b>'+rub(j.prepay)+'</b></div><div><span>Остаток в ресторане</span><b>'+rub(j.rest)+'</b></div>':'')+'</div>'
+ +(j.token?'<a class="bq-btn" href="'+link+'">'+(pay?"Перейти к оплате":"Открыть бронь")+'</a>':'')+'<button class="bq-btn g" data-x>Готово</button></div>';
+ el.querySelector(".bq-ft").remove();el.querySelector(".bq-bd").scrollTop=0;
+ S.it={};S.rid=rid();S.agree=false;S.st=1}
+function open(pre){pre=pre||{};if(pre.d)S.d=pre.d;if(pre.g)S.g=pre.g;if(pre.tb!==undefined)S.tb=pre.tb;S.t="";S.st=1;
  form();document.body.classList.add("bq-o");requestAnimationFrame(()=>el.classList.add("on"));
- const on=el.querySelector(".bq-d.on"),dt=el.querySelector(".bq-dt");if(on&&dt)dt.scrollLeft=Math.max(0,on.offsetLeft-dt.clientWidth/2+on.clientWidth/2);el.querySelector(".bq-bd").scrollTop=0}
+ const sc=()=>{const on=el.querySelector(".bq-d.on"),dt=el.querySelector(".bq-dt");if(on&&dt)dt.scrollLeft=Math.max(0,on.offsetLeft-dt.clientWidth/2+on.clientWidth/2)};sc();
+ loadSet().then(()=>{if(S.st==1&&el.classList.contains("on")){if(!slots(S.d).length){const n=[...Array(31).keys()].map(i=>{const x=new Date();x.setDate(x.getDate()+i);return iso(x)}).find(v=>slots(v).length);if(n)S.d=n}form();sc()}})}
 function close(){el.classList.remove("on");document.body.classList.remove("bq-o")}
 window.openBQ=open;
+function setQ(n,dq){const q=Math.max(0,Math.min(99,(S.it[n]||0)+dq));if(q)S.it[n]=q;else delete S.it[n];
+ const c=el.querySelector("#bq-cart");if(c)c.innerHTML=cartHtml();
+ const ml=el.querySelector("#bq-ml");if(ml){const M=menu(),k=M[Math.min(S.cat,M.length-1)];if(k)ml.innerHTML=k.it.map(x=>dish(x,k.t)).join("")}
+ msg("");sync()}
 el.addEventListener("click",e=>{const t=e.target;
  if(t.closest("[data-x]"))return close();
+ if(t.closest("[data-back]"))return go(Math.max(1,S.st-1));
  if(t.closest("[data-wa]")){e.preventDefault();try{wa(waTxt())}catch(_){}return}
  const tb=t.closest(".bq-tb");if(tb){const sv=+tb.dataset.s;if(sv&&sv<S.g&&S.tb!=tb.dataset.t){msg("Стол "+E(tb.dataset.t)+" на "+sv+" мест. Для "+S.g+" "+gw(S.g)+" выберите стол побольше или уменьшите число гостей.");return}msg("");S.tb=S.tb==tb.dataset.t?"":tb.dataset.t;sync();try{tone(S.tb?660:330,.12,.03)}catch(_){}return}
- const d=t.closest(".bq-d");if(d){S.d=d.dataset.d;el.querySelectorAll(".bq-d").forEach(x=>x.classList.toggle("on",x==d));const keep=S.t;el.querySelector("#bq-tm").innerHTML=times();const kb=el.querySelector('.bq-t[data-tm="'+keep+'"]');if(!kb||kb.disabled){S.t="";el.querySelectorAll(".bq-t.on").forEach(x=>x.classList.remove("on"))}sync();return}
- const tm=t.closest(".bq-t");if(tm&&!tm.disabled){S.t=tm.dataset.tm;el.querySelectorAll(".bq-t").forEach(x=>x.classList.toggle("on",x==tm));msg("");sync();return}
+ const d=t.closest(".bq-d");if(d&&!d.disabled){S.d=d.dataset.d;el.querySelectorAll(".bq-d").forEach(x=>x.classList.toggle("on",x==d));const keep=S.t;el.querySelector("#bq-tm").innerHTML=times();if(!el.querySelector('.bq-t[data-tm="'+keep+'"]'))S.t="";sync();return}
+ const tm=t.closest(".bq-t");if(tm){S.t=tm.dataset.tm;S.prep="";el.querySelectorAll(".bq-t").forEach(x=>x.classList.toggle("on",x==tm));msg("");sync();return}
  const g=t.closest("[data-g]");if(g){S.g=Math.max(1,Math.min(50,S.g+ +g.dataset.g));el.querySelector("#bq-g").innerHTML=S.g+'<small>'+gw(S.g)+'</small>';if(S.tb){const g2=el.querySelector('.bq-tb[data-t="'+S.tb+'"]'),sv=g2?+g2.dataset.s:0;if(sv&&sv<S.g){S.tb="";msg("Выбранный стол рассчитан на "+sv+" мест, выбор снят.")}}sync();return}
- if(t.closest("#bq-go"))send()});
+ const ct=t.closest("[data-cat]");if(ct){S.cat=+ct.dataset.cat;el.querySelectorAll(".bq-cat").forEach(x=>{const on=x==ct;x.classList.toggle("on",on);x.setAttribute("aria-selected",on)});setQ("",0);return}
+ const q=t.closest("[data-q]");if(q)return setQ(q.dataset.n,+q.dataset.q);
+ const rm=t.closest("[data-rm]");if(rm)return setQ(rm.dataset.rm,-99);
+ if(t.closest("#bq-go"))next()});
 el.addEventListener("keydown",e=>{const tb=e.target.closest&&e.target.closest(".bq-tb");if(tb&&(e.key=="Enter"||e.key==" ")){e.preventDefault();tb.dispatchEvent(new MouseEvent("click",{bubbles:true}))}});
-el.addEventListener("input",e=>{const i=e.target;if(i.id=="bq-n")S.n=i.value;else if(i.id=="bq-p")S.p=i.value;else if(i.id=="bq-c")S.c=i.value});
+el.addEventListener("input",e=>{const i=e.target,F={"bq-n":"n","bq-p":"p","bq-c":"c","bq-pay":"payer","bq-cm":"cm","bq-kc":"kc"}[i.id];if(F){S[F]=i.value;msg("")}});
+el.addEventListener("change",e=>{const i=e.target;
+ if(i.id=="bq-pt")S.prep=i.value;
+ else if(i.id=="bq-ag"){S.agree=i.checked;msg("");sync()}
+ else if(i.id=="bq-same"&&i.checked){S.payer=S.n.trim();const p=el.querySelector("#bq-pay");if(p)p.value=S.payer}});
 addEventListener("keydown",e=>{if(e.key=="Escape"&&el.classList.contains("on"))close()});
 /* все кнопки брони открывают новый экран */
 $("ob").onclick=()=>open();$("n2").onclick=()=>open();

@@ -930,6 +930,9 @@ background:linear-gradient(to bottom,#0a0a0a calc(var(--L)*0.000),#0b0a0a calc(v
 .bq-ok a{color:#f2792a}
 .bq-btn{width:100%;padding:16px;border-radius:40px;border:0;background:#f2792a;color:#140d07;font:800 13px Manrope;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
 .bq-btn.g{background:#ffffff14;color:#fff}
+.bq-tb .st{font:700 9px Manrope;fill:#8a7260;text-anchor:middle;pointer-events:none}
+.bq-tb.sm{opacity:.35;cursor:not-allowed}
+.bq-tb.on .st{fill:#c2551a}
 body.bq-o{overflow:hidden}
 @media(max-width:520px){.bq-sum{font-size:13px}.bq-go{padding:15px 18px;font-size:12px}}
 </style>
@@ -1020,7 +1023,26 @@ body.bq-o{overflow:hidden}
 <script>
 /* меню из базы: грузим параллельно со страницей; при сбое останется встроенное меню */
 window.__MP=(function(){try{var c=window.TAUFIK_CONFIG,o={headers:{apikey:c.SUPABASE_KEY},cache:"no-store"},ac=new AbortController(),tm=setTimeout(function(){ac.abort()},3500),g=function(q){o.signal=ac.signal;return fetch(c.SUPABASE_URL+"/rest/v1/"+q,o).then(function(r){return r.ok?r.json():Promise.reject()})};
-return Promise.all([g("menu_categories?select=id,title&order=sort_order.asc"),g("menu_items?select=category_id,name,price,image_url,card_image_url&status=eq.visible&order=sort_order.asc")]).then(function(a){clearTimeout(tm);var m=a[0].map(function(k){var it=a[1].filter(function(x){return x.category_id==k.id}).map(function(x){return String(x.name).replace(/;/g,",").replace(/\|/g,"/")+"|"+(x.price==null?"":x.price)});return it.length?[k.title,it.join(";")]:null}).filter(Boolean);var ph={};a[1].forEach(function(x){if(x.image_url)ph[String(x.name).replace(/;/g,",").replace(/\|/g,"/")]=x.image_url});window.__PH=ph;var cp={};a[1].forEach(function(x){if(x.card_image_url)cp[String(x.name).replace(/;/g,",").replace(/\|/g,"/")]=x.card_image_url});window.__CP=cp;if(m.length)window.__MENU=m}).catch(function(){})}catch(e){return Promise.resolve()}})();
+return Promise.all([g("menu_categories?select=id,title&order=sort_order.asc"),g("menu_items?select=category_id,name,price,image_url,card_image_url,tagline&status=eq.visible&order=sort_order.asc")]).then(function(a){clearTimeout(tm);var m=a[0].map(function(k){var it=a[1].filter(function(x){return x.category_id==k.id}).map(function(x){return String(x.name).replace(/;/g,",").replace(/\|/g,"/")+"|"+(x.price==null?"":x.price)});return it.length?[k.title,it.join(";")]:null}).filter(Boolean);var ph={};a[1].forEach(function(x){if(x.image_url)ph[String(x.name).replace(/;/g,",").replace(/\|/g,"/")]=x.image_url});window.__PH=ph;var tg={};a[1].forEach(function(x){if(x.tagline)tg[String(x.name).replace(/;/g,",").replace(/\|/g,"/")]=x.tagline});window.__TG=tg;var cp={};a[1].forEach(function(x){if(x.card_image_url)cp[String(x.name).replace(/;/g,",").replace(/\|/g,"/")]=x.card_image_url});window.__CP=cp;if(m.length)window.__MENU=m}).catch(function(){})}catch(e){return Promise.resolve()}})();
+</script>
+<script>
+/* ДАННЫЕ ИЗ АДМИНКИ: тексты главной (site_content) и столы зала (restaurant_tables). Меняются в админке — сразу видны на сайте. */
+(function(){try{var c=window.TAUFIK_CONFIG,ac=new AbortController(),tm=setTimeout(function(){ac.abort()},3500),
+g=function(q){return fetch(c.SUPABASE_URL+"/rest/v1/"+q,{headers:{apikey:c.SUPABASE_KEY},cache:"no-store",signal:ac.signal}).then(function(r){return r.ok?r.json():Promise.reject()})};
+var hc=g("site_content?select=key,value").then(function(L){var m={};L.forEach(function(x){m[x.key]=x.value});window.__HC=m;try{homeApply(m)}catch(e){}}).catch(function(){});
+var tb=g("restaurant_tables?select=number,seats,pos_x,pos_y,rotation,zone&is_active=eq.true&order=number.asc").then(function(L){window.__TBL=L}).catch(function(){});
+var both=Promise.all([hc,tb]).then(function(){clearTimeout(tm)});
+window.__MP=Promise.all([window.__MP||Promise.resolve(),both]).then(function(){},function(){})}catch(e){}})();
+function homeApply(m){var E=function(t){return String(t).replace(/[&<>"]/g,function(ch){return"&#"+ch.charCodeAt(0)+";"})},L=function(k){return String(m[k]||"").split("\n").map(function(x){return x.trim()}).filter(Boolean)};
+ if(m.hero_subtitle){var eb=document.querySelector(".hx-eb");if(eb)eb.textContent=m.hero_subtitle}
+ var mq=L("home_marquee");if(mq.length){var sp='<span>'+mq.map(function(x){return'<i></i>'+E(x)}).join("")+'</span>',d=document.querySelector(".hx-mq div");if(d)d.innerHTML=sp+sp}
+ var st=L("home_stats");if(st.length){var ul=document.querySelector(".tf-f");if(ul)ul.innerHTML=st.map(function(r){var a=r.split("|").map(function(x){return x.trim()}),n=/^(\d+)(\D*)$/.exec(a[0]||"");
+   return'<li><b'+(n?' data-c="'+n[1]+'" data-s="'+E(n[2])+'"':'')+'>'+E(a[0]||"")+'</b><span>'+E(a[1]||"")+'</span><small>'+E(a[2]||"")+'</small></li>'}).join("");
+   if(!matchMedia("(prefers-reduced-motion:reduce)").matches){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;io.unobserve(e.target);var b=e.target,n=+b.dataset.c,sf=b.dataset.s,t0=performance.now();(function f(t){var k=Math.min(1,(t-t0)/1400);b.textContent=Math.round(n*(1-Math.pow(1-k,3)))+sf;if(k<1)requestAnimationFrame(f)})(t0)})},{threshold:.6});
+   ul.querySelectorAll("b[data-c]").forEach(function(b){b.textContent="0"+b.dataset.s;io.observe(b)})}}
+ if(m.booking_title){var h=document.querySelector(".bk2-h"),w=m.booking_title.trim().split(/\s+/);if(h)h.innerHTML=E(w[0])+(w.length>1?' <em>'+E(w.slice(1).join(" "))+'</em>':"")}
+ if(m.booking_text){var p=document.querySelector(".bk2-p");if(p)p.textContent=m.booking_text}
+ window.__SC=L("home_scene_dishes")}
 </script>
 <script type="text/boot">
 const $=i=>document.getElementById(i),money=v=>v.toLocaleString("ru-RU")+" ₸",esc=s=>String(s).replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";"),pad=n=>String(n).padStart(2,"0");
@@ -1386,14 +1408,19 @@ C.push({n:"Китайская кухня",c:"Китайская кухня",t:"�
 const st=$("tf-st"),rg=$("tf-rg");let pix=-1,sv=0,els=[],pos=0,tgt=0,raf=0,t0=0,drag=0,down=0,sx=0,sy=0,sp=0,lx=0,lt=0,vel=0,cw=240,pid=0;
 const SK=115,SC=2*.82*Math.sqrt(SK);
 const pr=c=>c.p?money(c.p):c.from?"от "+money(c.from):"";
-function zz(){const z=$("tf-zz");if(!z)return;const big=C.filter(c=>c.o<3),sm=C.filter(c=>c.o>=3),src=c=>(window.__PH&&window.__PH[c.n])||c.im,W=["Лагман","Мангал","Вок"];
-z.innerHTML='<div class="sy" style="--n:'+big.length+'"><div class="sy-pin"><div class="sy-wd" aria-hidden="true">'+big.map((c,k)=>'<span>'+esc(W[c.o]||c.n)+'</span>').join("")+'</div>'
+function zz(){const z=$("tf-zz");if(!z)return;const cus=scCustom(),big=cus.length?cus:C.filter(c=>c.o<3),sm=C.filter(c=>c.o>=3&&c.o<10),src=c=>(window.__PH&&window.__PH[c.n])||c.im,W=["Лагман","Мангал","Вок"];
+z.innerHTML='<div class="sy" style="--n:'+big.length+'"><div class="sy-pin"><div class="sy-wd" aria-hidden="true">'+big.map((c,k)=>'<span>'+esc(c.w||W[c.o]||c.n)+'</span>').join("")+'</div>'
 +'<div class="sy-pl" tabindex="0" role="group" aria-label="Тарелка: крутите, чтобы сменить блюдо"><i class="sy-ring"></i>'+big.map((c,k)=>'<div class="sy-im sy-o'+c.o+(k?"":" on")+'"><img src="'+src(c)+'" alt="" decoding="async"></div>').join("")+'</div>'
 +'<div class="sy-tx">'+big.map((c,k)=>'<article class="sy-i'+(k?"":" on")+'" data-i="'+C.indexOf(c)+'"><span class="sy-n">'+pad(k+1)+' <u></u> '+pad(big.length)+'</span><small>'+esc(c.c)+'</small><h3>'+esc(c.n)+'</h3><p>'+esc(c.t||c.d||"")+'</p><div class="sy-f"><b>'+pr(c)+'</b><button class="sy-b" data-i="'+C.indexOf(c)+'">'+(c.cn?"Подробнее":"Смотреть в меню")+' <i>→</i></button></div></article>').join("")+'</div>'
 +'<div class="sy-dt">'+big.map((c,k)=>'<i role="button" tabindex="0" aria-label="'+esc(c.n)+'" data-k="'+k+'"'+(k?"":' class="on"')+'></i>').join("")+'</div><div class="sy-hn"><button class="sy-ar" data-d="-1" aria-label="Предыдущее блюдо">←</button><span>Покрутите тарелку</span><button class="sy-ar" data-d="1" aria-label="Следующее блюдо">→</button></div></div></div>'
 +(sm.length?'<div class="zz-more tf-r"><p class="tf-e">Ещё из кухни</p><div class="zz-g">'+sm.map(c=>'<button class="zz-t" data-i="'+C.indexOf(c)+'"><span class="zz-tp"><img src="'+src(c)+'" alt="" decoding="async" loading="lazy"></span><b>'+esc(c.n)+'</b><small>'+pr(c)+'</small></button>').join("")+'</div></div>':"");
 z.querySelectorAll(".tf-r").forEach(el=>zio.observe(el));syI=-1;syRun()}
-let syI=-1,syA=0;
+let syI=-1,syA=0,scC=null;
+/* блюда для сцены с тарелкой: из админки (Главная страница → Блюда на тарелке), если заданы и у них есть фото */
+function scCustom(){if(scC)return scC;const L=(window.__SC||[]);if(!L.length)return[];const out=[];
+ L.forEach((nm,k)=>{const it=flat.find(x=>x.n==nm);if(!it)return;const im=(window.__CP&&window.__CP[nm])||(window.__PH&&window.__PH[nm]);if(!im)return;
+  const o={cn:it.n,n:it.n,c:(K[it.ci]||{}).t||"",t:(window.__TG||{})[nm]||"",p:it.p,im:im,o:10+k,w:nm.split(/\s+/)[0]};C.push(o);out.push(o)});
+ scC=out;return out}
 /* сцена: блюда переключаются вращением тарелки внутри круга; прокрутку страницы не трогаем */
 function syRun(){const y=document.querySelector(".sy");if(!y)return;const N=y.querySelectorAll(".sy-i").length||1,st=360/N,k=((Math.round(syA/st)%N)+N)%N;
 y.style.setProperty("--a",syA.toFixed(2)+"deg");y.style.setProperty("--pg",N>1?(k/(N-1)).toFixed(4):0);
@@ -1586,7 +1613,10 @@ document.getElementById("bk2-go").addEventListener("click",function(){var pre={g
 <script type="text/boot">
 /* БРОНЬ v13: отдельный экран брони. Стол передаётся в create-booking полем comment («Стол N»). */
 (()=>{
-const TB=[{n:1,x:80,y:98,r:12},{n:2,x:190,y:84,r:28},{n:3,x:68,y:208,r:0},{n:4,x:70,y:318,r:-6},{n:5,x:236,y:236,r:22}];
+const TB0=[{n:"1",x:80,y:98,r:12,s:0},{n:"2",x:190,y:84,r:28,s:0},{n:"3",x:68,y:208,r:0,s:0},{n:"4",x:70,y:318,r:-6,s:0},{n:"5",x:236,y:236,r:22,s:0}];
+/* столы из админки (Столы): номер, места, положение на схеме в %, поворот */
+const TBs=()=>{const L=window.__TBL;return L&&L.length?L.map(t=>({n:String(t.number),x:+t.pos_x*3,y:+t.pos_y*4,r:+t.rotation||0,s:+t.seats||0})):TB0};
+const fits=t=>!t.s||t.s>=S.g;
 const DW=["вс","пн","вт","ср","чт","пт","сб"],MS=["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"];
 const p2=n=>String(n).padStart(2,"0"),iso=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());
 const E=s=>String(s).replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
@@ -1594,7 +1624,7 @@ const gw=k=>{const a=k%10,b=k%100;return a==1&&b!=11?"гость":a>=2&&a<=4&&(b
 const S={tb:"",d:iso(new Date()),t:"",g:2,n:"",p:"",c:"",busy:0};
 const el=document.createElement("div");el.className="bq";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Бронь стола");document.body.appendChild(el);
 function plan(){
- const ch=[[0,-44,0],[0,44,0],[-28,-15,90],[-28,15,90],[28,-15,90],[28,15,90]];
+ const chairs=n=>{n=Math.max(1,Math.min(12,n||6));const o=[];for(let k=0;k<n;k++){const a=2*Math.PI*k/n-Math.PI/2;o.push([29*Math.cos(a),45*Math.sin(a),a*180/Math.PI+90])}return o};
  return '<svg viewBox="0 0 300 400" role="group" aria-label="Схема зала"><defs>'
  +'<linearGradient id="bqWood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b88a5f"/><stop offset="1" stop-color="#7e5536"/></linearGradient>'
  +'<linearGradient id="bqHot" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffa253"/><stop offset="1" stop-color="#e0621a"/></linearGradient>'
@@ -1603,10 +1633,10 @@ function plan(){
  +'<rect x="5" y="5" width="290" height="390" rx="16" fill="#fbf6ee"/><rect x="5" y="5" width="290" height="390" rx="16" fill="url(#bqFl)"/>'
  +'<rect x="5" y="5" width="290" height="390" rx="16" fill="none" stroke="#2a2019" stroke-width="5"/>'
  +'<text x="22" y="30" style="font:800 9px Manrope;letter-spacing:3px" fill="#b4a28d">ЗАЛ</text>'
- +TB.map(t=>'<g class="bq-tb" data-t="'+t.n+'" tabindex="0" role="button" aria-label="Стол '+t.n+'" aria-pressed="false" transform="translate('+t.x+' '+t.y+') rotate('+t.r+')">'
+ +TBs().map(t=>'<g class="bq-tb'+(fits(t)?'':' sm')+'" data-t="'+E(t.n)+'" data-s="'+t.s+'" tabindex="0" role="button" aria-label="Стол '+E(t.n)+(t.s?', мест: '+t.s:'')+'" aria-pressed="false" transform="translate('+t.x+' '+t.y+') rotate('+t.r+')">'
    +'<ellipse rx="34" ry="54" fill="transparent"/><ellipse class="ring" rx="22" ry="37"/><g class="tt" filter="url(#bqSh)">'
-   +ch.map(c=>'<rect class="ch" x="-7" y="-4.5" width="14" height="9" rx="3.5" transform="translate('+c[0]+' '+c[1]+') rotate('+c[2]+')"/>').join("")
-   +'<ellipse class="top" rx="20" ry="34"/></g><text class="nm" transform="rotate('+(-t.r)+')">'+t.n+'</text></g>').join("")
+   +chairs(t.s).map(c=>'<rect class="ch" x="-7" y="-4.5" width="14" height="9" rx="3.5" transform="translate('+c[0]+' '+c[1]+') rotate('+c[2]+')"/>').join("")
+   +'<ellipse class="top" rx="20" ry="34"/></g><text class="nm" transform="rotate('+(-t.r)+')">'+E(t.n)+'</text>'+(t.s?'<text class="st" y="60" transform="rotate('+(-t.r)+')">'+t.s+' '+(t.s%10==1&&t.s%100!=11?'место':t.s%10>=2&&t.s%10<=4&&(t.s%100<12||t.s%100>14)?'места':'мест')+'</text>':'')+'</g>').join("")
  +'</svg>'}
 function dates(){let h="";const t=new Date();for(let i=0;i<30;i++){const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i),v=iso(d);
  h+='<button type="button" class="bq-d'+(S.d==v?" on":"")+'" data-d="'+v+'"><small>'+DW[d.getDay()]+'</small><b>'+d.getDate()+'</b><span>'+(i==0?"сегодня":i==1?"завтра":MS[d.getMonth()])+'</span></button>'}return h}
@@ -1626,7 +1656,7 @@ function form(){
  +'<div class="bq-ft"><div class="bq-fi"><div class="bq-sum" id="bq-sum"></div><button class="bq-go" id="bq-go" type="button">Забронировать <span>→</span></button></div><p class="bq-msg" id="bq-msg"></p></div>';
  sync()}
 function sync(){if(!el.querySelector("#bq-sum"))return;
- el.querySelectorAll(".bq-tb").forEach(g=>{const on=g.dataset.t==S.tb;g.classList.toggle("on",on);g.setAttribute("aria-pressed",on)});
+ el.querySelectorAll(".bq-tb").forEach(g=>{const on=g.dataset.t==S.tb,sv=+g.dataset.s;g.classList.toggle("on",on);g.classList.toggle("sm",!!sv&&sv<S.g);g.setAttribute("aria-pressed",on)});
  el.querySelector("#bq-tl").textContent=S.tb?"Стол "+S.tb:"";
  const d=new Date(S.d+"T00:00");
  el.querySelector("#bq-sum").innerHTML=DW[d.getDay()]+", "+d.getDate()+" "+MS[d.getMonth()]+(S.t?" · "+S.t:"")+" · "+S.g+" "+gw(S.g)+'<small>'+(S.tb?"Стол "+S.tb:"Стол подберёт администратор")+(S.t?"":" · выберите время")+'</small>';
@@ -1661,10 +1691,10 @@ window.openBQ=open;
 el.addEventListener("click",e=>{const t=e.target;
  if(t.closest("[data-x]"))return close();
  if(t.closest("[data-wa]")){e.preventDefault();try{wa(waTxt())}catch(_){}return}
- const tb=t.closest(".bq-tb");if(tb){S.tb=S.tb==tb.dataset.t?"":tb.dataset.t;sync();try{tone(S.tb?660:330,.12,.03)}catch(_){}return}
+ const tb=t.closest(".bq-tb");if(tb){const sv=+tb.dataset.s;if(sv&&sv<S.g&&S.tb!=tb.dataset.t){msg("Стол "+E(tb.dataset.t)+" на "+sv+" мест. Для "+S.g+" "+gw(S.g)+" выберите стол побольше или уменьшите число гостей.");return}msg("");S.tb=S.tb==tb.dataset.t?"":tb.dataset.t;sync();try{tone(S.tb?660:330,.12,.03)}catch(_){}return}
  const d=t.closest(".bq-d");if(d){S.d=d.dataset.d;el.querySelectorAll(".bq-d").forEach(x=>x.classList.toggle("on",x==d));const keep=S.t;el.querySelector("#bq-tm").innerHTML=times();const kb=el.querySelector('.bq-t[data-tm="'+keep+'"]');if(!kb||kb.disabled){S.t="";el.querySelectorAll(".bq-t.on").forEach(x=>x.classList.remove("on"))}sync();return}
  const tm=t.closest(".bq-t");if(tm&&!tm.disabled){S.t=tm.dataset.tm;el.querySelectorAll(".bq-t").forEach(x=>x.classList.toggle("on",x==tm));msg("");sync();return}
- const g=t.closest("[data-g]");if(g){S.g=Math.max(1,Math.min(50,S.g+ +g.dataset.g));el.querySelector("#bq-g").innerHTML=S.g+'<small>'+gw(S.g)+'</small>';sync();return}
+ const g=t.closest("[data-g]");if(g){S.g=Math.max(1,Math.min(50,S.g+ +g.dataset.g));el.querySelector("#bq-g").innerHTML=S.g+'<small>'+gw(S.g)+'</small>';if(S.tb){const g2=el.querySelector('.bq-tb[data-t="'+S.tb+'"]'),sv=g2?+g2.dataset.s:0;if(sv&&sv<S.g){S.tb="";msg("Выбранный стол рассчитан на "+sv+" мест, выбор снят.")}}sync();return}
  if(t.closest("#bq-go"))send()});
 el.addEventListener("keydown",e=>{const tb=e.target.closest&&e.target.closest(".bq-tb");if(tb&&(e.key=="Enter"||e.key==" ")){e.preventDefault();tb.dispatchEvent(new MouseEvent("click",{bubbles:true}))}});
 el.addEventListener("input",e=>{const i=e.target;if(i.id=="bq-n")S.n=i.value;else if(i.id=="bq-p")S.p=i.value;else if(i.id=="bq-c")S.c=i.value});

@@ -215,18 +215,18 @@ an:"M5 20V11M12 20V4M19 20v-7",tb:"M4 9h16M7 9v10M17 9v10M3 9l2-4h14l2 4",pr:"M2
 rv:"M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3l-5.5 2.9 1-6.2L3 9.6l6.2-.9z",nt:"M6 16v-5a6 6 0 0112 0v5l2 2H4l2-2zM10 21h4",
 pa:"M3 6h18v12H3zM3 10h18",dl:"M2 7h11v9H2zM13 10h4l4 3v3h-8M6 19a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM17 19a1.5 1.5 0 100-3 1.5 1.5 0 000 3z",
 hr:"M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2",si:"M12 21a9 9 0 100-18 9 9 0 000 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",
-se:"M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6"};
+se:"M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6",hp:"M3 11l9-7 9 7M5 9.5V20h14V9.5M10 20v-6h4v6"};
 const ico=k=>'<svg viewBox="0 0 24 24"><path d="'+IC[k]+'"/></svg>';
 // id, название, описание, иконка, подключён ли к базе
 const SEC=[["bk","Бронирования","Заявки гостей и статусы",1],["or","Заказы","Доставка и самовывоз",1],
 ["mn","Меню","Категории, блюда, цены",1],["cl","Клиенты","Гости из бронирований",1],["st","Персонал","Кто получает заявки",1],
-["an","Аналитика","Выручка и чеки",1],["tb","Столы","Зоны и места",1],["pr","Акции","Скидки и промокоды",1],
+["an","Аналитика","Выручка и чеки",1],["tb","Столы","Схема зала и места",1],["pr","Акции","Скидки и промокоды",1],
 ["rv","Отзывы","Оценки гостей",1],["nt","Уведомления","История событий",1],["pa","Оплата","Способы и статусы",1],
-["dl","Доставка","Зоны и стоимость",1],["hr","График работы","Часы и выходные",1],["si","Сайт","Тексты и фото",1],["se","Настройки","Контакты ресторана",1]];
+["dl","Доставка","Зоны и стоимость",1],["hr","График работы","Часы и выходные",1],["si","Сайт","Тексты и фото",1],["hp","Главная страница","Тексты, цифры, блюда",1],["se","Настройки","Контакты ресторана",1]];
 const sec=id=>SEC.find(s=>s[0]==id);
 let cur=null,tab="new",B=[],newCount=null;
 
-const GR=[["Сегодня","bk",["bk","or","cl","nt","rv"],""],["Ресторан","mn",["mn","tb","pr","dl","pa"],"Что вы предлагаете гостям"],["Управление","se",["an","st","hr","si","se"],"Команда, цифры и настройки"]];
+const GR=[["Сегодня","bk",["bk","or","cl","nt","rv"],""],["Ресторан","mn",["mn","tb","pr","dl","pa"],"Что вы предлагаете гостям"],["Управление","se",["an","hp","st","hr","si","se"],"Команда, цифры и настройки"]];
 let gt=0;
 const tile=(id,big)=>{const s=sec(id);return '<button class="tile'+(big?" big":"")+(s[3]?"":" off")+'" data-sec="'+id+'">'+ico(id)+(id=="bk"?'<i class="n" id="nb" hidden></i>':'')+'<b>'+s[1]+'</b><span>'+(s[3]?s[2]:"Не настроен")+'</span></button>'};
 function badge(){[["nb"],["bb"]].forEach(a=>{const e=$(a[0]);if(e&&newCount!=null){e.textContent=newCount;e.hidden=!newCount}})}
@@ -248,7 +248,7 @@ const fail='<p class="err">Не удалось загрузить. Провер�
 async function open(id){
   if(!sec(id)[3]){page(id,'<div class="card"><b>Раздел ещё не настроен</b><p class="mu">Для него пока нет таблиц в базе. Он появится на следующих этапах.</p></div>');return}
   page(id,wait);
-  try{if(id=="bk")return bk();if(id=="cl")return cl();if(id=="st")return staff();if(id=="se")return sets();if(id=="mn")return mn();if(id=="or")return orders();if(id=="pr")return promos();if(CR[id])return crud(id);if(id=="nt")return notes();if(id=="an")return stats();if(id=="pa")return pay();if(id=="hr")return hrs();if(id=="si")return sitec()}
+  try{if(id=="tb")return tbPlan();if(id=="hp")return hp();if(id=="bk")return bk();if(id=="cl")return cl();if(id=="st")return staff();if(id=="se")return sets();if(id=="mn")return mn();if(id=="or")return orders();if(id=="pr")return promos();if(CR[id])return crud(id);if(id=="nt")return notes();if(id=="an")return stats();if(id=="pa")return pay();if(id=="hr")return hrs();if(id=="si")return sitec()}
   catch(e){if(e&&cur==id)$("view").lastElementChild.outerHTML=fail}}
 
 const bkTabs=[["new","Новые"],["confirmed","Подтверждённые"],["all","Все"]];
@@ -441,7 +441,7 @@ async function xClick(b){const d=b.dataset;
 
 $("view").onclick=async e=>{const b=e.target.closest("button");if(!b)return;
   try{
-    if(await mnClick(b)||await xClick(b))return;
+    if(await tpClick(b)||await hpClick(b)||await mnClick(b)||await xClick(b))return;
     if(b.id=="out"){save(null);return start()}
     if(b.dataset.home)return home();
     if(b.dataset.sec)return open(b.dataset.sec);
@@ -466,4 +466,66 @@ $("bar").onclick=e=>{const b=e.target.closest("button");if(b){gt=+b.dataset.g;ho
 $("in").onclick=async()=>{$("msg").textContent="";const m=$("em").value.trim();
   try{save({...await auth({email:m,password:$("pw").value},"password"),m});$("pw").value="";start()}catch(e){$("msg").textContent="Неверная почта или пароль"}};
 start();
+
+/* ===== Столы: схема зала (то же расположение видит гость при бронировании на сайте) ===== */
+let TP=[],tpSel=-1,tpDel=[];
+const tpChairs=n=>{n=Math.max(1,Math.min(12,+n||4));let h="";for(let k=0;k<n;k++){const a=2*Math.PI*k/n-Math.PI/2;h+='<rect x="-7" y="-5" width="14" height="10" rx="4" fill="#d8c6ad" stroke="#b89e7f" transform="translate('+(29*Math.cos(a)).toFixed(1)+' '+(45*Math.sin(a)).toFixed(1)+') rotate('+(a*180/Math.PI+90).toFixed(0)+')"/>'}return h};
+const tpG=(t,i)=>'<g data-i="'+i+'" class="tpg'+(i==tpSel?" on":"")+'" transform="translate('+(t.pos_x*3).toFixed(1)+' '+(t.pos_y*4).toFixed(1)+') rotate('+(+t.rotation||0)+')" opacity="'+(t.is_active?1:.35)+'">'+tpChairs(t.seats)
+  +'<ellipse rx="19" ry="33" fill="'+(i==tpSel?"#f2792a":"#a0714a")+'" stroke="'+(i==tpSel?"#b94d10":"#6b4a30")+'" stroke-width="1.5"/><text text-anchor="middle" dominant-baseline="central" fill="#fff" font-weight="800" font-size="15" transform="rotate('+(-(+t.rotation||0))+')">'+esc(t.number)+'</text></g>';
+async function tbPlan(reload){const sy=reload===false?scrollY:0;await tbDraw(reload);if(sy)scrollTo(0,sy)}
+async function tbDraw(reload){if(reload!==false){TP=(await api("restaurant_tables?select=*&order=number.asc")).map(t=>({...t,pos_x:+(t.pos_x??50),pos_y:+(t.pos_y??50),rotation:+t.rotation||0}));tpSel=TP.length?0:-1;tpDel=[]}
+  const t=TP[tpSel],f=(l,k,v,x)=>'<label>'+l+'</label><input data-tp="'+k+'" value="'+esc(v??"")+'" '+(x||"")+'>';
+  page("tb",'<p class="mu" style="margin-top:-8px">Перетаскивайте столы пальцем по схеме. Нажмите на стол, чтобы изменить номер, количество мест и поворот. Гости видят эту схему при бронировании на сайте.</p>'
+  +'<div class="card" style="padding:10px;background:#f3ebdf"><svg id="tpsvg" viewBox="0 0 300 400" style="display:block;width:100%;max-width:420px;margin:0 auto;touch-action:none;user-select:none"><rect x="2" y="2" width="296" height="396" rx="18" fill="none" stroke="#d6c7b2" stroke-width="2" stroke-dasharray="6 6"/><g id="tpl">'+TP.map(tpG).join("")+'</g></svg></div>'
+  +'<div class="row" style="margin:0 0 10px"><button class="g" data-tpa="1">+ Добавить стол</button></div>'
+  +(t?'<div class="card"><b style="display:block">Стол '+esc(t.number)+'</b>'+(t.id?'':' <span class="badge">новый</span>')+f("Номер стола","number",t.number,'maxlength="10"')+f("Мест за столом","seats",t.seats,'type="number" inputmode="numeric" min="1" max="50"')+f("Зона (зал, терраса…)","zone",t.zone,'maxlength="40"')
+    +'<label>Поворот: <b id="tprv">'+t.rotation+'°</b></label><input data-tp="rotation" type="range" min="-90" max="90" step="5" value="'+t.rotation+'" style="padding:0;accent-color:#f2792a">'
+    +'<label style="display:flex;align-items:center;gap:10px;margin:4px 0"><input type="checkbox" style="width:22px;height:22px;margin:0;accent-color:#f2792a" data-tp="is_active"'+(t.is_active?" checked":"")+'> Доступен для брони</label>'
+    +'<div class="row"><button class="no" data-tpx="1">Удалить стол</button></div></div>':'<p class="mu">Столов пока нет — добавьте первый.</p>')
+  +'<button data-tps="1" style="width:100%">Сохранить схему</button> <p id="tpm" class="mu"></p>');
+  const svg=$("tpsvg");let dr=null;
+  const pt=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
+  svg.onpointerdown=e=>{const g=e.target.closest(".tpg");if(!g)return;const i=+g.dataset.i,p=pt(e);dr={i,g,dx:TP[i].pos_x*3-p.x,dy:TP[i].pos_y*4-p.y,mv:0};svg.setPointerCapture(e.pointerId);e.preventDefault()};
+  svg.onpointermove=e=>{if(!dr)return;const p=pt(e),t=TP[dr.i];dr.mv=1;t.pos_x=Math.round(Math.max(6,Math.min(94,(p.x+dr.dx)/3))*10)/10;t.pos_y=Math.round(Math.max(5,Math.min(95,(p.y+dr.dy)/4))*10)/10;t._d=1;
+    dr.g.setAttribute("transform","translate("+(t.pos_x*3).toFixed(1)+" "+(t.pos_y*4).toFixed(1)+") rotate("+t.rotation+")")};
+  svg.onpointerup=svg.onpointercancel=()=>{if(!dr)return;const i=dr.i;dr=null;if(i!=tpSel){tpSel=i;tbPlan(false)}else tpDirty()};
+  $("view").querySelectorAll("[data-tp]").forEach(el=>el.oninput=()=>{const t=TP[tpSel],k=el.dataset.tp;t._d=1;
+    t[k]=k=="is_active"?el.checked:k=="seats"?(el.value===""?"":+el.value):k=="rotation"?+el.value:el.value;
+    if(k=="rotation")$("tprv").textContent=t.rotation+"°";$("tpl").innerHTML=TP.map(tpG).join("");tpDirty()})}
+function tpDirty(){const m=$("tpm");if(m)m.textContent="Есть несохранённые изменения"}
+async function tpClick(b){const d=b.dataset;
+  if(d.tpa){const used=new Set(TP.map(t=>String(t.number)));let n=1;while(used.has(String(n)))n++;
+    TP.push({number:String(n),seats:4,zone:(TP[0]&&TP[0].zone)||"Зал",pos_x:50,pos_y:50,rotation:0,is_active:true,_d:1});tpSel=TP.length-1;await tbPlan(false);tpDirty();return 1}
+  if(d.tpx){const t=TP[tpSel];if(!t||!confirm("Удалить стол "+t.number+"? Он пропадёт со схемы на сайте."))return 1;if(t.id)tpDel.push(t.id);TP.splice(tpSel,1);tpSel=TP.length?0:-1;await tbPlan(false);tpDirty();return 1}
+  if(d.tps){const nums=TP.map(t=>String(t.number).trim());
+    if(nums.some(n=>!n)){alert("У каждого стола должен быть номер");return 1}
+    if(new Set(nums).size!=nums.length){alert("Номера столов не должны повторяться");return 1}
+    if(TP.some(t=>!(+t.seats>=1&&+t.seats<=50))){alert("Мест за столом: от 1 до 50");return 1}
+    b.disabled=true;const row=t=>({number:String(t.number).trim(),seats:+t.seats,zone:String(t.zone||"").trim()||"Зал",pos_x:t.pos_x,pos_y:t.pos_y,rotation:t.rotation,is_active:!!t.is_active});
+    await Promise.all(tpDel.map(id=>api("restaurant_tables?id=eq."+id,{method:"DELETE"})));
+    await Promise.all(TP.filter(t=>t._d).map(t=>t.id?api("restaurant_tables?id=eq."+t.id,{method:"PATCH",...MIN,body:JSON.stringify(row(t))}):api("restaurant_tables",{method:"POST",...MIN,body:JSON.stringify(row(t))})));
+    const s=tpSel;await tbPlan();tpSel=Math.min(s,TP.length-1);await tbPlan(false);$("tpm").textContent="Сохранено — схема на сайте обновлена";return 1}
+  return 0}
+
+/* ===== Главная страница сайта: тексты, бегущая строка, цифры, блок брони, блюда на тарелке ===== */
+async function hp(){const[L,M]=await Promise.all([api("site_content?select=key,value"),api("menu_items?select=name,card_image_url,image_url,status&status=neq.hidden&order=name.asc")]),m={};L.forEach(x=>m[x.key]=x.value||"");
+  const ln=k=>String(m[k]||"").split("\n").map(x=>x.trim()).filter(Boolean),st=ln("home_stats"),sc=ln("home_scene_dishes"),W=M.filter(x=>x.card_image_url||x.image_url);
+  while(st.length<3)st.push("");
+  const opt=v=>'<option value="">— не выбрано —</option>'+W.map(x=>'<option'+(x.name==v?" selected":"")+'>'+esc(x.name)+'</option>').join("")+(v&&!W.some(x=>x.name==v)?'<option selected>'+esc(v)+'</option>':'');
+  page("hp",'<p class="mu" style="margin-top:-8px">Всё, что вы здесь сохраните, появится на главной странице сайта сразу — гостю достаточно открыть или обновить страницу.</p>'
+  +'<div class="card"><b style="display:block">Первый экран</b><label>Подпись над названием</label><input id="hp_hs" maxlength="80" value="'+esc(m.hero_subtitle)+'">'
+  +'<label>Бегущая строка — каждая фраза с новой строки</label><textarea id="hp_mq" rows="5" maxlength="1000">'+esc(m.home_marquee)+'</textarea></div>'
+  +'<div class="card"><b style="display:block">Цифры о ресторане</b><p class="mu">Если первое поле — число (например «12» или «40+»), на сайте оно красиво «досчитывается».</p>'
+  +st.map((r,i)=>{const a=r.split("|").map(x=>x.trim());return '<div style="display:grid;grid-template-columns:90px 1fr;gap:8px;margin-top:8px"><input data-hs="'+i+'" data-p="0" maxlength="12" placeholder="30" value="'+esc(a[0]||"")+'" style="margin:0"><input data-hs="'+i+'" data-p="1" maxlength="40" placeholder="Подпись" value="'+esc(a[1]||"")+'" style="margin:0"></div><input data-hs="'+i+'" data-p="2" maxlength="80" placeholder="Пояснение (можно пусто)" value="'+esc(a[2]||"")+'" style="margin:6px 0 4px">'}).join("")+'</div>'
+  +'<div class="card"><b style="display:block">Блюда на вращающейся тарелке</b><p class="mu">Выберите до трёх блюд с фото. Если ничего не выбрано — показываются блюда по умолчанию.</p>'
+  +[0,1,2].map(i=>'<select data-hd="'+i+'" style="width:100%;padding:13px;border-radius:12px;border:1px solid #3a342d;background:var(--card);color:var(--tx);font-size:16px;margin:4px 0 8px">'+opt(sc[i])+'</select>').join("")+'</div>'
+  +'<div class="card"><b style="display:block">Блок бронирования внизу</b><label>Заголовок (первое слово обычным, остальное — оранжевым курсивом)</label><input id="hp_bt" maxlength="60" value="'+esc(m.booking_title)+'">'
+  +'<label>Текст</label><textarea id="hp_bx" rows="3" maxlength="400">'+esc(m.booking_text)+'</textarea><p class="mu">Сами столы и их расположение — в разделе «Столы».</p></div>'
+  +'<button data-hps="1" style="width:100%">Сохранить</button> <p id="hpm" class="mu"></p>')}
+async function hpClick(b){if(!b.dataset.hps)return 0;const v=$("view"),q=s=>v.querySelector(s);
+  const stats=[0,1,2].map(i=>[0,1,2].map(p=>q('[data-hs="'+i+'"][data-p="'+p+'"]').value.replace(/\|/g,"/").trim())).filter(a=>a[0]||a[1]).map(a=>a.join(" | ")).join("\n");
+  const dishes=[...new Set([0,1,2].map(i=>q('[data-hd="'+i+'"]').value).filter(Boolean))].join("\n");
+  const rows=[["hero_subtitle",$("hp_hs").value.trim()],["home_marquee",$("hp_mq").value.split("\n").map(x=>x.trim()).filter(Boolean).join("\n")],["home_stats",stats],["home_scene_dishes",dishes],["booking_title",$("hp_bt").value.trim()],["booking_text",$("hp_bx").value.trim()]].map(r=>({key:r[0],value:r[1]}));
+  b.disabled=true;await api("site_content",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify(rows)});
+  b.disabled=false;$("hpm").textContent="Сохранено — на сайте уже обновилось";return 1}
 </script></body></html>

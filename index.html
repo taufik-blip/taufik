@@ -837,38 +837,101 @@ background:linear-gradient(to bottom,#0a0a0a calc(var(--L)*0.000),#0b0a0a calc(v
 .ft2 .tf-fl{font-size:clamp(60px,19.5vw,300px);line-height:.8;text-align:center;margin:0 -.02em;color:#0000;background:linear-gradient(100deg,#f2792a22 0,#f2792a22 40%,#f2792a88 50%,#f2792a22 60%,#f2792a22 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;animation:ft2-sh 7s ease-in-out infinite}
 @keyframes ft2-sh{0%{background-position:100% 0}60%,100%{background-position:-50% 0}}
 
-/* ===== v12: схема зала со столами ===== */
-@media(min-width:900px){.tf-ob.bk2{grid-template-columns:1fr}.bk2-l{max-width:760px}}
-.bk2-c{padding:18px;gap:0;grid-template-columns:1fr}
-.bk2-fm{display:grid;gap:12px;padding:20px 8px 6px}
-@media(min-width:760px){.bk2-c{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:26px;padding:22px}.bk2-fm{align-content:center;padding:10px 12px 10px 0}}
-.bk2-tb{margin:0;font:600 15px/1.4 Manrope;color:#5b4c40;min-height:2.8em}
-.bk2-tb b{color:#1d1611;font-weight:800}
-.bk2-tb button{border:0;background:none;padding:0;margin-left:6px;color:#c2551a;font:700 13px Manrope;text-decoration:underline;cursor:pointer}
-/* зал */
-.hm{position:relative;aspect-ratio:3/4;width:100%;max-height:640px;border-radius:22px;overflow:hidden;
-background:radial-gradient(90% 60% at 50% 40%,#2a211a,#16120f 80%);box-shadow:inset 0 0 0 1px #ffffff12}
-.hm::before{content:"";position:absolute;inset:0;opacity:.5;background-image:linear-gradient(#ffffff0a 1px,#0000 1px),linear-gradient(90deg,#ffffff0a 1px,#0000 1px);background-size:24px 24px}
-.hm::after{content:"Зал";position:absolute;left:16px;top:14px;font:800 10px Manrope;letter-spacing:.26em;text-transform:uppercase;color:#ffffff55}
-.hm-t{position:absolute;left:calc(var(--x)*1%);top:calc(var(--y)*1%);width:17%;aspect-ratio:.62;transform:translate(-50%,-50%) rotate(calc(var(--r)*1deg));padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
-.hm-t i{position:absolute;inset:18% 14%;border-radius:50%;background:linear-gradient(160deg,#5a4434,#3a2b20);box-shadow:inset 0 0 0 1.5px #f2b06a55,0 10px 18px -6px #000c;transition:background .35s,box-shadow .35s}
-.hm-t b{position:absolute;width:15%;aspect-ratio:1;border-radius:50%;background:#7b6352;transition:background-color .35s}
-.hm-t b:nth-of-type(1){left:42.5%;top:3%}.hm-t b:nth-of-type(2){left:42.5%;bottom:3%}
-.hm-t b:nth-of-type(3){left:0;top:30%}.hm-t b:nth-of-type(4){left:0;bottom:30%}
-.hm-t b:nth-of-type(5){right:0;top:30%}.hm-t b:nth-of-type(6){right:0;bottom:30%}
-.hm-t span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(calc(var(--r)*-1deg));font:800 clamp(13px,2.4vw,18px) Manrope;color:#f3ebdf}
-@media(hover:hover){.hm-t:hover{transform:translate(-50%,-50%) rotate(calc(var(--r)*1deg)) scale(1.07)}.hm-t:hover i{box-shadow:inset 0 0 0 1.5px #f2792a,0 10px 18px -6px #000c}}
-.hm-t:focus-visible{outline:0}.hm-t:focus-visible i{box-shadow:inset 0 0 0 2px #fff}
-.hm-t.on{transform:translate(-50%,-50%) rotate(calc(var(--r)*1deg)) scale(1.1)}
-.hm-t.on i{background:linear-gradient(160deg,#ff9a4a,#e0661c);box-shadow:0 0 0 6px #f2792a33,0 0 40px 6px #f2792a66,0 12px 20px -6px #000c}
-.hm-t.on b{background:#f2792a}
-.hm-t.on span{color:#140d07}
-.hm-t.on::after{content:"";position:absolute;inset:-6%;border-radius:50%;border:1.5px solid #f2792a88;animation:hm-pu 1.8s ease-out infinite}
-@keyframes hm-pu{from{transform:scale(.85);opacity:1}to{transform:scale(1.25);opacity:0}}
-/* мини-схема внутри окна брони */
-.sh .hm{max-width:300px;margin:18px auto 4px}
-.hm-cap{margin:8px 0 0;text-align:center;font:600 13px Manrope;color:var(--m)}
-.hm-cap b{color:var(--i)}
+
+/* ===== БРОНЬ v13: отдельный экран — схема зала, дата, время, гости, контакты ===== */
+.bq{position:fixed;inset:0;z-index:140;display:flex;flex-direction:column;background:#14110f;color:#f3ebdf;font-family:Manrope,system-ui,sans-serif;opacity:0;visibility:hidden;transform:translateY(24px);transition:opacity .45s cubic-bezier(.4,0,.2,1),transform .6s cubic-bezier(.2,.8,.2,1),visibility .6s;overscroll-behavior:contain}
+.bq.on{opacity:1;visibility:visible;transform:none}
+.bq *{box-sizing:border-box}
+.bq-hd{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) 18px 12px;border-bottom:1px solid #ffffff14}
+.bq-hd h2{margin:0;font:800 20px Manrope;letter-spacing:-.02em}
+.bq-hd small{display:block;font:700 10px Manrope;letter-spacing:.24em;text-transform:uppercase;color:#f2792a;margin-bottom:2px}
+.bq-x{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:#ffffff14;color:#fff;font-size:20px;cursor:pointer}
+.bq-bd{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
+.bq-in{max-width:1180px;margin:0 auto;padding:18px 18px 28px;display:grid;gap:26px}
+@media(min-width:900px){.bq-in{grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:40px;padding:28px 28px 40px;align-items:start}.bq-pl{position:sticky;top:0}}
+.bq-sc{display:grid;gap:12px}
+.bq-lb{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font:800 11px Manrope;letter-spacing:.22em;text-transform:uppercase;color:#9d9288}
+.bq-lb em{font:600 12px Manrope;letter-spacing:0;text-transform:none;color:#f2792a;font-style:normal}
+/* схема */
+.bq-map{position:relative;border-radius:24px;background:#f3ebdf;padding:14px;box-shadow:0 30px 60px -30px #000}
+.bq-map svg{display:block;width:100%;height:auto;max-height:min(62svh,620px)}
+@media(max-width:899px){.bq-map svg{max-height:46svh}}
+.bq-tip{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;padding:0 4px;font:600 12px Manrope;color:#7a6a5d}
+.bq-tip i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.bq-tb{cursor:pointer;outline:0}
+.bq-tb .tt{transition:transform .45s cubic-bezier(.2,.8,.2,1);transform-box:fill-box;transform-origin:center}
+.bq-tb .top{fill:url(#bqWood);stroke:#6b4a30;stroke-width:1.2;transition:fill .3s}
+.bq-tb .ch{fill:#d8c6ad;stroke:#b89e7f;stroke-width:1;transition:fill .3s,stroke .3s}
+.bq-tb .nm{font:800 15px Manrope;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.bq-tb .ring{fill:none;stroke:#f2792a;stroke-width:2;opacity:0}
+@media(hover:hover){.bq-tb:hover .tt{transform:scale(1.06)}.bq-tb:hover .top{stroke:#f2792a}}
+.bq-tb:focus-visible .top{stroke:#1d1611;stroke-width:2.5}
+.bq-tb.on .top{fill:url(#bqHot);stroke:#b94d10}
+.bq-tb.on .ch{fill:#f2792a;stroke:#c85a17}
+.bq-tb.on .tt{transform:scale(1.08)}
+.bq-tb.on .ring{animation:bq-pu 1.8s ease-out infinite}
+@keyframes bq-pu{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.45)}}
+.bq-tb .ring{transform-box:fill-box;transform-origin:center}
+/* даты */
+.bq-dt{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin:0 -18px;padding-left:18px;padding-right:18px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.bq-dt::-webkit-scrollbar{display:none}
+@media(min-width:900px){.bq-dt{margin:0;padding-left:2px;padding-right:2px}}
+.bq-d{flex:none;scroll-snap-align:start;width:62px;padding:10px 0 12px;border-radius:18px;border:1px solid #ffffff1f;background:#1d1916;color:#f3ebdf;text-align:center;cursor:pointer;transition:background-color .25s,border-color .25s,transform .25s}
+.bq-d small{display:block;font:700 11px Manrope;text-transform:uppercase;letter-spacing:.08em;color:#9d9288}
+.bq-d b{display:block;margin-top:4px;font:800 22px/1 Manrope}
+.bq-d span{display:block;margin-top:4px;font:600 10px Manrope;color:#9d9288}
+.bq-d.on{background:#f2792a;border-color:#f2792a;color:#140d07}
+.bq-d.on small,.bq-d.on span{color:#140d07b3}
+@media(hover:hover){.bq-d:not(.on):hover{border-color:#f2792a88}}
+/* время */
+.bq-tg{display:grid;gap:10px}
+.bq-tg p{margin:0;font:700 12px Manrope;color:#9d9288}
+.bq-ts{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px}
+.bq-t{padding:11px 0;border-radius:14px;border:1px solid #ffffff1f;background:#1d1916;color:#f3ebdf;font:700 14px Manrope;cursor:pointer;transition:background-color .25s,border-color .25s}
+.bq-t.on{background:#f3ebdf;color:#140d07;border-color:#f3ebdf}
+.bq-t:disabled{opacity:.28;cursor:default;text-decoration:line-through}
+@media(hover:hover){.bq-t:not(.on):not(:disabled):hover{border-color:#f2792a88}}
+/* гости */
+.bq-gs{display:flex;align-items:center;justify-content:space-between;padding:10px 10px 10px 18px;border-radius:20px;background:#1d1916;border:1px solid #ffffff1f}
+.bq-gs b{font:800 28px Manrope;letter-spacing:-.02em}
+.bq-gs b small{font:600 14px Manrope;color:#9d9288;margin-left:6px;letter-spacing:0}
+.bq-gs div{display:flex;gap:8px}
+.bq-gs button{width:46px;height:46px;border-radius:50%;border:1px solid #ffffff2e;background:none;color:#fff;font:600 22px Manrope;cursor:pointer}
+.bq-gs button:active{background:#ffffff14}
+/* контакты */
+.bq-f{display:grid;gap:10px}
+.bq-f input,.bq-f textarea{width:100%;padding:15px 16px;border-radius:16px;border:1px solid #ffffff24;background:#1d1916;color:#fff;font:600 16px Manrope;outline:0;transition:border-color .2s}
+.bq-f textarea{resize:none;min-height:70px}
+.bq-f input:focus,.bq-f textarea:focus{border-color:#f2792a}
+.bq-f .er{border-color:#ff5c4d}
+.bq-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.bq-nt{margin:0;font:500 13px/1.45 Manrope;color:#9d9288}
+/* нижняя панель */
+.bq-ft{flex:none;border-top:1px solid #ffffff14;background:#14110fF2;padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px))}
+.bq-fi{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.bq-sum{flex:1;min-width:0;font:700 14px/1.35 Manrope;color:#f3ebdf}
+.bq-sum small{display:block;font:600 12px Manrope;color:#9d9288;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bq-go{flex:none;display:flex;align-items:center;gap:10px;padding:16px 22px;border:0;border-radius:40px;background:#f2792a;color:#140d07;font:800 13px Manrope;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:opacity .25s,transform .25s}
+.bq-go:disabled{opacity:.4;cursor:default}
+.bq-go:not(:disabled):active{transform:scale(.97)}
+.bq-msg{margin:6px auto 0;max-width:1180px;font:600 13px Manrope;color:#ff8a7d;min-height:0}
+/* успех */
+.bq-ok{max-width:520px;margin:0 auto;padding:clamp(40px,10svh,90px) 22px 40px;text-align:center;display:grid;gap:16px;justify-items:center}
+.bq-ok svg{width:84px;height:84px}
+.bq-ok circle{fill:none;stroke:#f2792a;stroke-width:3;stroke-dasharray:190;stroke-dashoffset:190;animation:bq-dr .8s .1s ease-out forwards}
+.bq-ok path{fill:none;stroke:#f2792a;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:50;stroke-dashoffset:50;animation:bq-dr .5s .7s ease-out forwards}
+@keyframes bq-dr{to{stroke-dashoffset:0}}
+.bq-ok h3{margin:0;font:800 clamp(28px,6vw,40px)/1.05 Manrope;letter-spacing:-.03em}
+.bq-ok p{margin:0;color:#c9bdb1;font:500 15px/1.55 Manrope}
+.bq-code{font:800 34px Manrope;letter-spacing:.2em;color:#f2792a;padding:12px 22px;border:1px dashed #f2792a88;border-radius:18px}
+.bq-rc{width:100%;text-align:left;border-radius:20px;background:#1d1916;padding:6px 18px}
+.bq-rc div{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #ffffff14;font:600 14px Manrope;color:#9d9288}
+.bq-rc div:last-child{border:0}.bq-rc b{color:#fff}
+.bq-ok a{color:#f2792a}
+.bq-btn{width:100%;padding:16px;border-radius:40px;border:0;background:#f2792a;color:#140d07;font:800 13px Manrope;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.bq-btn.g{background:#ffffff14;color:#fff}
+body.bq-o{overflow:hidden}
+@media(max-width:520px){.bq-sum{font-size:13px}.bq-go{padding:15px 18px;font-size:12px}}
 </style>
 </head>
 <body>
@@ -912,18 +975,15 @@ background:radial-gradient(90% 60% at 50% 40%,#2a211a,#16120f 80%);box-shadow:in
 <div class="bk2-l">
 <p class="tf-e">Ждём в гости</p>
 <h2 class="bk2-h">Стол <em>на вечер?</em></h2>
-<p class="bk2-p">Выберите день и число гостей, время подберём на следующем шаге. Бронь подтвердит администратор.</p>
+<p class="bk2-p">Выберите столик на схеме зала, день и время. Бронь подтвердит администратор.</p>
 </div>
 <div class="bk2-c" role="group" aria-label="Быстрая бронь">
-<div class="bk2-mp"><div class="hm" id="hm-main"></div></div>
-<div class="bk2-fm">
-<span class="bk2-lb">Стол</span><p class="bk2-tb" id="bk2-tb">Нажмите на стол на схеме или оставьте выбор администратору</p>
 <span class="bk2-lb">Когда</span>
 <div class="bk2-ch" id="bk2-d"><button type="button" data-o="0" class="on">Сегодня</button><button type="button" data-o="1">Завтра</button><button type="button" data-o="x">Другой день</button></div>
 <span class="bk2-lb">Гостей</span>
 <div class="bk2-g"><button type="button" data-g="-1" aria-label="Меньше гостей">−</button><b id="bk2-n">2</b><button type="button" data-g="1" aria-label="Больше гостей">+</button><small id="bk2-w">гостя</small></div>
-<button type="button" class="bk2-go" id="bk2-go"><span>Выбрать время</span><i>→</i></button>
-</div></div>
+<button type="button" class="bk2-go" id="bk2-go"><span>Выбрать столик</span><i>→</i></button>
+</div>
 <button class="bk2-or" data-a="order"><span class="bk2-ot"><b>Заказать <em>с доставкой</em></b><small id="tf-os">Доставка или самовывоз · заявка в WhatsApp</small></span><i class="bk2-oa">→</i></button>
 </section></div>
 
@@ -1520,26 +1580,97 @@ document.querySelectorAll(".tf-f b[data-c]").forEach(function(b){if(!matchMedia(
 var word=function(k){var a=k%10,b=k%100;return a==1&&b!=11?"гость":a>=2&&a<=4&&(b<12||b>14)?"гостя":"гостей"};
 dw.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;dw.querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x==b)});off=b.dataset.o});
 document.querySelector(".bk2-g").addEventListener("click",function(e){var b=e.target.closest("[data-g]");if(!b)return;g=Math.max(1,Math.min(12,g+ +b.dataset.g));n.textContent=g;w.textContent=word(g)});
-document.getElementById("bk2-go").addEventListener("click",function(){document.getElementById("ob").click();
- try{B.g=g;if(off!=="x"){var d=new Date();d.setDate(d.getDate()+ +off);B.y=d.getFullYear();B.m=d.getMonth();B.d=B.y+"-"+String(B.m+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");st=1}rd()}catch(_){}});})();
+document.getElementById("bk2-go").addEventListener("click",function(){var pre={g:g};if(off!=="x"){var d=new Date();d.setDate(d.getDate()+ +off);pre.d=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+ if(window.openBQ)window.openBQ(pre);else document.getElementById("ob").click()});})();
 </script>
-<script>
-/* v12: схема зала — 5 столов (расположение по эскизу); выбор попадает в заявку как «Стол N» */
-(function(){
-var T=[{n:1,x:26,y:24,r:12},{n:2,x:62,y:19,r:28},{n:3,x:22,y:52,r:0},{n:4,x:22,y:79,r:-6},{n:5,x:80,y:58,r:22}];
-window.__TB="";
-function mk(el){el.innerHTML=T.map(function(t){return '<button type="button" class="hm-t" data-t="'+t.n+'" style="--x:'+t.x+';--y:'+t.y+';--r:'+t.r+'" aria-label="Стол '+t.n+'" aria-pressed="false"><b></b><b></b><b></b><b></b><b></b><b></b><i></i><span>'+t.n+'</span></button>'}).join("");sync()}
-function sync(){document.querySelectorAll(".hm-t").forEach(function(b){var on=b.dataset.t==window.__TB;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
- var m=document.getElementById("bk2-tb");if(m)m.innerHTML=window.__TB?'<b>Стол '+window.__TB+'</b> выбран<button type="button" data-clr>сбросить</button>':"Нажмите на стол на схеме или оставьте выбор администратору";
- document.querySelectorAll(".hm-cap").forEach(function(c){c.innerHTML=window.__TB?'Выбран <b>стол '+window.__TB+'</b>. Нажмите ещё раз, чтобы снять выбор':"Нажмите на стол, если хотите конкретный"});
- try{B.tb=window.__TB}catch(_){}}
-document.addEventListener("click",function(e){var t=e.target.closest(".hm-t");if(t){window.__TB=window.__TB==t.dataset.t?"":t.dataset.t;sync();try{tone(window.__TB?660:330,.12,.03)}catch(_){}return}
- if(e.target.closest("[data-clr]")){window.__TB="";sync()}});
-mk(document.getElementById("hm-main"));
-/* схема в окне брони, на шаге «Гости» */
-var sh=document.getElementById("sh");
-new MutationObserver(function(){var h=sh.querySelector("h3");if(!h||h.textContent!="Гости"||sh.querySelector(".hm"))return;var gs=sh.querySelector(".gs");if(!gs)return;
- var w=document.createElement("div");w.innerHTML='<div class="hm"></div><p class="hm-cap"></p>';gs.after(w);mk(w.querySelector(".hm"))}).observe(sh,{childList:true,subtree:true});
+<script type="text/boot">
+/* БРОНЬ v13: отдельный экран брони. Стол передаётся в create-booking полем comment («Стол N»). */
+(()=>{
+const TB=[{n:1,x:80,y:98,r:12},{n:2,x:190,y:84,r:28},{n:3,x:68,y:208,r:0},{n:4,x:70,y:318,r:-6},{n:5,x:236,y:236,r:22}];
+const DW=["вс","пн","вт","ср","чт","пт","сб"],MS=["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"];
+const p2=n=>String(n).padStart(2,"0"),iso=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());
+const E=s=>String(s).replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
+const gw=k=>{const a=k%10,b=k%100;return a==1&&b!=11?"гость":a>=2&&a<=4&&(b<12||b>14)?"гостя":"гостей"};
+const S={tb:"",d:iso(new Date()),t:"",g:2,n:"",p:"",c:"",busy:0};
+const el=document.createElement("div");el.className="bq";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Бронь стола");document.body.appendChild(el);
+function plan(){
+ const ch=[[0,-44,0],[0,44,0],[-28,-15,90],[-28,15,90],[28,-15,90],[28,15,90]];
+ return '<svg viewBox="0 0 300 400" role="group" aria-label="Схема зала"><defs>'
+ +'<linearGradient id="bqWood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b88a5f"/><stop offset="1" stop-color="#7e5536"/></linearGradient>'
+ +'<linearGradient id="bqHot" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffa253"/><stop offset="1" stop-color="#e0621a"/></linearGradient>'
+ +'<pattern id="bqFl" width="300" height="16" patternUnits="userSpaceOnUse"><path d="M0 15.5H300" stroke="#e7dccb" stroke-width="1"/></pattern>'
+ +'<filter id="bqSh" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#5a3a20" flood-opacity=".28"/></filter></defs>'
+ +'<rect x="5" y="5" width="290" height="390" rx="16" fill="#fbf6ee"/><rect x="5" y="5" width="290" height="390" rx="16" fill="url(#bqFl)"/>'
+ +'<rect x="5" y="5" width="290" height="390" rx="16" fill="none" stroke="#2a2019" stroke-width="5"/>'
+ +'<text x="22" y="30" style="font:800 9px Manrope;letter-spacing:3px" fill="#b4a28d">ЗАЛ</text>'
+ +TB.map(t=>'<g class="bq-tb" data-t="'+t.n+'" tabindex="0" role="button" aria-label="Стол '+t.n+'" aria-pressed="false" transform="translate('+t.x+' '+t.y+') rotate('+t.r+')">'
+   +'<ellipse rx="34" ry="54" fill="transparent"/><ellipse class="ring" rx="22" ry="37"/><g class="tt" filter="url(#bqSh)">'
+   +ch.map(c=>'<rect class="ch" x="-7" y="-4.5" width="14" height="9" rx="3.5" transform="translate('+c[0]+' '+c[1]+') rotate('+c[2]+')"/>').join("")
+   +'<ellipse class="top" rx="20" ry="34"/></g><text class="nm" transform="rotate('+(-t.r)+')">'+t.n+'</text></g>').join("")
+ +'</svg>'}
+function dates(){let h="";const t=new Date();for(let i=0;i<30;i++){const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i),v=iso(d);
+ h+='<button type="button" class="bq-d'+(S.d==v?" on":"")+'" data-d="'+v+'"><small>'+DW[d.getDay()]+'</small><b>'+d.getDate()+'</b><span>'+(i==0?"сегодня":i==1?"завтра":MS[d.getMonth()])+'</span></button>'}return h}
+function times(){const now=new Date(),today=S.d==iso(now),lim=now.getHours()*60+now.getMinutes()+30;let a="",b="";
+ for(let H=11;H<=22;H++)for(const M of[0,30]){const v=p2(H)+":"+p2(M),off=today&&H*60+M<lim;const x='<button type="button" class="bq-t'+(S.t==v?" on":"")+'" data-tm="'+v+'"'+(off?" disabled":"")+'>'+v+'</button>';if(H<17)a+=x;else b+=x}
+ return '<div class="bq-tg"><p>День</p><div class="bq-ts">'+a+'</div><p>Вечер</p><div class="bq-ts">'+b+'</div></div>'}
+function form(){
+ el.innerHTML='<div class="bq-hd"><div><small>TAUFIK</small><h2>Бронь стола</h2></div><button class="bq-x" data-x aria-label="Закрыть">×</button></div>'
+ +'<div class="bq-bd"><div class="bq-in">'
+ +'<div class="bq-pl bq-sc"><div class="bq-lb">Выберите столик<em id="bq-tl"></em></div><div class="bq-map">'+plan()+'<div class="bq-tip"><span><i style="background:#9a6c47"></i>свободен для выбора</span><span><i style="background:#f2792a"></i>ваш выбор</span></div></div><p class="bq-nt">Можно не выбирать: тогда стол подберёт администратор.</p></div>'
+ +'<div class="bq-sc" style="gap:26px">'
+ +'<div class="bq-sc"><div class="bq-lb">Дата</div><div class="bq-dt" id="bq-dt">'+dates()+'</div></div>'
+ +'<div class="bq-sc"><div class="bq-lb">Время<em>пожелание, подтвердит администратор</em></div><div id="bq-tm">'+times()+'</div></div>'
+ +'<div class="bq-sc"><div class="bq-lb">Гости</div><div class="bq-gs"><b id="bq-g">'+S.g+'<small>'+gw(S.g)+'</small></b><div><button type="button" data-g="-1" aria-label="Меньше">−</button><button type="button" data-g="1" aria-label="Больше">+</button></div></div></div>'
+ +'<div class="bq-sc"><div class="bq-lb">Контакты</div><div class="bq-f"><input id="bq-n" placeholder="Имя" autocomplete="name" value="'+E(S.n)+'"><input id="bq-p" type="tel" placeholder="Телефон, например +7 700 123 45 67" autocomplete="tel" value="'+E(S.p)+'"><textarea id="bq-c" placeholder="Пожелания (необязательно)">'+E(S.c)+'</textarea><input class="bq-hp" id="bq-hp" tabindex="-1" autocomplete="off" aria-hidden="true"></div></div>'
+ +'</div></div></div>'
+ +'<div class="bq-ft"><div class="bq-fi"><div class="bq-sum" id="bq-sum"></div><button class="bq-go" id="bq-go" type="button">Забронировать <span>→</span></button></div><p class="bq-msg" id="bq-msg"></p></div>';
+ sync()}
+function sync(){if(!el.querySelector("#bq-sum"))return;
+ el.querySelectorAll(".bq-tb").forEach(g=>{const on=g.dataset.t==S.tb;g.classList.toggle("on",on);g.setAttribute("aria-pressed",on)});
+ el.querySelector("#bq-tl").textContent=S.tb?"Стол "+S.tb:"";
+ const d=new Date(S.d+"T00:00");
+ el.querySelector("#bq-sum").innerHTML=DW[d.getDay()]+", "+d.getDate()+" "+MS[d.getMonth()]+(S.t?" · "+S.t:"")+" · "+S.g+" "+gw(S.g)+'<small>'+(S.tb?"Стол "+S.tb:"Стол подберёт администратор")+(S.t?"":" · выберите время")+'</small>';
+ el.querySelector("#bq-go").disabled=!S.t||S.busy}
+function msg(t){const m=el.querySelector("#bq-msg");if(m)m.innerHTML=t}
+function waTxt(){return "Заявка на бронь TAUFIK\nИмя: "+S.n+"\nТелефон: "+S.p+"\nДата: "+S.d+"\nВремя: "+S.t+"\nГостей: "+S.g+(S.tb?"\nСтол: "+S.tb:"")+(S.c?"\nПожелания: "+S.c:"")}
+function bad(id,t){const i=el.querySelector(id);i.classList.add("er");i.focus();msg(t);setTimeout(()=>i.classList.remove("er"),1800)}
+async function send(){if(S.busy)return;
+ if(!S.t)return msg("Выберите время");
+ if(!S.n.trim())return bad("#bq-n","Укажите имя");
+ const dg=S.p.replace(/\D/g,"");if(dg.length<10||dg.length>15)return bad("#bq-p","Укажите телефон полностью, с кодом");
+ S.busy=1;sync();msg("");el.querySelector("#bq-go").firstChild.textContent="Отправляем… ";
+ const cm=[S.tb?"Стол "+S.tb:"",S.c.trim()].filter(Boolean).join(". ").slice(0,500);
+ let code="",err="";
+ try{const r=await fetch((CFG.SUPABASE_URL||"")+"/functions/v1/create-booking",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:S.n.trim(),phone:S.p.trim(),date:S.d,time:S.t,guests:S.g,comment:cm,website:el.querySelector("#bq-hp").value})});
+  const j=await r.json().catch(()=>({}));if(r.ok&&j.code)code=j.code;else err=j.error||"fail"}catch(e){err="net"}
+ S.busy=0;
+ if(code)return done(code);
+ const M={too_many_requests:"Слишком много заявок с этого номера. Попробуйте позже или напишите нам в WhatsApp.",invalid_phone:"Проверьте номер телефона.",invalid_name:"Проверьте имя.",date_out_of_range:"На эту дату бронь пока недоступна.",invalid_time:"Выберите другое время."};
+ const b=el.querySelector("#bq-go");b.firstChild.textContent="Забронировать ";sync();
+ msg((M[err]||"Не удалось отправить заявку.")+(PHONE?' <a href="#" data-wa style="color:#f2792a">Отправить в WhatsApp</a>':""))}
+function done(code){const d=new Date(S.d+"T00:00");
+ el.querySelector(".bq-bd").innerHTML='<div class="bq-ok"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29"/><path d="M19 33l9 9 17-19"/></svg><h3>Заявка принята</h3><p>Администратор подтвердит бронь. Сохраните код: по нему и телефону можно проверить статус.</p><div class="bq-code">'+E(code)+'</div>'
+ +'<div class="bq-rc"><div><span>Дата</span><b>'+DW[d.getDay()]+', '+d.getDate()+' '+MS[d.getMonth()]+'</b></div><div><span>Время</span><b>'+S.t+'</b></div><div><span>Гости</span><b>'+S.g+'</b></div><div><span>Стол</span><b>'+(S.tb||"подберёт администратор")+'</b></div></div>'
+ +'<p><a href="booking-status/">Проверить статус брони</a></p><button class="bq-btn" data-x>Готово</button></div>';
+ el.querySelector(".bq-ft").remove();el.querySelector(".bq-bd").scrollTop=0}
+function open(pre){pre=pre||{};if(pre.d)S.d=pre.d;if(pre.g)S.g=pre.g;if(pre.tb!==undefined)S.tb=pre.tb;S.t="";
+ form();document.body.classList.add("bq-o");requestAnimationFrame(()=>el.classList.add("on"));
+ const on=el.querySelector(".bq-d.on"),dt=el.querySelector(".bq-dt");if(on&&dt)dt.scrollLeft=Math.max(0,on.offsetLeft-dt.clientWidth/2+on.clientWidth/2);el.querySelector(".bq-bd").scrollTop=0}
+function close(){el.classList.remove("on");document.body.classList.remove("bq-o")}
+window.openBQ=open;
+el.addEventListener("click",e=>{const t=e.target;
+ if(t.closest("[data-x]"))return close();
+ if(t.closest("[data-wa]")){e.preventDefault();try{wa(waTxt())}catch(_){}return}
+ const tb=t.closest(".bq-tb");if(tb){S.tb=S.tb==tb.dataset.t?"":tb.dataset.t;sync();try{tone(S.tb?660:330,.12,.03)}catch(_){}return}
+ const d=t.closest(".bq-d");if(d){S.d=d.dataset.d;el.querySelectorAll(".bq-d").forEach(x=>x.classList.toggle("on",x==d));const keep=S.t;el.querySelector("#bq-tm").innerHTML=times();const kb=el.querySelector('.bq-t[data-tm="'+keep+'"]');if(!kb||kb.disabled){S.t="";el.querySelectorAll(".bq-t.on").forEach(x=>x.classList.remove("on"))}sync();return}
+ const tm=t.closest(".bq-t");if(tm&&!tm.disabled){S.t=tm.dataset.tm;el.querySelectorAll(".bq-t").forEach(x=>x.classList.toggle("on",x==tm));msg("");sync();return}
+ const g=t.closest("[data-g]");if(g){S.g=Math.max(1,Math.min(50,S.g+ +g.dataset.g));el.querySelector("#bq-g").innerHTML=S.g+'<small>'+gw(S.g)+'</small>';sync();return}
+ if(t.closest("#bq-go"))send()});
+el.addEventListener("keydown",e=>{const tb=e.target.closest&&e.target.closest(".bq-tb");if(tb&&(e.key=="Enter"||e.key==" ")){e.preventDefault();tb.dispatchEvent(new MouseEvent("click",{bubbles:true}))}});
+el.addEventListener("input",e=>{const i=e.target;if(i.id=="bq-n")S.n=i.value;else if(i.id=="bq-p")S.p=i.value;else if(i.id=="bq-c")S.c=i.value});
+addEventListener("keydown",e=>{if(e.key=="Escape"&&el.classList.contains("on"))close()});
+/* все кнопки брони открывают новый экран */
+$("ob").onclick=()=>open();$("n2").onclick=()=>open();
 })();
 </script>
 </body>

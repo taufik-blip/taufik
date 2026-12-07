@@ -766,6 +766,32 @@ html{scroll-snap-type:y proximity}
 #ab .zz-t{color:var(--ink)}#ab .zz-t small{color:#c2551a}#ab .zz-tp{background:#e6dccd}
 /* переход к тёмному блоку заказа */
 .tf-ob-w{border-radius:36px 36px 0 0;margin-top:-36px;z-index:6}
+
+/* ===== v9: без закрепления при прокрутке, вращение только в круге ===== */
+html{scroll-snap-type:none}
+.sy{height:auto}
+.sy-pin{position:relative;height:auto;min-height:0;padding:30px 0 56px}
+.sy-pl{margin-top:20px;transform:rotate(var(--a,0deg));touch-action:none;cursor:grab;outline:0}
+.sy-pl.sy-gr{cursor:grabbing}
+.sy-an .sy-pl{transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.sy-an .sy-wd,.sy-wd{transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.sy-pl:focus-visible .sy-ring{border-color:#c2551a;border-style:solid}
+.sy-im{pointer-events:none}
+.sy-im img{-webkit-user-drag:none;user-select:none}
+.sy-ring{inset:-9%}
+.sy-tx{min-height:250px}
+.sy-hn{position:relative;z-index:3;display:flex;align-items:center;justify-content:center;gap:14px;margin-top:8px;font:800 11px Manrope;letter-spacing:.22em;text-transform:uppercase;color:#7a6a5d}
+.sy-ar{width:40px;height:40px;border-radius:50%;border:1px solid #1d161133;background:none;color:var(--ink);font-size:16px;cursor:pointer;transition:background-color .25s,color .25s,border-color .25s}
+@media(hover:hover){.sy-ar:hover{background:var(--ink);color:#f3ebdf;border-color:var(--ink)}}
+.sy-wd{top:calc(20px + min(42vw,24svh))}
+@media(max-width:899px){.sy-pl{width:min(70vw,44svh)}.sy-wd{top:calc(20px + min(35vw,22svh))}.sy-dt{top:calc(30px + min(35vw,22svh));transform:translateY(-50%)}}
+@media(min-width:900px){
+ .sy-pin{grid-template-rows:auto auto;padding:40px 0 70px}
+ .sy-pl{grid-row:1;margin:0;width:min(40vw,64svh)}
+ .sy-tx{grid-row:1}
+ .sy-hn{grid-column:2;grid-row:2;margin-top:34px}
+ .sy-wd{top:calc(40px + min(20vw,32svh))}
+}
 </style>
 </head>
 <body>
@@ -1207,18 +1233,25 @@ const SK=115,SC=2*.82*Math.sqrt(SK);
 const pr=c=>c.p?money(c.p):c.from?"от "+money(c.from):"";
 function zz(){const z=$("tf-zz");if(!z)return;const big=C.filter(c=>c.o<3),sm=C.filter(c=>c.o>=3),src=c=>(window.__PH&&window.__PH[c.n])||c.im,W=["Лагман","Мангал","Вок"];
 z.innerHTML='<div class="sy" style="--n:'+big.length+'"><div class="sy-pin"><div class="sy-wd" aria-hidden="true">'+big.map((c,k)=>'<span>'+esc(W[c.o]||c.n)+'</span>').join("")+'</div>'
-+'<div class="sy-pl" aria-hidden="true"><i class="sy-ring"></i>'+big.map((c,k)=>'<div class="sy-im sy-o'+c.o+(k?"":" on")+'"><img src="'+src(c)+'" alt="" decoding="async"></div>').join("")+'</div>'
++'<div class="sy-pl" tabindex="0" role="group" aria-label="Тарелка: крутите, чтобы сменить блюдо"><i class="sy-ring"></i>'+big.map((c,k)=>'<div class="sy-im sy-o'+c.o+(k?"":" on")+'"><img src="'+src(c)+'" alt="" decoding="async"></div>').join("")+'</div>'
 +'<div class="sy-tx">'+big.map((c,k)=>'<article class="sy-i'+(k?"":" on")+'" data-i="'+C.indexOf(c)+'"><span class="sy-n">'+pad(k+1)+' <u></u> '+pad(big.length)+'</span><small>'+esc(c.c)+'</small><h3>'+esc(c.n)+'</h3><p>'+esc(c.t||c.d||"")+'</p><div class="sy-f"><b>'+pr(c)+'</b><button class="sy-b" data-i="'+C.indexOf(c)+'">'+(c.cn?"Подробнее":"Смотреть в меню")+' <i>→</i></button></div></article>').join("")+'</div>'
-+'<div class="sy-dt">'+big.map((c,k)=>'<i role="button" tabindex="0" aria-label="'+esc(c.n)+'" data-k="'+k+'"'+(k?"":' class="on"')+'></i>').join("")+'</div></div>'+big.map((c,k)=>'<i class="sy-sn" style="top:calc('+k+' * (100% - 100svh) / '+Math.max(1,big.length-1)+')"></i>').join("")+'</div>'
++'<div class="sy-dt">'+big.map((c,k)=>'<i role="button" tabindex="0" aria-label="'+esc(c.n)+'" data-k="'+k+'"'+(k?"":' class="on"')+'></i>').join("")+'</div><div class="sy-hn"><button class="sy-ar" data-d="-1" aria-label="Предыдущее блюдо">←</button><span>Покрутите тарелку</span><button class="sy-ar" data-d="1" aria-label="Следующее блюдо">→</button></div></div></div>'
 +(sm.length?'<div class="zz-more tf-r"><p class="tf-e">Ещё из кухни</p><div class="zz-g">'+sm.map(c=>'<button class="zz-t" data-i="'+C.indexOf(c)+'"><span class="zz-tp"><img src="'+src(c)+'" alt="" decoding="async" loading="lazy"></span><b>'+esc(c.n)+'</b><small>'+pr(c)+'</small></button>').join("")+'</div></div>':"");
 z.querySelectorAll(".tf-r").forEach(el=>zio.observe(el));syI=-1;syRun()}
-let syI=-1,syT=0;
-document.addEventListener("click",e=>{const d=e.target.closest(".sy-dt i");if(!d)return;const y=document.querySelector(".sy"),N=y.querySelectorAll(".sy-dt i").length;scrollTo({top:y.getBoundingClientRect().top+scrollY+(+d.dataset.k)*(y.offsetHeight-innerHeight)/Math.max(1,N-1),behavior:"smooth"})});
-function syRun(){syT=0;const y=document.querySelector(".sy");if(!y)return;const N=+getComputedStyle(y).getPropertyValue("--n")||1,r=y.getBoundingClientRect(),h=innerHeight;
-if(r.bottom<0||r.top>h)return;const pg=Math.max(0,Math.min(1,-r.top/Math.max(1,r.height-h))),k=Math.max(0,Math.min(N-1,Math.round(pg*(N-1))));
-y.style.setProperty("--pg",pg.toFixed(4));
+let syI=-1,syA=0;
+/* сцена: блюда переключаются вращением тарелки внутри круга; прокрутку страницы не трогаем */
+function syRun(){const y=document.querySelector(".sy");if(!y)return;const N=y.querySelectorAll(".sy-i").length||1,st=360/N,k=((Math.round(syA/st)%N)+N)%N;
+y.style.setProperty("--a",syA.toFixed(2)+"deg");y.style.setProperty("--pg",N>1?(k/(N-1)).toFixed(4):0);
 if(k!==syI){syI=k;y.querySelectorAll(".sy-im,.sy-i,.sy-dt i").forEach(e=>e.classList.remove("on"));[".sy-im",".sy-i",".sy-dt i"].forEach(q=>{const e=y.querySelectorAll(q)[k];if(e)e.classList.add("on")})}}
-addEventListener("scroll",()=>{if(!syT)syT=requestAnimationFrame(syRun)},{passive:true});addEventListener("resize",()=>{syI=-1;syRun()});
+function syTo(k){const y=document.querySelector(".sy"),N=y.querySelectorAll(".sy-i").length,st=360/N,cur=Math.round(syA/st),c=((cur%N)+N)%N;let d=k-c;if(d>N/2)d-=N;if(d<-N/2)d+=N;y.classList.add("sy-an");syA=(cur+d)*st;syRun()}
+document.addEventListener("click",e=>{const d=e.target.closest(".sy-dt i");if(d)syTo(+d.dataset.k);const n=e.target.closest(".sy-ar");if(n){const y=document.querySelector(".sy"),N=y.querySelectorAll(".sy-i").length;syTo((syI+ +n.dataset.d+N)%N)}});
+(function(){let dn=0,a0=0,p0=0,cx=0,cy=0,mv=0;const ang=e=>Math.atan2(e.clientY-cy,e.clientX-cx)*180/Math.PI;
+document.addEventListener("pointerdown",e=>{const pl=e.target.closest(".sy-pl");if(!pl||e.button>0)return;const r=pl.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2;
+if(Math.hypot(e.clientX-cx,e.clientY-cy)>r.width*.62)return;dn=1;mv=0;a0=syA;p0=ang(e);pl.closest(".sy").classList.remove("sy-an");pl.classList.add("sy-gr");try{pl.setPointerCapture(e.pointerId)}catch(_){}});
+document.addEventListener("pointermove",e=>{if(!dn)return;let d=ang(e)-p0;if(d>180)d-=360;if(d<-180)d+=360;if(Math.abs(d)>2)mv=1;syA=a0+d;p0=ang(e);a0=syA;syRun()});
+const up=()=>{if(!dn)return;dn=0;const y=document.querySelector(".sy");y.querySelector(".sy-pl").classList.remove("sy-gr");const N=y.querySelectorAll(".sy-i").length,st=360/N;y.classList.add("sy-an");syA=Math.round(syA/st)*st;syRun()};
+document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up);
+document.addEventListener("keydown",e=>{if(!e.target.closest||!e.target.closest(".sy-pl"))return;const y=document.querySelector(".sy"),N=y.querySelectorAll(".sy-i").length;if(e.key=="ArrowRight")syTo((syI+1)%N);else if(e.key=="ArrowLeft")syTo((syI-1+N)%N)})})();
 const zio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");zio.unobserve(e.target)}}),{threshold:.12});
 $("tf-zz").addEventListener("click",e=>{const a=e.target.closest("[data-i]");if(a)openD(+a.dataset.i)});
 $("tf-zz").addEventListener("keydown",e=>{if(e.key=="Enter"){const a=e.target.closest("[data-i]");if(a)openD(+a.dataset.i)}});

@@ -582,6 +582,83 @@ button,a,.ct{touch-action:manipulation}
 .co-go:not(.again){background:var(--kr);color:#fff}
 .co-go:not(.again):active{background:var(--krp)}
 @media(hover:hover){.co-go:not(.again):hover{background:var(--krh)}}
+/* ===== ВИЗУАЛ v6: единый оранжевый, шапка, первый экран, нижние блоки ===== */
+:root{--a:#f2792a;--b:#f2792a;--ac:#f2792a}
+/* шапка: прозрачная над первым экраном, плотная при прокрутке */
+.tb{transition:background-color .35s,box-shadow .35s,padding .35s}
+.tb.tb-s{background:#100e0ce6;box-shadow:0 1px 0 #ffffff12,0 10px 30px #0006}
+.lg{font:700 15px Unbounded,Manrope,sans-serif;letter-spacing:.3em}
+.nv{margin-left:auto;margin-right:10px;gap:4px}
+.nv button{font:700 13px Manrope,sans-serif;padding:8px 12px;border-radius:30px;color:#ffffffd9;transition:color .25s,background-color .25s}
+.nv button:hover{color:#fff;background:#ffffff14}
+.sb{background:#ffffff0f;color:#ffffffb3;border:1px solid #ffffff2e;font:700 11px Manrope,sans-serif;letter-spacing:.08em;padding:8px 12px;transition:color .25s,border-color .25s}
+.sb:hover,.sb[aria-pressed=true]{color:#fff;border-color:var(--ac)}
+@media(max-width:420px){.nv button{padding:8px 8px}.lg{letter-spacing:.22em}}
+/* оранжевый: один оттенок везде */
+.hero .btn:not(.g),.fab b,.c3 p,.ct::before,.pr u,.sw,.chips button.on,.cg button.on,.toast{background:var(--ac)}
+.rp,.tf-dr{color:var(--ac)}
+.ar button:hover,.tf-nv button:hover{background:var(--ac);border-color:var(--ac)}
+.fab{border-color:#f2792a88}
+.btn:hover{box-shadow:0 12px 28px #f2792a40}
+/* корзина видна, только когда в ней что-то есть */
+.fab{transition:opacity .4s,transform .5s cubic-bezier(.2,.8,.2,1)}
+body:not(.hc) .fab{opacity:0;transform:translate(-50%,24px);pointer-events:none}
+
+/* ===== ПЕРВЫЙ ЭКРАН ===== */
+.hero{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.hx-c{max-width:560px}
+.logo{font-size:clamp(52px,17vw,150px);letter-spacing:-.02em;margin-bottom:10px}
+.sl{color:#f4e9dc}
+.tag{display:block}
+.cta{gap:10px}
+.hero .btn{padding:16px 26px;letter-spacing:.1em}
+.hero .btn.g{background:#0000;box-shadow:inset 0 0 0 1px #ffffff40}
+.hero .btn.g:hover{box-shadow:inset 0 0 0 1px #ffffffaa}
+@media(max-width:480px){.cta{flex-direction:column;max-width:340px}.scr{display:none}}
+@media(max-height:759px){.tag{display:none}}
+@media(min-width:900px){.hero{justify-content:center;padding-bottom:110px}.hx-c{max-width:600px}.logo{font-size:clamp(64px,8.4vw,128px)}}
+.scr{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+/* бегущая строка внизу первого экрана */
+.hx-mq{position:absolute;z-index:4;left:0;right:0;bottom:0;height:calc(52px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);display:flex;align-items:center;overflow:hidden;border-top:1px solid #ffffff17;background:#0c0a09b3;pointer-events:none}
+.hx-mq div{display:flex;flex:none;white-space:nowrap;animation:hx-mq 38s linear infinite}
+.hx-mq span{display:flex;align-items:center;gap:22px;padding-right:22px;font:700 11px Manrope,sans-serif;letter-spacing:.28em;text-transform:uppercase;color:#d9cfc3}
+.hx-mq span i{width:5px;height:5px;border-radius:50%;background:var(--ac);flex:none}
+@keyframes hx-mq{to{transform:translateX(-50%)}}
+.hero:not(.done) .hx-mq{animation:fu 1s 3s both}
+
+/* ===== СЕКЦИЯ БЛЮД ===== */
+#ab.tf{max-width:none;margin:0}
+.tf-h{font-size:clamp(42px,11.5vw,128px);line-height:.95}
+.tf-h em{line-height:.8}
+.tf-ht{color:#8d847b}
+
+/* ===== ЗАКАЗ И БРОНЬ: две карточки ===== */
+.tf-ob{display:grid;gap:14px;max-width:1280px;margin:0 auto;padding:clamp(40px,7vw,90px) 22px clamp(60px,9vw,110px);background:none}
+.tf-ob::after{display:none}
+.tf-ob-w{background:var(--gr2);position:relative}
+@media(min-width:800px){.tf-ob{grid-template-columns:1fr 1fr;gap:20px}}
+.tf-row,.tf-o2{display:flex;flex-direction:column;align-items:flex-start;gap:0;min-height:clamp(220px,28vw,320px);padding:26px 24px 24px;border:1px solid #ffffff24;border-radius:24px;background:#1f1c19;color:#fff;transition:transform .45s cubic-bezier(.2,.8,.2,1),border-color .3s,background-color .3s}
+.tf-row:last-child{border-bottom:1px solid #ffffff24}
+.tf-row::before{display:none}
+.tf-o1{background:var(--ac);border-color:var(--ac);color:#140d07}
+.tf-o1 em{color:#140d07}
+.tf-rn{font:800 11px Manrope;letter-spacing:.24em;opacity:.6;margin-bottom:auto}
+.tf-rt{display:block;margin-top:28px;font:800 clamp(34px,4.6vw,58px)/1 Manrope;letter-spacing:-.04em}
+.tf-rt em{display:block;font-size:1.08em}
+.tf-rs{margin-top:14px;max-width:24em;font:600 14px/1.45 Manrope;opacity:.75}
+.tf-ra{position:absolute;right:20px;top:20px;width:52px;height:52px;display:grid;place-items:center;border-radius:50%;border:1px solid currentColor;font:600 22px Manrope;animation:none;transition:transform .45s cubic-bezier(.2,.8,.2,1),background-color .3s,color .3s}
+@media(max-width:899px){.tf-ra{width:44px;height:44px;font-size:18px}.tf-rt{margin-top:40px}}
+@media(min-width:900px){.tf-row,.tf-o2{padding:34px 34px 32px}.tf-rs{grid-column:auto;grid-row:auto;margin-top:14px}.tf-ra{grid-column:auto;grid-row:auto;right:28px;top:28px;text-align:center}}
+@media(hover:hover){.tf-row:hover{transform:translateY(-4px);color:#fff}.tf-row:hover em{color:var(--ac)}.tf-o1:hover,.tf-o1:hover em{color:#140d07}.tf-row:not(.tf-o1):hover{border-color:#f2792a99;background:#25211d}.tf-row:hover .tf-ra{transform:rotate(-45deg);background:#fff;color:#140d07;border-color:#fff}.tf-o1:hover .tf-ra{background:#140d07;color:var(--ac);border-color:#140d07}}
+
+/* ===== ПОДВАЛ ===== */
+.tf-ft{padding-top:clamp(56px,8vw,90px);padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+body.hc .tf-ft{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+.tf-fg{gap:clamp(36px,5vw,56px)}
+.tf-fc{order:1}.tf-cr{order:3}
+.tf-fl{order:2;font-size:clamp(60px,19.5vw,300px);line-height:.8;letter-spacing:-.02em;color:#f2792a1a;text-align:center;margin:0 -.02em;user-select:none}
+.tf-fc p{color:#d9cfc4}
+.tf-fc h4{margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -601,6 +678,7 @@ button,a,.ct{touch-action:manipulation}
 <div class="cta"><button class="btn" id="om">Открыть меню</button><button class="btn g" id="ob">Забронировать стол</button></div>
 </div>
 <a class="scr" href="#ab" aria-label="Листайте вниз"><u></u></a>
+<div class="hx-mq" aria-hidden="true"><div><span><i></i>Халяль<i></i>Лагманы ручной работы<i></i>Мангал на углях<i></i>Китайская кухня<i></i>Доставка и самовывоз<i></i>Бронь столов</span><span><i></i>Халяль<i></i>Лагманы ручной работы<i></i>Мангал на углях<i></i>Китайская кухня<i></i>Доставка и самовывоз<i></i>Бронь столов</span></div></div>
 <button class="skip" id="skip">Пропустить</button>
 </header>
 
@@ -619,10 +697,10 @@ button,a,.ct{touch-action:manipulation}
 
 <section class="tf-gl" id="tf-gl" aria-label="Атмосфера" hidden><div class="tf-gw"><p class="tf-e tf-r">Атмосфера</p><div class="tf-gg" id="tf-gg"></div></div></section>
 
-<section class="tf-ob" aria-label="Заказ и бронирование">
+<div class="tf-ob-w"><section class="tf-ob" aria-label="Заказ и бронирование">
 <button class="tf-row tf-o1" data-a="order"><span class="tf-rn">01</span><span class="tf-rt">Заказать <em>блюда</em></span><span class="tf-rs" id="tf-os">Доставка или самовывоз · заявка в WhatsApp</span><span class="tf-ra">→</span></button>
 <button class="tf-row tf-o2" data-a="book"><span class="tf-rn">02</span><span class="tf-rt">Забронировать <em>стол</em></span><span class="tf-rs">Дата, время, гости · стол подтвердит администратор</span><span class="tf-ra">→</span></button>
-</section>
+</section></div>
 
 <footer class="tf-ft" id="tf-ft"><div class="tf-fg">
 <div class="tf-fl">TAUFIK</div>
@@ -1020,7 +1098,7 @@ const st=$("tf-st"),rg=$("tf-rg");let pix=-1,sv=0,els=[],pos=0,tgt=0,raf=0,t0=0,
 const SK=115,SC=2*.82*Math.sqrt(SK);
 const pr=c=>c.p?money(c.p):c.from?"от "+money(c.from):"";
 function build(){rg.innerHTML=C.map((c,i)=>'<div class="tf-c" data-i="'+i+'"><div class="tf-ci"><img src="'+((window.__PH&&window.__PH[c.n])||c.im)+'"'+(window.__PH&&window.__PH[c.n]&&/^(https?:|img\/)/.test(c.im)?' data-f="'+c.im+'"':"")+' alt="'+esc(c.n)+'" decoding="async" draggable="false"><i class="tf-sh"></i><div class="tf-ct"><small>'+esc(c.c)+'</small><b>'+esc(c.n)+'</b><span>'+pr(c)+'</span></div></div></div>').join("");els=[...rg.children];pix=-1;els.forEach(e=>{e._sh=e.querySelector(".tf-sh");e._im=e.querySelector("img");e._v=-1});size()}
-function size(){cw=Math.round(Math.max(200,Math.min(innerWidth*.66,330)));st.style.setProperty("--cw",cw+"px");st.style.setProperty("--ch",Math.round(cw*1.32)+"px");paint()}
+function size(){cw=Math.round(Math.max(200,Math.min(innerWidth*.66,innerWidth>=900?400:330)));st.style.setProperty("--cw",cw+"px");st.style.setProperty("--ch",Math.round(cw*1.32)+"px");paint()}
 function paint(){const N=C.length;if(!N)return;
 els.forEach((e,k)=>{const d=k-pos,o=d-N*Math.round(d/N),a=Math.abs(o);
 if(a>2.7){if(e._v!==0){e.style.visibility="hidden";e._v=0}return}if(e._v!==1){e.style.visibility="visible";e._v=1}
@@ -1169,6 +1247,13 @@ document.addEventListener("visibilitychange",u)})();
 </script>
 <script>
 (function(){var go=function(){var s=document.querySelectorAll('script[type="text/boot"]');for(var i=0;i<s.length;i++){var e=document.createElement("script");e.text=s[i].text;document.body.appendChild(e)}};(window.__MP||Promise.resolve()).then(go,go)})();
+</script>
+<script>
+/* v6: шапка при прокрутке и видимость корзины */
+(function(){var tb=document.querySelector(".tb"),fc=document.getElementById("fc");
+function s(){tb.classList.toggle("tb-s",scrollY>40)}addEventListener("scroll",s,{passive:true});s();
+function c(){document.body.classList.toggle("hc",parseInt(fc.textContent,10)>0)}
+new MutationObserver(c).observe(fc,{childList:true,characterData:true,subtree:true});c();})();
 </script>
 </body>
 </html>

@@ -1,41 +1,98 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Проверить бронь — TAUFIK</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#14110f">
+<title>Моя бронь — TAUFIK</title>
 <style>
-:root{--bg:#141210;--card:#1f1c19;--tx:#f3ece2;--mu:#a89f93;--ac:#d9a85b}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;padding:max(20px,env(safe-area-inset-top)) 18px 40px}
-main{max-width:440px;margin:0 auto}h1{font-size:22px;letter-spacing:.08em}p{color:var(--mu)}
-label{display:block;margin:16px 0 6px;font-size:14px;color:var(--mu)}
-input{width:100%;padding:14px;border-radius:12px;border:1px solid #3a342d;background:var(--card);color:var(--tx);font-size:16px}
-button{margin-top:20px;width:100%;padding:15px;border:0;border-radius:12px;background:var(--ac);color:#1a1510;font-weight:700;font-size:16px}
-.res{margin-top:22px;padding:16px;border-radius:14px;background:var(--card)}.res b{color:var(--ac)}
-a{color:var(--ac)}
+:root{--bg:#14110f;--card:#1d1916;--ln:#ffffff14;--tx:#f3ebdf;--mu:#9d9288;--ac:#f2792a;--ok:#3ecf8e;--bad:#e5484d;--wr:#f5b83d}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(120% 60% at 50% 0,#2a1c12 0,var(--bg) 60%) fixed;color:var(--tx);font:15px/1.5 Manrope,system-ui,-apple-system,Segoe UI,sans-serif;padding:max(20px,env(safe-area-inset-top)) 16px 48px}
+html{background:#14110f}
+main,#app{max-width:520px;margin:0 auto;display:grid;gap:14px;width:100%}
+.hd{display:flex;align-items:center;justify-content:space-between}
+.hd a{color:var(--mu);text-decoration:none;font-weight:700;font-size:13px}
+.lg{font:800 13px Manrope,sans-serif;letter-spacing:.3em;color:var(--ac)}
+h1{margin:4px 0 0;font-size:26px;line-height:1.15}
+.cd{padding:18px;border-radius:22px;background:var(--card);border:1px solid var(--ln)}
+.cd h2{margin:0 0 10px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--mu)}
+.rw{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--ln)}
+.rw:last-child{border:0}.rw span{color:var(--mu)}.rw b{text-align:right}
+.rw.big b,.rw.big span{font-size:17px;color:var(--ac);font-weight:800}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:30px;font-weight:800;font-size:13px;background:#ffffff10}
+.chip i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.c-ok{color:var(--ok);background:#3ecf8e1a}.c-wr{color:var(--wr);background:#f5b83d1a}.c-bad{color:var(--bad);background:#e5484d1a}.c-mu{color:var(--mu)}
+.code{font:800 30px/1 ui-monospace,Menlo,monospace;letter-spacing:.18em}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;padding:14px;border:0;border-radius:16px;background:var(--ac);color:#140d07;font:800 16px Manrope,sans-serif;text-decoration:none;cursor:pointer}
+.btn.g{background:#ffffff12;color:var(--tx)}.btn.d{background:transparent;color:var(--bad);border:1px solid #e5484d55}
+.btn:disabled{opacity:.5;cursor:default}
+.st{margin:0;padding-left:20px;display:grid;gap:8px;color:var(--mu)}.st b{color:var(--tx)}
+.nt{margin:0;color:var(--mu);font-size:13.5px}
+.hl{padding:12px 14px;border-radius:14px;background:#f2792a14;color:#f3c9a8;font-size:14px}
+.tx{max-height:240px;overflow:auto;white-space:pre-wrap;color:#c9bdb1;font-size:13.5px}
+.msg{min-height:20px;text-align:center;color:var(--wr);font-weight:700}
+label{display:block;margin:12px 0 6px;font-size:13px;color:var(--mu)}
+input{width:100%;padding:14px;border-radius:14px;border:1px solid #ffffff24;background:var(--bg);color:var(--tx);font:600 16px Manrope,sans-serif}
+.grid{display:grid;gap:10px}
+[hidden]{display:none!important}
 </style></head><body><main>
-<h1>TAUFIK</h1><h2 style="font-size:18px">Проверить бронь</h2>
-<p>Введите код заявки и телефон, который вы указали.</p>
-<label for="c">Код заявки</label><input id="c" maxlength="6" autocapitalize="characters" autocomplete="off">
-<label for="p">Телефон</label><input id="p" type="tel" autocomplete="tel">
-<button id="go">Проверить</button>
-<div id="r" class="res" hidden></div>
-<p style="margin-top:28px"><a href="/">← На главную</a></p>
+<div class="hd"><span class="lg">TAUFIK</span><a href="index.html">← На сайт</a></div>
+<div id="app"><div class="cd"><p class="nt">Загружаем бронь…</p></div></div>
 </main>
-<script src="/config.js"></script>
+<script src="config.js"></script>
 <script>
-const ST={new:"Заявка получена, ожидает подтверждения",confirmed:"Бронь подтверждена",declined:"К сожалению, ресторан не смог подтвердить заявку",cancelled:"Бронь отменена"};
-const r=document.getElementById("r");
-const show=h=>{r.hidden=false;r.innerHTML=h};
-document.getElementById("go").onclick=async()=>{
-  const code=document.getElementById("c").value.trim(),phone=document.getElementById("p").value.trim();
-  if(!code||!phone)return show("Заполните оба поля.");
-  show("Проверяем…");
-  try{
-    const res=await fetch(window.TAUFIK_CONFIG.SUPABASE_URL+"/functions/v1/booking-status",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code,phone})});
-    if(res.status===404)return show("Заявка не найдена. Проверьте код и телефон.");
-    if(!res.ok)return show("Сервис временно недоступен. Попробуйте позже или позвоните в ресторан.");
-    const j=await res.json();
-    const d=new Date(j.date+"T00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"long",weekday:"short"});
-    show("<b>"+(ST[j.status]||j.status)+"</b><br>"+d+", "+j.time+"<br>Гостей: "+j.guests);
-  }catch(e){show("Нет связи. Попробуйте позже.")}
-};
-</script></body></html>
+/* Страница брони гостя по личной ссылке (?t=токен) или по коду и телефону.
+   Оплата — по ссылке Kaspi ИП TAUFIK. «Я оплатил» только передаёт платёж на проверку: бронь станет оплаченной,
+   когда администратор сверит поступление в Kaspi. Сайт сам ничего оплаченным не отмечает. */
+const CFG=window.TAUFIK_CONFIG||{},API=CFG.SUPABASE_URL+"/functions/v1/booking-status",app=document.getElementById("app");
+const E=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
+const rub=n=>Math.round(+n||0).toLocaleString("ru-RU")+" ₸";
+const BS={new:["Ожидает подтверждения","c-wr"],confirmed:["Бронь подтверждена","c-ok"],declined:["Бронь отклонена","c-bad"],cancelled:["Бронь отменена","c-mu"],completed:["Визит состоялся","c-ok"]};
+const PS={not_required:null,awaiting_payment:["Ожидает предоплаты","c-wr"],payment_processing:["Оплата проверяется","c-wr"],paid:["Предоплата получена","c-ok"],payment_failed:["Оплата не прошла","c-bad"],payment_expired:["Время на оплату истекло","c-bad"],refund_pending:["Возврат оформляется","c-wr"],refunded:["Предоплата возвращена","c-mu"]};
+const CODE={invalid:"Это действие сейчас недоступно — обновите страницу.",too_late:"Время брони уже прошло.",not_found:"Бронь не найдена.",no_payment:"Платёж не найден."};
+let T=new URLSearchParams(location.search).get("t")||"",D=null,busy=0;
+const chip=a=>a?'<span class="chip '+a[1]+'"><i></i>'+a[0]+'</span>':"";
+const dt=(d,t)=>new Date(d+"T00:00").toLocaleDateString("ru-RU",{weekday:"short",day:"numeric",month:"long"})+(t?", "+t:"");
+const tm=s=>s?new Date(s).toLocaleString("ru-RU",{timeZone:"Asia/Almaty",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}):"";
+async function call(body){const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});return{s:r.status,j:await r.json().catch(()=>({}))}}
+function lookup(err){app.innerHTML='<div class="cd"><h1>Моя бронь</h1><p class="nt">Откройте ссылку из подтверждения брони или введите код и телефон.</p>'
+ +'<label for="c">Код брони</label><input id="c" maxlength="6" autocapitalize="characters" autocomplete="off"><label for="p">Телефон</label><input id="p" type="tel" autocomplete="tel">'
+ +'<p class="msg" id="m">'+E(err||"")+'</p><button class="btn" id="go">Найти бронь</button></div>';
+ document.getElementById("go").onclick=async()=>{const c=document.getElementById("c").value.trim(),p=document.getElementById("p").value.trim(),m=document.getElementById("m");
+  if(!c||!p){m.textContent="Заполните оба поля";return}m.textContent="Ищем…";
+  try{const {s,j}=await call({code:c,phone:p});if(s==200&&j.token){T=j.token;history.replaceState(null,"","?t="+T);return load()}m.textContent=s==404?"Бронь не найдена. Проверьте код и телефон.":"Сервис недоступен, попробуйте позже."}catch(e){m.textContent="Нет связи. Попробуйте ещё раз."}}}
+async function load(action){if(busy)return;busy=1;let res;
+ try{res=await call(action?{token:T,action}:{token:T})}catch(e){busy=0;return note("Нет связи. Проверьте интернет и обновите страницу.")}
+ busy=0;if(res.s==404)return lookup("Ссылка недействительна. Найдите бронь по коду и телефону.");if(res.s!=200)return note("Сервис временно недоступен. Попробуйте позже.");
+ D=res.j;render();if(D.result&&!D.result.ok)note(CODE[D.result.code]||"Не удалось выполнить действие.")}
+function note(t){const m=document.getElementById("msg");if(m)m.textContent=t;else app.innerHTML='<div class="cd"><p class="nt">'+E(t)+'</p></div>'}
+function render(){const b=D.booking,ps=b.payment_status,pay=D.payment,act=b.status=="new"||b.status=="confirmed";
+ const start=new Date(b.booking_date+"T"+b.booking_time+":00+05:00"),future=start>new Date(),freeTill=new Date(start-D.free_cancel_hours*3600e3);
+ let h='<div class="cd"><h1>Бронь '+E(b.code)+'</h1><p class="nt">'+dt(b.booking_date,b.booking_time)+' · '+b.guests+' гост.</p><div class="grid" style="margin-top:12px;grid-auto-flow:column;justify-content:start">'+chip(BS[b.status]||[b.status,"c-mu"])+chip(PS[ps])+'</div></div>';
+ if(ps=="awaiting_payment"&&act){h+='<div class="cd"><h2>Предоплата</h2><div class="rw big"><span>К оплате</span><b>'+rub(b.prepay_amount)+'</b></div>'
+  +(b.payment_due_at?'<p class="nt">Оплатите до '+tm(b.payment_due_at)+'. Если оплата не поступит, бронь не будет подтверждена.</p>':"")
+  +'<ol class="st" style="margin:12px 0"><li>Нажмите <b>«Оплатить в Kaspi»</b> — откроется оплата ИП TAUFIK.</li><li>Введите сумму вручную: <b>'+rub(b.prepay_amount)+'</b>.</li>'
+  +'<li>Платите со счёта <b>'+E(b.payer_name||"указанного плательщика")+'</b> — так администратор найдёт платёж.</li><li>Вернитесь сюда и нажмите <b>«Я оплатил»</b>.</li></ol>'
+  +(pay&&pay.ref?'<p class="nt">Номер платежа: <b>'+E(pay.ref)+'</b></p>':"")
+  +'<div class="grid" style="margin-top:12px">'+(D.pay_url?'<a class="btn" href="'+E(D.pay_url)+'" target="_blank" rel="noopener noreferrer">Оплатить в Kaspi</a>':'<p class="hl">Ссылка на оплату не настроена — позвоните в ресторан.</p>')
+  +'<button class="btn g" data-a="claim">Я оплатил</button></div><p class="nt" style="margin-top:10px">Kaspi не сообщает сайту об оплате автоматически — бронь станет оплаченной после проверки администратором.</p></div>'}
+ else if(ps=="payment_processing")h+='<div class="cd"><h2>Предоплата</h2><div class="rw"><span>Сумма</span><b>'+rub(b.prepay_amount)+'</b></div><p class="hl">Мы получили отметку об оплате. Администратор сверит поступление в Kaspi и подтвердит бронь — обычно это занимает несколько минут в рабочее время.</p></div>';
+ else if((ps=="payment_failed"||ps=="payment_expired")&&act&&future)h+='<div class="cd"><h2>Предоплата</h2><p class="hl">'+(ps=="payment_expired"?"Время на оплату истекло.":"Оплата не подтверждена.")+' Можно попробовать оплатить ещё раз.</p><button class="btn" data-a="retry" style="margin-top:12px">Оплатить ещё раз</button></div>';
+ else if(ps=="paid")h+='<div class="cd"><h2>Предоплата</h2><div class="rw"><span>Получено</span><b>'+rub(b.prepay_amount)+'</b></div><div class="rw"><span>Остаток в ресторане</span><b>'+rub(b.rest_amount)+'</b></div></div>';
+ else if(ps=="refund_pending"||ps=="refunded")h+='<div class="cd"><h2>Возврат</h2>'+(b.refund_amount?'<div class="rw"><span>Сумма возврата</span><b>'+rub(b.refund_amount)+'</b></div>':"")+(b.refund_note?'<p class="nt">'+E(b.refund_note)+'</p>':"")+'</div>';
+ if(D.items.length){h+='<div class="cd"><h2>Предзаказ</h2>'+D.items.map(i=>'<div class="rw"><span>'+E(i.item_name)+' × '+i.qty+'</span><b>'+rub(i.price*i.qty)+'</b></div>').join("")
+  +'<div class="rw"><span>Стоимость</span><b>'+rub(b.subtotal)+'</b></div>'+(b.prepay_amount?'<div class="rw"><span>Предоплата '+b.prepay_percent+'%</span><b>'+rub(b.prepay_amount)+'</b></div><div class="rw"><span>Остаток в ресторане</span><b>'+rub(b.rest_amount)+'</b></div>':"")
+  +(b.prep_time?'<div class="rw"><span>Будет готово к</span><b>'+E(b.prep_time)+'</b></div>':"")+(b.kitchen_comment?'<p class="nt">Кухне: '+E(b.kitchen_comment)+'</p>':"")+'</div>'}
+ h+='<div class="cd"><h2>Детали</h2><div class="rw"><span>Гость</span><b>'+E(b.guest_name)+'</b></div>'+(b.payer_name?'<div class="rw"><span>Плательщик</span><b>'+E(b.payer_name)+'</b></div>':"")
+  +(b.wishes?'<div class="rw"><span>Пожелания</span><b>'+E(b.wishes)+'</b></div>':"")+(b.comment?'<div class="rw"><span>Комментарий</span><b>'+E(b.comment)+'</b></div>':"")
+  +(b.terms_accepted_at?'<p class="nt" style="margin-top:8px">Условия предоплаты (версия '+E(b.terms_version)+') приняты '+tm(b.terms_accepted_at)+'.</p>':"")+'</div>';
+ if(D.terms&&b.prepay_amount)h+='<div class="cd"><h2>Условия предоплаты</h2><div class="tx">'+E(D.terms)+'</div></div>';
+ if(act&&future){h+='<div class="cd"><h2>Отмена</h2><p class="nt">'+(ps=="paid"?(new Date()<freeTill?"Бесплатная отмена до "+tm(freeTill.toISOString())+": предоплату вернём.":"Срок бесплатной отмены прошёл — решение о возврате примет администратор по условиям предоплаты."):"Если планы изменились, отмените бронь — стол освободится для других гостей.")+'</p>'
+  +'<button class="btn d" data-a="cancel" style="margin-top:12px">Отменить бронь</button></div>'}
+ h+='<p class="msg" id="msg"></p>'+(D.phone?'<a class="btn g" href="tel:'+E(String(D.phone).replace(/[^\d+]/g,""))+'">Позвонить в ресторан</a>':"");
+ app.innerHTML=h}
+app.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
+ if(a=="cancel"&&!confirm("Отменить бронь?"))return;b.disabled=true;load(a)});
+if(T)load();else lookup();
+</script>
+</body></html>

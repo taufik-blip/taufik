@@ -34,6 +34,7 @@ button.g{background:#34302a;color:var(--tx)}button.ok{background:var(--ok);color
 .card{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:15px;margin-bottom:10px}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.mu{color:var(--mu);font-size:14px}
 .badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;background:#34302a}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #ffffff10}.kv b{text-align:right;font-weight:600}
 .b-new{background:var(--ac);color:#1a1510}.b-confirmed{background:var(--ok);color:#10200f}.b-declined,.b-cancelled{background:var(--no);color:#2a0f0b}
 .code{font-size:28px;letter-spacing:.2em;color:var(--ac);font-weight:800}
 a{color:var(--ac)}#msg{color:var(--no);min-height:20px}.err{color:var(--no)}
@@ -215,18 +216,19 @@ an:"M5 20V11M12 20V4M19 20v-7",tb:"M4 9h16M7 9v10M17 9v10M3 9l2-4h14l2 4",pr:"M2
 rv:"M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3l-5.5 2.9 1-6.2L3 9.6l6.2-.9z",nt:"M6 16v-5a6 6 0 0112 0v5l2 2H4l2-2zM10 21h4",
 pa:"M3 6h18v12H3zM3 10h18",dl:"M2 7h11v9H2zM13 10h4l4 3v3h-8M6 19a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM17 19a1.5 1.5 0 100-3 1.5 1.5 0 000 3z",
 hr:"M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2",si:"M12 21a9 9 0 100-18 9 9 0 000 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",
-se:"M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6",hp:"M3 11l9-7 9 7M5 9.5V20h14V9.5M10 20v-6h4v6"};
+se:"M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6",hp:"M3 11l9-7 9 7M5 9.5V20h14V9.5M10 20v-6h4v6",
+kt:"M6 13h12v6a2 2 0 01-2 2H8a2 2 0 01-2-2v-6zM4 13h16M9 9c0-2 2-2 2-4M14 9c0-2 2-2 2-4",bs:"M3 6h18v12H3zM3 10h18M7 15h4"};
 const ico=k=>'<svg viewBox="0 0 24 24"><path d="'+IC[k]+'"/></svg>';
 // id, название, описание, иконка, подключён ли к базе
 const SEC=[["bk","Бронирования","Заявки гостей и статусы",1],["or","Заказы","Доставка и самовывоз",1],
 ["mn","Меню","Категории, блюда, цены",1],["cl","Клиенты","Гости из бронирований",1],["st","Персонал","Кто получает заявки",1],
 ["an","Аналитика","Выручка и чеки",1],["tb","Столы","Схема зала и места",1],["pr","Акции","Скидки и промокоды",1],
 ["rv","Отзывы","Оценки гостей",1],["nt","Уведомления","История событий",1],["pa","Оплата","Способы и статусы",1],
-["dl","Доставка","Зоны и стоимость",1],["hr","График работы","Часы и выходные",1],["si","Сайт","Тексты и фото",1],["hp","Главная страница","Тексты, цифры, блюда",1],["se","Настройки","Контакты ресторана",1]];
+["dl","Доставка","Зоны и стоимость",1],["hr","График работы","Часы и выходные",1],["si","Сайт","Тексты и фото",1],["hp","Главная страница","Тексты, цифры, блюда",1],["se","Настройки","Контакты ресторана",1],["kt","Кухня","Предстоящие приготовления",1],["bs","Бронь и оплата","Предоплата, условия, упаковка",1]];
 const sec=id=>SEC.find(s=>s[0]==id);
 let cur=null,tab="new",B=[],newCount=null;
 
-const GR=[["Сегодня","bk",["bk","or","cl","nt","rv"],""],["Ресторан","mn",["mn","tb","pr","dl","pa"],"Что вы предлагаете гостям"],["Управление","se",["an","hp","st","hr","si","se"],"Команда, цифры и настройки"]];
+const GR=[["Сегодня","bk",["bk","or","kt","cl","nt","rv"],""],["Ресторан","mn",["mn","tb","pr","dl","pa"],"Что вы предлагаете гостям"],["Управление","se",["an","bs","hp","st","hr","si","se"],"Команда, цифры и настройки"]];
 let gt=0;
 const tile=(id,big)=>{const s=sec(id);return '<button class="tile'+(big?" big":"")+(s[3]?"":" off")+'" data-sec="'+id+'">'+ico(id)+(id=="bk"?'<i class="n" id="nb" hidden></i>':'')+'<b>'+s[1]+'</b><span>'+(s[3]?s[2]:"Не настроен")+'</span></button>'};
 function badge(){[["nb"],["bb"]].forEach(a=>{const e=$(a[0]);if(e&&newCount!=null){e.textContent=newCount;e.hidden=!newCount}})}
@@ -248,13 +250,13 @@ const fail='<p class="err">Не удалось загрузить. Провер�
 async function open(id){
   if(!sec(id)[3]){page(id,'<div class="card"><b>Раздел ещё не настроен</b><p class="mu">Для него пока нет таблиц в базе. Он появится на следующих этапах.</p></div>');return}
   page(id,wait);
-  try{if(id=="tb")return tbPlan();if(id=="hp")return hp();if(id=="bk")return bk();if(id=="cl")return cl();if(id=="st")return staff();if(id=="se")return sets();if(id=="mn")return mn();if(id=="or")return orders();if(id=="pr")return promos();if(CR[id])return crud(id);if(id=="nt")return notes();if(id=="an")return stats();if(id=="pa")return pay();if(id=="hr")return hrs();if(id=="si")return sitec()}
+  try{if(id=="tb")return tbPlan();if(id=="hp")return hp();if(id=="kt")return kt();if(id=="bs")return bs();if(id=="bk")return bk();if(id=="cl")return cl();if(id=="st")return staff();if(id=="se")return sets();if(id=="mn")return mn();if(id=="or")return orders();if(id=="pr")return promos();if(CR[id])return crud(id);if(id=="nt")return notes();if(id=="an")return stats();if(id=="pa")return pay();if(id=="hr")return hrs();if(id=="si")return sitec()}
   catch(e){if(e&&cur==id)$("view").lastElementChild.outerHTML=fail}}
 
-const bkTabs=[["new","Новые"],["confirmed","Подтверждённые"],["all","Все"]];
+const bkTabs=[["new","Новые"],["pay","Оплата"],["confirmed","Подтверждённые"],["all","Все"]];
 async function bk(){
   if(!B.length||!bk.f)B=await api("bookings?select=*&order=booking_date.asc,booking_time.asc");bk.f=1;
-  const L=B.filter(b=>tab=="all"||b.status==tab);
+  const L=B.filter(b=>tab=="all"||(tab=="pay"?["payment_processing","refund_pending"].includes(b.payment_status)||(b.payment_status=="awaiting_payment"&&b.status=="new"):b.status==tab));
   const t='<div class="tabs">'+bkTabs.map(x=>'<button data-t="'+x[0]+'" class="'+(tab==x[0]?"on":"")+'">'+x[1]+'</button>').join("")+'</div>';
   const list=L.length?L.map(b=>{
     const d=new Date(b.booking_date+"T00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"short",weekday:"short"});
@@ -262,9 +264,10 @@ async function bk(){
     +'<div style="font-size:18px;margin-top:6px"><b>'+d+', '+String(b.booking_time).slice(0,5)+'</b> · '+esc(b.guests)+' гост.</div>'
     +'<div>'+esc(b.guest_name)+' · <a href="tel:'+esc(b.guest_phone)+'">'+esc(b.guest_phone)+'</a></div>'
     +(b.comment?'<div class="mu">'+esc(b.comment)+'</div>':'')
+    +(b.subtotal>0?'<div class="mu">Предзаказ '+rub(b.subtotal)+(b.prep_time?' · к '+hm(b.prep_time):'')+(b.prepay_amount>0?' · предоплата '+rub(b.prepay_amount)+' — <b>'+esc(BPS[b.payment_status]||b.payment_status)+'</b>':'')+'</div>':'')
     +'<div class="row">'+(b.status!="confirmed"?'<button class="ok" data-s="confirmed" data-id="'+esc(b.id)+'">Подтвердить</button>':'')
     +(b.status=="new"?'<button class="no" data-s="declined" data-id="'+esc(b.id)+'">Отклонить</button>':'')
-    +(b.status=="confirmed"?'<button class="g" data-s="cancelled" data-id="'+esc(b.id)+'">Отменить</button>':'')+'</div></div>'}).join(""):'<p class="mu">Здесь пока пусто.</p>';
+    +(b.status=="confirmed"?'<button class="g" data-s="cancelled" data-id="'+esc(b.id)+'">Отменить</button>':'')+'<button class="g" data-bo="'+esc(b.id)+'">Открыть</button></div></div>'}).join(""):'<p class="mu">Здесь пока пусто.</p>';
   page("bk",t+list)}
 
 async function cl(){
@@ -282,6 +285,108 @@ async function sets(){const L=await api("settings?select=key,value"),m={};L.forE
   page("se",'<div class="card">'+f("phone","Телефон WhatsApp (например 77787421169)",'type="tel"')+f("address","Адрес")+f("hours","Часы работы")+f("instagram","Instagram (ссылка, начинается с https://)")+f("telegram","Telegram (ссылка, начинается с https://)")
   +'<button id="sv">Сохранить</button> <span id="sm" class="mu"></span></div>')}
 
+
+/* ===== Брони с предзаказом, оплата, кухня ===== */
+const BPS={not_required:"Без предоплаты",awaiting_payment:"Ожидает оплаты",payment_processing:"Оплата проверяется",paid:"Оплачено",payment_failed:"Оплата не прошла",payment_expired:"Срок оплаты истёк",refund_pending:"Ожидает возврата",refunded:"Возвращено"};
+const BPREP={waiting:"Ожидает",prep_started:"Подготовка начата",cooking:"Готовится",ready:"Готово"},BPN={waiting:"prep_started",prep_started:"cooking",cooking:"ready"};
+const BATT={arrived:"Гость пришёл",no_show:"Неявка"};
+const BCODE={amount_short:"Сумма меньше ожидаемой предоплаты",invalid:"Это действие сейчас недоступно",invalid_amount:"Неверная сумма",no_payment:"У брони нет платежа",too_early:"Отметить явку можно в день брони",too_late:"Время брони уже прошло",forbidden:"Недостаточно прав",not_found:"Бронь не найдена"};
+const rub=n=>Math.round(+n||0).toLocaleString("ru-RU")+" ₸",hm=t=>t?String(t).slice(0,5):"";
+const bdate=b=>new Date(b.booking_date+"T00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"short",weekday:"short"})+", "+hm(b.booking_time);
+async function bAct(id,action,to,amount,note){const r=await api("rpc/admin_booking_action",{method:"POST",body:JSON.stringify({p_booking:id,p_action:action,p_to:to,p_amount:amount??null,p_note:note||null})}),x=r&&r[0];
+  if(!x||!x.ok){alert(BCODE[x&&x.code]||"Не удалось"+(x&&x.code?": "+x.code:""));return 0}return 1}
+async function bkPage(id){const[R,I,P]=await Promise.all([api("bookings?select=*&id=eq."+id),api("booking_items?select=item_name,qty,price&booking_id=eq."+id+"&order=item_name.asc"),api("payments?select=*&booking_id=eq."+id+"&order=created_at.desc")]),b=R&&R[0];
+  if(!b){bk.f=0;return bk()}cur="bk";const ps=b.payment_status,act=b.status=="new"||b.status=="confirmed",p=P[0],e=esc(b.id);
+  const row=(l,v)=>v||v===0?'<div class="kv"><span class="mu">'+l+'</span><b>'+v+'</b></div>':"";
+  let h='<button class="g" data-bkl="1" style="margin-bottom:12px">‹ Все брони</button>'
+  +'<div class="card"><span class="badge b-'+esc(b.status)+'">'+esc(ST[b.status]||b.status)+'</span> <span class="badge">'+esc(BPS[ps]||ps)+'</span>'+(b.attendance?' <span class="badge">'+BATT[b.attendance]+'</span>':'')+' <span class="mu">'+esc(b.code)+'</span>'
+  +'<div style="font-size:20px;margin:8px 0"><b>'+bdate(b)+'</b> · '+esc(b.guests)+' гост.</div>'
+  +row("Гость",esc(b.guest_name)+' · <a href="tel:'+esc(b.guest_phone)+'">'+esc(b.guest_phone)+'</a>')+row("Плательщик",esc(b.payer_name||""))
+  +row("Комментарий",esc(b.comment||""))+row("Пожелания",esc(b.wishes||""))+row("Создана",D(b.created_at))+(b.cancelled_by?row("Отменил",b.cancelled_by=="guest"?"гость":"ресторан"):"")
+  +(b.terms_accepted_at?row("Условия","версия "+esc(b.terms_version)+", приняты "+D(b.terms_accepted_at)):"")
+  +'<div class="row">'+(b.status=="new"?'<button class="ok" data-s="confirmed" data-id="'+e+'">Подтвердить</button><button class="no" data-s="declined" data-id="'+e+'">Отклонить</button>':'')
+  +(b.status=="confirmed"?'<button class="g" data-s="cancelled" data-id="'+e+'">Отменить</button>':'')+(act?'<button class="g" data-bke="'+e+'">Изменить</button>':'')+'</div>'
+  +(b.status=="confirmed"?'<div class="row">'+(b.attendance!="arrived"?'<button class="ok" data-ba="attendance" data-to="arrived" data-id="'+e+'">Гость пришёл</button>':'')+(b.attendance!="no_show"?'<button class="no" data-ba="attendance" data-to="no_show" data-id="'+e+'">Неявка</button>':'')+'</div>'
+    +(b.attendance=="no_show"&&ps=="paid"?'<p class="mu">Неявка не списывает предоплату автоматически. Решение о возврате принимает администратор по условиям предоплаты — кнопка «Оформить возврат» ниже.</p>':''):'')
+  +'</div><div id="bke"></div>';
+  if(I.length)h+='<div class="card"><b>Предзаказ</b>'+I.map(i=>row(esc(i.item_name)+" × "+i.qty,rub(i.price*i.qty))).join("")+row("Стоимость",rub(b.subtotal))
+    +row("Готовность к",hm(b.prep_time))+row("Кухне",esc(b.kitchen_comment||""))+row("Статус кухни",BPREP[b.prep_status]||"")
+    +(act&&BPN[b.prep_status]?'<div class="row"><button class="ok" data-ba="prep" data-to="'+BPN[b.prep_status]+'" data-id="'+e+'">'+BPREP[BPN[b.prep_status]]+'</button></div>':'')+'</div>';
+  if(b.prepay_amount>0){h+='<div class="card"><b>Предоплата</b>'+row("Предоплата "+esc(b.prepay_percent)+"%",rub(b.prepay_amount))+row("Остаток в ресторане",rub(b.rest_amount))
+    +(b.payment_due_at&&["awaiting_payment","payment_processing"].includes(ps)?row("Оплатить до",D(b.payment_due_at)):"")+(b.refund_amount!=null?row("Сумма возврата",rub(b.refund_amount)):"")+row("Заметка о возврате",esc(b.refund_note||""))
+    +'<p class="mu">Kaspi-ссылка не сообщает об оплате и не передаёт имя плательщика. Проверьте поступление в Kaspi Business (сумму и имя «'+esc(b.payer_name||"—")+'»), затем отметьте здесь.</p><div class="row">'
+    +(["awaiting_payment","payment_processing","payment_failed","payment_expired"].includes(ps)?'<button class="ok" data-ba="payment" data-to="paid" data-id="'+e+'">Оплата получена</button>':'')
+    +(["awaiting_payment","payment_processing"].includes(ps)?'<button class="no" data-ba="payment" data-to="payment_failed" data-id="'+e+'">Оплата не пришла</button>':'')
+    +(["payment_failed","payment_expired"].includes(ps)&&act?'<button class="g" data-ba="retry" data-to="" data-id="'+e+'">Новая попытка оплаты</button>':'')
+    +(ps=="paid"?'<button class="g" data-ba="payment" data-to="refund_pending" data-id="'+e+'">Оформить возврат</button>':'')
+    +(ps=="refund_pending"?'<button class="ok" data-ba="payment" data-to="refunded" data-id="'+e+'">Возврат выполнен</button><button class="g" data-ba="payment" data-to="paid" data-amt="'+(p&&p.received_amount||b.prepay_amount)+'" data-id="'+e+'">Отменить возврат</button>':'')+'</div></div>';
+    if(P.length)h+='<div class="card"><b>Платежи</b>'+P.map(x=>'<div style="padding:8px 0;border-bottom:1px solid #ffffff12"><b>'+esc(x.ref)+'</b> · '+rub(x.amount)+' <span class="badge">'+esc(BPS[x.status]||x.status)+'</span><div class="mu">Создан '+D(x.created_at)+(x.claimed_at?' · гость отметил оплату '+D(x.claimed_at):'')+(x.confirmed_at?' · подтвердил '+esc(x.confirmed_by||"")+' '+D(x.confirmed_at)+', получено '+rub(x.received_amount):'')+(x.refund_amount!=null?' · возврат '+rub(x.refund_amount):'')+(x.note?' · '+esc(x.note):'')+'</div></div>').join("")+'</div>'}
+  page("bk",h);bkPage.b=b}
+function bkEdit(){const b=bkPage.b,f=(k,l,v,t)=>'<label>'+l+'</label><input id="be_'+k+'" '+(t||"")+' value="'+esc(v??"")+'">';
+  $("bke").innerHTML='<div class="card"><b>Изменить бронь</b>'+f("n","Имя гостя",b.guest_name,'maxlength="80"')+f("p","Телефон",b.guest_phone,'type="tel"')+f("d","Дата",b.booking_date,'type="date"')+f("t","Время",hm(b.booking_time),'type="time" step="900"')
+  +f("g","Гостей",b.guests,'type="number" min="1" max="50"')+f("c","Комментарий (стол и т. п.)",b.comment,'maxlength="500"')+f("w","Пожелания",b.wishes,'maxlength="500"')
+  +(b.prep_time?f("pt","Готовность предзаказа к",hm(b.prep_time),'type="time" step="900"')+f("kc","Комментарий кухне",b.kitchen_comment,'maxlength="500"'):"")
+  +'<p class="mu">Сумма предзаказа и предоплаты здесь не меняется.</p><div class="row"><button class="ok" data-bks="'+esc(b.id)+'">Сохранить</button></div></div>';$("be_n").focus()}
+async function bkSave(id){const v=k=>{const e=$("be_"+k);return e?e.value.trim():undefined},o={guest_name:v("n"),guest_phone:v("p"),booking_date:v("d"),booking_time:v("t"),guests:+v("g"),comment:v("c")||null,wishes:v("w")||null};
+  if(v("pt")!==undefined){o.prep_time=v("pt")||null;o.kitchen_comment=v("kc")||null}
+  if(o.guest_name.length<2||o.guest_phone.replace(/\D/g,"").length<10||!o.booking_date||!o.booking_time||!(o.guests>=1&&o.guests<=50)){alert("Проверьте имя, телефон, дату, время и число гостей");return}
+  await api("bookings?id=eq."+id,{method:"PATCH",...MIN,body:JSON.stringify(o)});bk.f=0;await bkPage(id)}
+async function bkDo(b){const d=b.dataset;let amt=null,note=null;
+  if(d.ba=="payment"&&d.to=="paid"){if(d.amt)amt=+d.amt;else{const pb=bkPage.b,s=prompt("Сверьте поступление в Kaspi и введите полученную сумму, ₸ (ожидается "+pb.prepay_amount+"):",pb.prepay_amount);if(s===null)return;amt=parseInt(String(s).replace(/\D/g,""),10);if(!(amt>0))return alert("Введите сумму")}}
+  else if(d.ba=="payment"&&d.to=="refund_pending"){const pb=bkPage.b,s=prompt("Сумма возврата, ₸ (не больше полученной предоплаты):",pb.prepay_amount);if(s===null)return;amt=parseInt(String(s).replace(/\D/g,""),10);if(!(amt>=0))return alert("Введите сумму");note=prompt("Основание возврата (по условиям предоплаты):","")||null}
+  else if(d.ba=="payment"&&d.to=="payment_failed"){if(!confirm("Отметить, что оплата не поступила?"))return;note=prompt("Комментарий (можно пусто):","")||null}
+  else if(d.ba=="payment"&&d.to=="refunded"){if(!confirm("Подтвердить, что деньги возвращены гостю?"))return}
+  else if(d.ba=="attendance"&&!confirm(d.to=="arrived"?"Отметить, что гость пришёл?":"Отметить неявку? Предоплата автоматически не списывается."))return;
+  b.disabled=true;if(await bAct(d.id,d.ba,d.to,amt,note)){bk.f=0;if(cur=="kt"&&d.ba=="prep")return kt();return bkPage(d.id)}b.disabled=false}
+/* Кухня: предстоящие приготовления по предзаказам, по времени готовности */
+let ktf="act";
+async function kt(){const today=new Date(Date.now()+5*3600e3).toISOString().slice(0,10);
+  const L=await api("bookings?select=id,code,guest_name,guests,booking_date,booking_time,prep_time,prep_status,kitchen_comment,status,payment_status,booking_items(item_name,qty)&status=in.(new,confirmed)&prep_time=not.is.null&booking_date=gte."+today+"&order=booking_date.asc,prep_time.asc&limit=200");
+  const F=L.filter(b=>ktf=="all"||(ktf=="act")==(b.prep_status!="ready"));
+  const t='<div class="tabs">'+[["act","Предстоящие"],["done","Готово"],["all","Все"]].map(x=>'<button data-ktf="'+x[0]+'" class="'+(ktf==x[0]?"on":"")+'">'+x[1]+'</button>').join("")+'</div>';
+  page("kt",t+(F.map(b=>'<div class="card"><span class="badge">'+esc(BPREP[b.prep_status]||b.prep_status)+'</span> <span class="badge">'+esc(BPS[b.payment_status]||"")+'</span> <span class="mu">'+esc(b.code)+'</span>'
+    +'<div style="font-size:20px;margin:6px 0"><b>к '+hm(b.prep_time)+'</b> <span class="mu">'+new Date(b.booking_date+"T00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"short"})+' · бронь '+hm(b.booking_time)+' · '+b.guests+' гост.</span></div>'
+    +'<div>'+(b.booking_items||[]).map(i=>esc(i.item_name)+" × "+i.qty).join("<br>")+'</div>'+(b.kitchen_comment?'<div class="mu" style="margin-top:6px">Кухне: '+esc(b.kitchen_comment)+'</div>':'')
+    +'<div class="row">'+(BPN[b.prep_status]?'<button class="ok" data-ba="prep" data-to="'+BPN[b.prep_status]+'" data-id="'+esc(b.id)+'">'+BPREP[BPN[b.prep_status]]+'</button>':'')+'<button class="g" data-bo="'+esc(b.id)+'">Бронь</button></div></div>').join("")||'<p class="mu">Предстоящих приготовлений нет.</p>'))}
+/* Бронь, оплата и упаковка */
+const BZ=[["prepay_percent","Предоплата, % от предзаказа",0,100],["booking_preorder_required","Предзаказ обязателен для брони (1 — да, 0 — нет)",0,1],["booking_payment_minutes","Время на оплату, минут",10,1440],
+ ["booking_free_cancel_hours","Бесплатная отмена — не позже чем за N часов",0,168],["booking_min_lead_minutes","Бронь не раньше чем через N минут",0,2880],["booking_max_days","Бронь не дальше чем на N дней вперёд",1,365],
+ ["booking_slot_minutes","Шаг времени брони, минут",15,120],["pack_fee_enabled","Сбор за упаковку при доставке (1 — включён, 0 — нет)",0,1]];
+async function bs(){const[L,C]=await Promise.all([api("settings?select=key,value"),api("menu_categories?select=id,title,pack_counts&order=sort_order.asc")]),m={};L.forEach(x=>m[x.key]=x.value);
+  const tiers=String(m.pack_fee_tiers||"").split(",");
+  page("bs",'<div class="card"><b style="display:block">Бронирование и предоплата</b>'+BZ.map(x=>'<label>'+x[1]+'</label><input id="bz_'+x[0]+'" type="number" inputmode="numeric" min="'+x[2]+'" max="'+x[3]+'" value="'+esc(m[x[0]]??"")+'">').join("")
+  +'<label>Ссылка на оплату Kaspi (ИП TAUFIK)</label><input id="bz_kaspi_pay_url" value="'+esc(m.kaspi_pay_url||"")+'">'
+  +'<label>Условия предоплаты, отмены и возврата (видит гость перед согласием)</label><textarea id="bz_booking_terms" rows="9" maxlength="4000">'+esc(m.booking_terms||"")+'</textarea>'
+  +'<p class="mu">Текущая версия условий: '+esc(m.booking_terms_version||"—")+'. При изменении текста создаётся новая версия; у каждой брони хранится версия, с которой согласился гость. Перед публикацией условий о невозврате предоплаты проверьте их с юристом (законодательство РК).</p>'
+  +'<button id="bzs">Сохранить</button> <span id="bzm" class="mu"></span></div>'
+  +'<div class="card"><b style="display:block">Упаковка и одноразовая посуда</b><p class="mu">Только для доставки. Считается по количеству блюд (единиц) из категорий ниже. Сумма для 1, 2, 3… блюд; после последнего уровня сетка продолжается — каждый следующий шаг на 50 ₸ больше предыдущего.</p>'
+  +'<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px">'+Array.from({length:Math.max(10,tiers.length)},(_,i)=>'<label style="margin:0">'+(i+1)+' шт.<input class="bzt" type="number" inputmode="numeric" min="0" value="'+esc(tiers[i]??"")+'"></label>').join("")+'</div>'
+  +'<button id="bzt">Сохранить уровни</button> <span id="bztm" class="mu"></span>'
+  +'<b style="display:block;margin-top:16px">Какие категории считаются</b>'+C.map(c=>'<label style="display:flex;gap:10px;align-items:center"><input type="checkbox" style="width:auto;margin:0" data-pkc="'+esc(c.id)+'"'+(c.pack_counts!==false?" checked":"")+'> '+esc(c.title)+'</label>').join("")
+  +'<p class="mu">Отдельное блюдо можно исключить в его карточке в разделе «Меню» (например, напитки в банке).</p></div>')}
+async function bsSave(){const rows=[],er=[];
+  BZ.forEach(x=>{const v=$("bz_"+x[0]).value.trim(),n=+v;if(v===""||!Number.isInteger(n)||n<x[2]||n>x[3])er.push(x[1]);else rows.push({key:x[0],value:String(n)})});
+  const u=$("bz_kaspi_pay_url").value.trim();if(!/^https:\/\/(pay\.)?kaspi\.kz\/\S+$/.test(u))er.push("Ссылка Kaspi");else rows.push({key:"kaspi_pay_url",value:u});
+  const t=$("bz_booking_terms").value.trim();if(t.length<20)er.push("Условия предоплаты (не короче 20 символов)");
+  if(er.length)return alert("Проверьте: "+er.join("; "));
+  const old=(await api("settings?select=value&key=eq.booking_terms"))[0];
+  if(!old||old.value!==t){rows.push({key:"booking_terms",value:t},{key:"booking_terms_version",value:new Date().toISOString().slice(0,16).replace("T"," ")})}
+  await api("settings",{method:"POST",headers:{Prefer:"resolution=merge-duplicates"},body:JSON.stringify(rows)});$("bzm").textContent="Сохранено";await bs();$("bzm").textContent="Сохранено"}
+async function bsTiers(){const v=[...document.querySelectorAll(".bzt")].map(i=>i.value.trim());while(v.length&&v[v.length-1]==="")v.pop();
+  const n=v.map(Number);if(!n.length||v.some(x=>x===""||!/^\d{1,6}$/.test(x))||n.some((x,i)=>i&&x<n[i-1]))return alert("Заполните уровни подряд целыми числами, каждый не меньше предыдущего");
+  await api("settings",{method:"POST",headers:{Prefer:"resolution=merge-duplicates"},body:JSON.stringify([{key:"pack_fee_tiers",value:n.join(",")}])});$("bztm").textContent="Сохранено"}
+async function bxClick(b){const d=b.dataset;
+  if(d.bo){await bkPage(d.bo);return 1}
+  if(d.bkl){await bk();return 1}
+  if(d.bke){bkEdit();return 1}
+  if(d.bks){b.disabled=true;try{await bkSave(d.bks)}finally{b.disabled=false}return 1}
+  if(d.ba){await bkDo(b);return 1}
+  if(d.ktf){ktf=d.ktf;await kt();return 1}
+  if(b.id=="bzs"){b.disabled=true;try{await bsSave()}finally{b.disabled=false}return 1}
+  if(b.id=="bzt"){await bsTiers();return 1}
+  if(d.dfee){const s=prompt("Стоимость доставки, ₸ (0 — бесплатно):",d.cur||"");if(s===null)return 1;const fee=parseInt(String(s).replace(/\D/g,""),10);if(!(fee>=0))return alert("Введите сумму"),1;
+    const r=await api("rpc/admin_set_delivery_fee",{method:"POST",body:JSON.stringify({p_order:d.dfee,p_fee:fee})}),x=r&&r[0];if(!x||!x.ok)alert("Не удалось"+(x&&x.code?": "+x.code:""));await orders();return 1}
+  return 0}
 
 /* ===== Меню ===== */
 const MS={visible:"Показано",unavailable:"Нет в наличии",hidden:"Скрыто"};let mcat=null;
@@ -306,7 +411,7 @@ async function dishPage(id){const[R,CS]=await Promise.all([api("menu_items?selec
   +'<label>Категория</label><select class="ec">'+CS.map(c=>'<option value="'+esc(c.id)+'"'+(c.id==d.category_id?" selected":"")+'>'+esc(c.title)+'</option>').join("")+'</select>'
   +f("Порядок в категории (число)","eso",d.sort_order,'type="number" inputmode="numeric"')
   +'<label>Статус</label><select class="es">'+Object.keys(MS).map(k=>'<option value="'+k+'"'+(d.status==k?" selected":"")+'>'+MS[k]+'</option>').join("")+'</select>'
-  +'<label><input type="checkbox" class="epo"'+(d.is_popular?" checked":"")+'> Популярное</label><label><input type="checkbox" class="enw"'+(d.is_new?" checked":"")+'> Новинка</label>'
+  +'<label><input type="checkbox" class="epo"'+(d.is_popular?" checked":"")+'> Популярное</label><label><input type="checkbox" class="enw"'+(d.is_new?" checked":"")+'> Новинка</label><label><input type="checkbox" class="epx"'+(d.pack_exempt?" checked":"")+'> Не считать в сборе за упаковку (доставка)</label>'
   +f("Причина, если нет в наличии","er",d.stop_reason,'maxlength="200"')+'<label>Вернуть в меню автоматически (по желанию)</label><input class="eu" type="datetime-local" value="'+(d.stop_until?loc(d.stop_until):"")+'">'
   +'<div class="row"><button data-ds="'+esc(d.id)+'">Сохранить</button><button class="g" data-dh="'+esc(d.id)+'">Скрыть с сайта</button></div></div>')}
 const PUB=U+"/storage/v1/object/public/site-media/";
@@ -360,9 +465,11 @@ async function orders(){const O=await api("orders?select=*,order_items(item_name
     return '<div class="card"><span class="badge b-'+esc(o.status)+'">'+esc(OS[o.status]||o.status)+'</span> <span class="badge">'+esc(PS[o.payment_status]||o.payment_status)+'</span> <span class="mu">№'+esc(o.number)+' · '+esc(o.code)+'</span>'
     +'<div style="margin-top:6px"><b>'+esc(o.customer_name)+'</b> · <a href="tel:'+esc(o.customer_phone)+'">'+esc(o.customer_phone)+'</a></div>'
     +'<div class="mu">'+(o.fulfillment=="delivery"?"Доставка: "+esc(o.address||"адрес не указан"):"Самовывоз")+'</div>'+(o.courier_name?'<div class="mu">Курьер: '+esc(o.courier_name)+(o.courier_phone?' · <a href="tel:'+esc(o.courier_phone)+'">'+esc(o.courier_phone)+'</a>':'')+'</div>':'')+'<div>'+it+'</div>'+(o.comment?'<div class="mu">'+esc(o.comment)+'</div>':'')
+    +(o.subtotal!=null?'<div class="mu">Блюда '+rub(o.subtotal)+(o.pack_fee?' · упаковка '+rub(o.pack_fee)+' ('+esc(o.pack_count)+' шт.)':'')+(o.fulfillment=="delivery"?' · доставка '+(o.delivery_fee==null?'<b style="color:#f5b83d">не указана</b>':rub(o.delivery_fee)):'')+'</div>':'')
     +'<div><b>'+Number(o.total).toLocaleString("ru-RU")+' ₸</b>'+(o.discount?' <span class="mu">(скидка '+esc(o.discount)+' ₸'+(o.promo_code?', '+esc(o.promo_code):'')+')</span>':'')+'</div>'
     +'<div class="row">'+nxt(o).map(s=>'<button class="ok" data-os="'+s+'" data-k="status" data-id="'+id+'">'+AL[s]+'</button>').join("")
     +(o.payment_status=="check"?'<button class="ok" data-os="paid" data-k="payment" data-id="'+id+'">Оплата пришла</button><button class="no" data-os="rejected" data-k="payment" data-id="'+id+'">Не пришла</button>':'')
+    +(o.fulfillment=="delivery"&&!FIN.includes(o.status)?'<button class="g" data-dfee="'+id+'" data-cur="'+esc(o.delivery_fee??"")+'">'+(o.delivery_fee==null?"Указать доставку":"Изменить доставку")+'</button>':'')
     +(FIN.includes(o.status)?'':'<button class="g" data-os="cancelled" data-k="status" data-id="'+id+'">Отменить</button>')+'</div></div>'}).join("")||'<p class="mu">Заказов пока нет.</p>'))}
 async function promos(){const L=await api("promo_codes?select=*&order=created_at.desc");
   page("pr",'<div class="card"><label>Новый промокод</label><input id="pc_c" maxlength="30" placeholder="Код, например SALE10"><select id="pc_t"><option value="percent">Скидка в %</option><option value="fixed">Скидка в ₸</option></select><input id="pc_v" type="number" inputmode="numeric" min="1" placeholder="Размер скидки"><input id="pc_m" type="number" inputmode="numeric" min="0" placeholder="Минимальный заказ, ₸ (можно пусто)"><input id="pc_u" type="number" inputmode="numeric" min="1" placeholder="Сколько раз можно (можно пусто)"><label>Действует до (можно пусто)</label><input id="pc_e" type="datetime-local"><button data-pa="1">Создать</button></div>'
@@ -405,7 +512,7 @@ async function sitec(){const L=await api("site_content?select=*&order=key.asc");
 async function xClick(b){const d=b.dataset;
   if(d.dp){await dishPage(d.dp);return 1}
   if(d.ds){const c=b.closest(".card"),q=x=>c.querySelector(x),st=q(".es").value,u=q(".eu").value,nz=v=>v.trim()||null,n=q(".en").value.trim();if(!n){alert("Введите название");return 1}b.disabled=true;
-    await api("menu_items?id=eq."+d.ds,{method:"PATCH",...MIN,body:JSON.stringify({name:n,tagline:nz(q(".etg").value),description:nz(q(".eds").value),ingredients:nz(q(".ein").value),price:q(".ep").value===""?null:+q(".ep").value,weight:nz(q(".ew").value),category_id:q(".ec").value,sort_order:+q(".eso").value||0,status:st,is_popular:q(".epo").checked,is_new:q(".enw").checked,stop_reason:st=="unavailable"?nz(q(".er").value):null,stop_until:st=="unavailable"&&u?new Date(u).toISOString():null})});
+    await api("menu_items?id=eq."+d.ds,{method:"PATCH",...MIN,body:JSON.stringify({name:n,tagline:nz(q(".etg").value),description:nz(q(".eds").value),ingredients:nz(q(".ein").value),price:q(".ep").value===""?null:+q(".ep").value,weight:nz(q(".ew").value),category_id:q(".ec").value,sort_order:+q(".eso").value||0,status:st,is_popular:q(".epo").checked,is_new:q(".enw").checked,pack_exempt:!!(q(".epx")&&q(".epx").checked),stop_reason:st=="unavailable"?nz(q(".er").value):null,stop_until:st=="unavailable"&&u?new Date(u).toISOString():null})});
     b.textContent="Сохранено";setTimeout(()=>{b.textContent="Сохранить";b.disabled=false},1200);return 1}
   if(d.dh){if(!confirm("Скрыть блюдо с сайта?"))return 1;await api("menu_items?id=eq."+d.dh,{method:"PATCH",...MIN,body:JSON.stringify({status:"hidden"})});await dishPage(d.dh);return 1}
   if(d.fp){$("fp"+d.fp).click();return 1}
@@ -439,15 +546,17 @@ async function xClick(b){const d=b.dataset;
   if(d.pt){await api("promo_codes?id=eq."+d.pt,{method:"PATCH",...MIN,body:JSON.stringify({is_active:d.v!="1"})});await promos();return 1}
   return 0}
 
+$("view").addEventListener("change",async e=>{const i=e.target;if(!i.dataset||!i.dataset.pkc)return;i.disabled=true;
+  try{await api("menu_categories?id=eq."+i.dataset.pkc,{method:"PATCH",...MIN,body:JSON.stringify({pack_counts:i.checked})})}catch(er){i.checked=!i.checked;alert("Не удалось сохранить")}i.disabled=false});
 $("view").onclick=async e=>{const b=e.target.closest("button");if(!b)return;
   try{
-    if(await tpClick(b)||await hpClick(b)||await mnClick(b)||await xClick(b))return;
+    if(await tpClick(b)||await hpClick(b)||await mnClick(b)||await bxClick(b)||await xClick(b))return;
     if(b.id=="out"){save(null);return start()}
     if(b.dataset.home)return home();
     if(b.dataset.sec)return open(b.dataset.sec);
     if(b.dataset.t){tab=b.dataset.t;return bk()}
     if(b.dataset.s){if(b.dataset.s!="confirmed"&&!confirm("Изменить статус заявки: "+ST[b.dataset.s].toLowerCase()+"?"))return;
-      b.disabled=true;await api("bookings?id=eq."+b.dataset.id,{method:"PATCH",body:JSON.stringify({status:b.dataset.s})});bk.f=0;return bk()}
+      b.disabled=true;await api("bookings?id=eq."+b.dataset.id,{method:"PATCH",body:JSON.stringify({status:b.dataset.s})});bk.f=0;return $("bke")?bkPage(b.dataset.id):bk()}
     if(b.dataset.off){if(!confirm("Отключить сотрудника от заявок?"))return;
       await api("staff_telegram?chat_id=eq."+b.dataset.off,{method:"PATCH",body:JSON.stringify({active:false})});return open("st")}
     if(b.id=="mk"){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",a=crypto.getRandomValues(new Uint8Array(8)),code=[...a].map(x=>A[x%A.length]).join("");

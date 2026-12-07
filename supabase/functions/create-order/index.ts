@@ -3,6 +3,9 @@ import { db, dispatch } from "./lib.ts";
 
 // Creates an order from the website. Prices are taken from the database, never from the browser.
 // Optional: `promo` (code) applies a discount; `preview: true` only calculates the total without creating anything.
+// Delivery adds «Упаковка и одноразовая посуда» (count of dishes → tier from settings, see pack_fee_for)
+// and the delivery fee of the chosen zone. All parts of the total are computed here, never taken from the browser.
+// `client_request_id` makes a repeated submit (double tap, retry after a network error) return the same order.
 // After the order is saved, an "order_new" event is queued and delivered to Telegram right away;
 // if Telegram is unavailable, the minute job retries it.
 const CORS = {
@@ -27,6 +30,8 @@ Deno.serve(async (req: Request) => {
   const address = String(b?.address ?? "").trim().slice(0, 300);
   const comment = String(b?.comment ?? "").trim().slice(0, 500);
   const pm = String(b?.payment_method ?? "").trim().slice(0, 30) || null;
+  const zoneId = typeof b?.zone_id === "string" && /^[0-9a-f-]{36}$/.test(b.zone_id) ? b.zone_id : null;
+  const reqId = typeof b?.client_request_id === "string" && /^[A-Za-z0-9-]{8,64}$/.test(b.client_request_id) ? b.client_request_id : null;
   if (!preview) {
     if (!name || phone.replace(/\D/g, "").length < 7) return J(422, { error: "contact" });
     if (fulfillment === "delivery" && address.length < 5) return J(422, { error: "address" });
@@ -43,6 +48,11 @@ Deno.serve(async (req: Request) => {
   }
 
   const sb = db();
+  if (!preview && reqId) {
+    const { data: ex } = await sb.from("orders").select("number,tracking_token,total,discount,subtotal,pack_fee,delivery_fee").eq("client_request_id", reqId).maybeSingle();
+    if (ex) return J(200, { ok: true, repeat: true, number: ex.number, tracking_token: ex.tracking_token, total: ex.total, discount: ex.discount,
+      subtotal: ex.subtotal, pack_fee: ex.pack_fee, delivery_fee: ex.delivery_fee });
+  }
   if (!preview) {
     const since = new Date(Date.now() - 10 * 60_000).toISOString();
     const { count } = await sb.from("orders").select("id", { count: "exact", head: true })
@@ -52,11 +62,16 @@ Deno.serve(async (req: Request) => {
 
   const names = [...qtys.keys()];
   const { data: menu, error: me } = await sb.from("menu_items")
-    .select("name,price,menu_categories!inner(is_visible)")
+    .select("name,price,pack_exempt,menu_categories!inner(is_visible,pack_counts)")
     .eq("status", "visible").eq("menu_categories.is_visible", true).in("name", names);
   if (me) return J(500, { error: "menu" });
   const price = new Map<string, number | null>();
-  for (const m of menu ?? []) if (!price.has(m.name)) price.set(m.name, m.price);
+  const packs = new Map<string, boolean>();
+  for (const m of menu ?? []) if (!price.has(m.name)) {
+    price.set(m.name, m.price);
+    // Блюдом для упаковки считается позиция из категории «участвует в подсчёте», если само блюдо не исключено.
+    packs.set(m.name, (m as any).menu_categories?.pack_counts !== false && !(m as any).pack_exempt);
+  }
   const missing = names.filter((n) => !price.has(n));
   if (missing.length) return J(422, { error: "unavailable", items: missing });
 
@@ -79,22 +94,57 @@ Deno.serve(async (req: Request) => {
     discount = Number(r.discount) || 0;
     applied = r.applied_code ?? null;
   }
-  if (preview) return J(200, { ok: true, preview: true, subtotal: total, discount, total: total - discount, promo: applied });
 
-  const undoPromo = async () => {
+  // Упаковка и доставка — только для доставки.
+  let packCount = 0, packFee = 0, deliveryFee: number | null = null, zone: any = null;
+  const { count: zonesN } = await sb.from("delivery_zones").select("id", { count: "exact", head: true }).eq("is_active", true);
+  if (fulfillment === "delivery") {
+    for (const r of rows) if (packs.get(r.item_name)) packCount += r.qty;
+    const { data: pf, error: pfe } = await sb.rpc("pack_fee_for", { p_count: packCount });
+    if (pfe) { await undoPromoIf(); return J(500, { error: "pack_fee" }); }
+    packFee = Number(pf) || 0;
+    if (zonesN) {
+      if (zoneId) {
+        const { data: z } = await sb.from("delivery_zones").select("id,name,fee,min_order").eq("id", zoneId).eq("is_active", true).maybeSingle();
+        zone = z;
+      }
+      if (!zone && !preview) { await undoPromoIf(); return J(422, { error: "zone" }); }
+      if (zone) {
+        if (zone.min_order && total < zone.min_order) { await undoPromoIf(); return J(422, { error: "min_order", min_order: zone.min_order }); }
+        deliveryFee = zone.fee ?? 0;
+      }
+    }
+    // Если зоны не настроены — стоимость доставки уточняет и указывает ресторан (бот, Mini App, админка).
+  }
+  const grand = total - discount + packFee + (deliveryFee ?? 0);
+  if (preview) return J(200, { ok: true, preview: true, subtotal: total, discount, pack_count: packCount, pack_fee: packFee,
+    delivery_fee: deliveryFee, delivery_pending: fulfillment === "delivery" && deliveryFee == null, zones: !!zonesN,
+    zone: zone?.name ?? null, total: grand, promo: applied });
+
+  async function undoPromoIf() { if (!preview) await undoPromo(); }
+  async function undoPromo() {
     if (!applied) return;
     const { data: c } = await sb.from("promo_codes").select("used_count").eq("code", applied).maybeSingle();
     if (c) await sb.from("promo_codes").update({ used_count: Math.max(0, c.used_count - 1) }).eq("code", applied);
-  };
+  }
 
   const { data: o, error: oe } = await sb.from("orders").insert({
     customer_name: name, customer_phone: phone, fulfillment,
     address: fulfillment === "delivery" ? address : null,
-    comment: comment || null, total: total - discount, payment_method: pm,
+    comment: comment || null, total: grand, payment_method: pm,
     payment_status: pm === "kaspi" ? "check" : "unpaid",
-    promo_code: applied, discount,
+    promo_code: applied, discount, subtotal: total, pack_fee: packFee, pack_count: packCount,
+    delivery_fee: deliveryFee, delivery_zone_id: zone?.id ?? null, client_request_id: reqId,
   }).select("id,number,tracking_token").single();
-  if (oe || !o) { await undoPromo(); return J(500, { error: "create" }); }
+  if (oe || !o) {
+    await undoPromo();
+    // Параллельный повтор того же запроса успел создать заказ — вернём его.
+    if (reqId && oe?.code === "23505") {
+      const { data: ex } = await sb.from("orders").select("number,tracking_token,total,discount").eq("client_request_id", reqId).maybeSingle();
+      if (ex) return J(200, { ok: true, repeat: true, ...ex });
+    }
+    return J(500, { error: "create" });
+  }
 
   const { error: ie } = await sb.from("order_items").insert(rows.map((r) => ({ ...r, order_id: o.id })));
   if (ie) {
@@ -111,5 +161,6 @@ Deno.serve(async (req: Request) => {
   try { (globalThis as any).EdgeRuntime.waitUntil(p); } catch { await p; }
 
   // The tracking token goes only to the customer, never to Telegram.
-  return J(200, { ok: true, number: o.number, tracking_token: o.tracking_token, total: total - discount, discount });
+  return J(200, { ok: true, number: o.number, tracking_token: o.tracking_token, total: grand, discount, subtotal: total,
+    pack_fee: packFee, pack_count: packCount, delivery_fee: deliveryFee });
 });

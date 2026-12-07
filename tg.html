@@ -154,7 +154,7 @@ const ROLE_PERMS = {
   manager: ["orders.view", "orders.manage", "orders.kitchen", "orders.delivery", "payments", "pii", "history"],
   staff: ["orders.view", "orders.kitchen"],
 };
-const EVN = { order_new: "Новые заказы", order_status: "Смена статусов", order_cancel: "Отмены", payment: "Оплаты", booking_new: "Новые брони", booking_status: "Статусы броней" };
+const EVN = { order_new: "Новые заказы", order_status: "Смена статусов", order_cancel: "Отмены", payment: "Оплаты", booking_new: "Новые брони", booking_status: "Статусы броней", booking_payment: "Оплаты броней", booking_prep: "Готовность предзаказа" };
 const ERR = { forbidden: "Недостаточно прав", invalid: "Статус уже изменён — обновите", not_found: "Не найдено", same: "Уже выполнено",
   auth: "Сессия устарела — откройте панель заново", server: "Ошибка сервера, попробуйте ещё раз", network: "Нет связи с сервером",
   self: "Нельзя удалить себя", self_role: "Нельзя менять свою роль", telegram_id: "Неверный Telegram ID", name: "Укажите имя" };
@@ -198,7 +198,7 @@ function shell() {
     <nav class="tabs">${tabs.map(([k, t, i]) => `<button data-tab="${k}"><svg viewBox="0 0 24 24">${i}</svg>${t}<span class="dot" data-dot="${k}" hidden></span></button>`).join("")}</nav>`;
   document.querySelectorAll(".tabs button").forEach((b) => b.onclick = () => { tap(); go(b.dataset.tab); });
 }
-const MORE_TITLES = { history: "История", analytics: "Аналитика", settings: "Настройки", staff: "Сотрудники" };
+const MORE_TITLES = { history: "История", analytics: "Аналитика", settings: "Настройки", staff: "Сотрудники", kitchen: "Кухня", biz: "Бронь и оплата" };
 function go(tab) {
   S.tab = tab;
   document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab || (b.dataset.tab === "more" && !!MORE_TITLES[tab])));
@@ -247,6 +247,9 @@ VIEWS.home = async (v) => {
     ${k("done", "Завершено сегодня", x.completed_today, false, can("history") ? "history" : "")}
     ${x.bookings_new != null ? k("bk", "Новые брони", x.bookings_new, true, "bookings") : ""}
     ${x.bookings_today != null ? k("bkt", "Брони на сегодня", x.bookings_today, false, "bookings") : ""}
+    ${x.pay_check != null ? k("pay", "Оплаты броней на проверке", x.pay_check, true, "bookings") : ""}
+    ${x.refunds != null && x.refunds ? k("rf", "Ожидают возврата", x.refunds, true, "bookings") : ""}
+    ${x.prep_upcoming != null && (can("orders.kitchen") || can("bookings.view")) ? k("prep", "Предстоящие приготовления", x.prep_upcoming, false, "kitchen") : ""}
   </div>
   ${x.revenue_today != null ? `<div class="card" style="margin-top:10px"><div class="row"><span class="mut">Сегодня</span><span class="mut">${x.orders_today} заказ(ов) · отмен ${x.cancelled_today}</span></div><div style="font:700 26px var(--h);margin-top:4px">${money(x.revenue_today)}</div></div>` : ""}
   <div class="sec"><h2>Активные заказы</h2><small>обновлено ${ftm(new Date().toISOString())}</small></div>
@@ -255,7 +258,7 @@ VIEWS.home = async (v) => {
   v.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => {
     const g = b.dataset.go; if (!g) return; tap();
     if (g === "orders") S.ord = { group: b.dataset.g === "new" ? "new" : "work", q: "", page: 0 };
-    if (g === "bookings") { S.bk.day = today(); S.bk.month = today().slice(0, 7); S.bk.status = b.dataset.g === "bk" ? "new" : ""; if (b.dataset.g === "bk") S.bk.day = null; }
+    if (g === "bookings") { const gg = b.dataset.g; S.bk.day = gg === "bkt" ? today() : null; S.bk.month = today().slice(0, 7); S.bk.status = gg === "bk" ? "new" : gg === "pay" || gg === "rf" ? "pay" : ""; }
     if (g === "history") S.hist.mode = "orders";
     go(g);
   });
@@ -320,14 +323,25 @@ async function openOrder(id) {
       ${o.status === "cancelled" && o.rejected_reason ? `<dt>Причина</dt><dd>${esc(o.rejected_reason)}</dd>` : ""}
     </dl>
     <ul class="items">${d.items.map((i) => `<li><span>${esc(i.item_name)} × ${i.qty}</span><span class="mut">${i.price != null ? money(i.price * i.qty) : ""}</span></li>`).join("")}</ul>
+    ${o.subtotal != null ? `<div class="row mut"><span>Блюда</span><span>${money(o.subtotal)}</span></div>` : ""}
+    ${o.pack_fee > 0 ? `<div class="row mut"><span>Упаковка и одноразовая посуда (${o.pack_count} шт.)</span><span>${money(o.pack_fee)}</span></div>` : ""}
+    ${o.fulfillment === "delivery" ? `<div class="row mut"><span>Доставка</span><span>${o.delivery_fee == null ? "не указана" : money(o.delivery_fee)}</span></div>` : ""}
     ${o.discount > 0 ? `<div class="row mut"><span>Скидка ${esc(o.promo_code || "")}</span><span>−${money(o.discount)}</span></div>` : ""}
     <div class="row" style="margin-top:6px"><span>Итого · ${pos} поз.</span><span style="font:700 20px var(--h)">${money(o.total)}</span></div>
     ${acts.length ? `<div class="acts">${acts.map((a, i) => `<button class="btn ${a.cls}" data-a="${i}">${a.label}</button>`).join("")}</div>` : ""}
+    ${o.fulfillment === "delivery" && !["completed", "cancelled"].includes(o.status) && (can("orders.manage") || can("orders.delivery")) ? `<div class="acts"><button class="btn w" id="dfee">🚕 ${o.delivery_fee == null ? "Указать стоимость доставки" : "Изменить стоимость доставки"}</button></div>` : ""}
     <div class="sec"><h2>История</h2></div>
     <ul class="tl">${d.history.map((h) => `<li>${ftm(h.created_at)} · ${h.kind === "payment" ? "💳 " + esc(PS[h.to_value] || h.to_value) : esc(ST[h.to_value] || h.to_value)}
       <span class="mut">${h.actor_name ? "· " + esc(h.actor_name) : h.actor_type === "customer" ? "· клиент" : h.actor_type === "admin" ? "· админ-панель" : ""}</span>
       ${h.reason ? `<div class="mut">${esc(h.reason)}</div>` : ""}</li>`).join("")}</ul>`);
   $("#sheetBody").querySelectorAll("[data-a]").forEach((b) => b.onclick = () => doOrder(o, acts[+b.dataset.a], b));
+  if ($("#dfee")) $("#dfee").onclick = async () => {
+    const fee = await askNum("Стоимость доставки", "Сумма в тенге, 0 — бесплатно. Итог заказа пересчитается.", o.delivery_fee ?? "", "Сохранить");
+    if (fee === null) return openOrder(o.id);
+    if (Number.isNaN(fee)) { toast("Введите сумму", "error"); return openOrder(o.id); }
+    try { const r = await api("delivery_fee", { id: o.id, fee }); r.ok ? toast("Итого: " + money(r.total), "success") : toast(ERR[r.code] || "Не удалось", "error"); } catch (e) { toast(errMsg(e), "error"); }
+    openOrder(o.id); render();
+  };
 }
 async function doOrder(o, a, btn) {
   if (a.to === "@courier") return courierForm(o);
@@ -378,11 +392,12 @@ VIEWS.bookings = async (v) => {
     cells += `<button data-d="${ds}" class="${ds === td ? "t" : ""}${ds === S.bk.day ? " on" : ""}${ds < td ? " o" : ""}">${i}${list.length ? `<i class="${nw ? "n" : ""}">${list.length}</i>` : ""}</button>`;
   }
   let shown = S.bk.day ? (by[S.bk.day] || []) : all.filter((b) => b.booking_date >= td || b.status === "new");
-  if (S.bk.status) shown = shown.filter((b) => b.status === S.bk.status);
+  if (S.bk.status === "pay") shown = all.filter((b) => ["payment_processing", "refund_pending"].includes(b.payment_status) || (b.payment_status === "awaiting_payment" && b.status === "new"));
+  else if (S.bk.status) shown = shown.filter((b) => b.status === S.bk.status);
   const mName = new Date(Date.UTC(y, m - 1, 15)).toLocaleDateString("ru-RU", { month: "long", year: "numeric" });
   v.innerHTML = `<div class="calh"><button class="btn" data-mm="-1">‹</button><b>${mName}</b><button class="btn" data-mm="1">›</button></div>
     <div class="cal">${cells}</div>
-    <div class="chips">${[["", "Все"], ["new", "Новые"], ["confirmed", "Подтверждённые"], ["declined", "Отклонённые"], ["cancelled", "Отменённые"]]
+    <div class="chips">${[["", "Все"], ["new", "Новые"], ["pay", "Оплата"], ["confirmed", "Подтверждённые"], ["declined", "Отклонённые"], ["cancelled", "Отменённые"]]
       .map(([k, t]) => `<button class="chip${S.bk.status === k ? " on" : ""}" data-bs="${k}">${t}</button>`).join("")}</div>
     <div class="sec"><h2>${S.bk.day ? new Date(S.bk.day + "T12:00:00Z").toLocaleDateString("ru-RU", { weekday: "long", day: "numeric", month: "long" }) : "Ближайшие и новые"}</h2>
       ${S.bk.day ? '<button class="mut" id="bkall">показать все ›</button>' : ""}</div>
@@ -398,28 +413,121 @@ function bookingCard(b) {
   return `<button class="card${b.status === "new" ? " new" : ""}" data-bk="${b.id}">
     <div class="row"><span class="num">${esc(String(b.booking_time).slice(0, 5))} · 👥 ${b.guests}</span>${pill(b.status, BS[b.status])}</div>
     <div class="row" style="margin-top:6px"><span>${esc(b.guest_name)}</span><span class="mut">${esc(b.code)}</span></div>
-    <div class="mut" style="margin-top:3px">${new Date(b.booking_date + "T12:00:00Z").toLocaleDateString("ru-RU", { weekday: "short", day: "numeric", month: "short" })}${b.comment ? " · 💬 " + esc(b.comment).slice(0, 60) : ""}</div></button>`;
+    <div class="mut" style="margin-top:3px">${new Date(b.booking_date + "T12:00:00Z").toLocaleDateString("ru-RU", { weekday: "short", day: "numeric", month: "short" })}${b.comment ? " · 💬 " + esc(b.comment).slice(0, 60) : ""}</div>
+    ${b.subtotal > 0 ? `<div class="row mut" style="margin-top:4px"><span>🍽 ${money(b.subtotal)}${b.prep_time ? " · к " + hm(b.prep_time) : ""}</span>${b.prepay_amount > 0 ? pill(b.payment_status === "paid" ? "paid" : b.payment_status === "payment_processing" ? "check" : "unpaid", BPS[b.payment_status] || b.payment_status) : ""}</div>` : ""}</button>`;
 }
-function openBooking(b) {
-  const A = [];
-  if (can("bookings.manage")) {
-    if (b.status === "new") A.push(["✅ Подтвердить", "confirmed", "pri"], ["⛔ Отклонить", "declined", "bad"]);
-    else if (b.status === "confirmed") A.push(["❌ Отменить бронь", "cancelled", "bad w"]);
-    else A.push(["↩️ Подтвердить снова", "confirmed", "w"]);
-  }
-  sheet(`<div class="row"><h3>Бронь ${esc(b.code)}</h3>${pill(b.status, BS[b.status])}</div>
-    <dl class="kv"><dt>Дата</dt><dd>${new Date(b.booking_date + "T12:00:00Z").toLocaleDateString("ru-RU", { weekday: "long", day: "numeric", month: "long" })}, <b>${esc(String(b.booking_time).slice(0, 5))}</b></dd>
-    <dt>Гостей</dt><dd>${b.guests}</dd><dt>Имя</dt><dd>${esc(b.guest_name)}</dd>
-    ${b.guest_phone ? `<dt>Телефон</dt><dd><a href="tel:${esc(b.guest_phone.replace(/[^\d+]/g, ""))}">${esc(b.guest_phone)}</a></dd>` : ""}
-    ${b.comment ? `<dt>Комментарий</dt><dd>${esc(b.comment)}</dd>` : ""}<dt>Заявка</dt><dd>${fdt(b.created_at)}</dd></dl>
-    ${A.length ? `<div class="acts">${A.map(([t, to, c]) => `<button class="btn ${c}" data-to="${to}">${t}</button>`).join("")}</div>` : ""}`);
-  $("#sheetBody").querySelectorAll("[data-to]").forEach((x) => x.onclick = async () => {
-    x.disabled = true;
-    try { const r = await api("booking_status", { id: b.id, to: x.dataset.to }); r.ok ? toast("Бронь: " + BS[x.dataset.to], "success") : toast(ERR[r.code] || "Не удалось", "error"); if (r.ok) b.status = x.dataset.to; }
-    catch (e) { toast(errMsg(e), "error"); }
-    closeSheet(); render();
+const BPS = { not_required: "Без предоплаты", awaiting_payment: "Ждёт оплаты", payment_processing: "Проверить оплату", paid: "Оплачено", payment_failed: "Оплата не прошла",
+  payment_expired: "Срок оплаты истёк", refund_pending: "Ожидает возврата", refunded: "Возвращено" };
+const BPREP = { waiting: "Ожидает", prep_started: "Подготовка начата", cooking: "Готовится", ready: "Готово" }, BPN = { waiting: "prep_started", prep_started: "cooking", cooking: "ready" };
+const BATT = { arrived: "Гость пришёл", no_show: "Неявка" };
+Object.assign(ERR, { amount_short: "Сумма меньше ожидаемой предоплаты", invalid_amount: "Неверная сумма", no_payment: "У брони нет платежа",
+  too_early: "Явку можно отметить в день брони", too_late: "Время брони уже прошло", value: "Неверное значение", fee: "Неверная сумма" });
+const hm = (t) => t ? String(t).slice(0, 5) : "";
+function askNum(title, hint, def, okText) {
+  return new Promise((res) => {
+    sheet(`<h3>${esc(title)}</h3><div class="mut">${esc(hint)}</div><input class="in" id="askn2" inputmode="numeric" value="${esc(def ?? "")}" style="margin-top:10px">
+      <div class="acts"><button class="btn" id="askc">Назад</button><button class="btn pri" id="asko">${esc(okText)}</button></div>`);
+    $("#askc").onclick = () => res(null);
+    $("#asko").onclick = () => { const n = parseInt($("#askn2").value.replace(/\D/g, ""), 10); res(Number.isFinite(n) ? n : NaN); };
   });
 }
+async function openBooking(b0) {
+  sheet('<div class="sk"></div><div class="sk"></div>');
+  let d;
+  try { d = await api("booking", { id: b0.id }); } catch (e) { sheet(empty("Не удалось открыть бронь", errMsg(e))); return; }
+  const b = d.booking, ps = b.payment_status, act = b.status === "new" || b.status === "confirmed", A = [];
+  if (can("bookings.manage")) {
+    if (b.status === "new") A.push(["✅ Подтвердить", "status", "confirmed", "pri"], ["⛔ Отклонить", "status", "declined", "bad"]);
+    else if (b.status === "confirmed") A.push(["❌ Отменить бронь", "status", "cancelled", "bad"]);
+    if (b.status === "confirmed") { if (b.attendance !== "arrived") A.push(["🙋 Гость пришёл", "attendance", "arrived", "ok"]); if (b.attendance !== "no_show") A.push(["🚫 Неявка", "attendance", "no_show", ""]); }
+  }
+  if (can("payments") && b.prepay_amount > 0) {
+    if (["awaiting_payment", "payment_processing", "payment_failed", "payment_expired"].includes(ps)) A.push(["💳 Оплата получена", "payment", "paid", "ok"]);
+    if (["awaiting_payment", "payment_processing"].includes(ps)) A.push(["⚠️ Не пришла", "payment", "payment_failed", ""]);
+    if (["payment_failed", "payment_expired"].includes(ps) && act) A.push(["🔁 Новая попытка оплаты", "retry", "", ""]);
+    if (ps === "paid") A.push(["↩️ Оформить возврат", "payment", "refund_pending", ""]);
+    if (ps === "refund_pending") A.push(["✅ Возврат выполнен", "payment", "refunded", "ok"]);
+  }
+  if (can("orders.kitchen") && act && d.items.length && BPN[b.prep_status]) A.push(["🍳 " + BPREP[BPN[b.prep_status]], "prep", BPN[b.prep_status], "pri w"]);
+  const last = d.payments[d.payments.length - 1];
+  sheet(`<div class="row"><h3>Бронь ${esc(b.code)}</h3>${pill(b.status, BS[b.status])}</div>
+    <div class="mut">${b.prepay_amount > 0 ? pill(ps === "paid" ? "paid" : ps === "payment_processing" ? "check" : "unpaid", BPS[ps] || ps) : ""} ${b.attendance ? pill(b.attendance === "arrived" ? "paid" : "rejected", BATT[b.attendance]) : ""}</div>
+    <dl class="kv"><dt>Дата</dt><dd>${new Date(b.booking_date + "T12:00:00Z").toLocaleDateString("ru-RU", { weekday: "long", day: "numeric", month: "long" })}, <b>${hm(b.booking_time)}</b></dd>
+    <dt>Гостей</dt><dd>${b.guests}</dd><dt>Имя</dt><dd>${esc(b.guest_name)}</dd>
+    ${b.guest_phone ? `<dt>Телефон</dt><dd><a href="tel:${esc(b.guest_phone.replace(/[^\d+]/g, ""))}">${esc(b.guest_phone)}</a></dd>` : ""}
+    ${b.payer_name ? `<dt>Плательщик</dt><dd>${esc(b.payer_name)}</dd>` : ""}
+    ${b.comment ? `<dt>Комментарий</dt><dd>${esc(b.comment)}</dd>` : ""}${b.wishes ? `<dt>Пожелания</dt><dd>${esc(b.wishes)}</dd>` : ""}
+    <dt>Заявка</dt><dd>${fdt(b.created_at)}</dd></dl>
+    ${d.items.length ? `<div class="sec"><h2>Предзаказ</h2><small>к ${hm(b.prep_time)} · ${esc(BPREP[b.prep_status] || "")}</small></div>
+      <ul class="items">${d.items.map((i) => `<li><span>${esc(i.item_name)} × ${i.qty}</span><span class="mut">${money(i.price * i.qty)}</span></li>`).join("")}</ul>
+      ${b.kitchen_comment ? `<div class="mut">🧑‍🍳 ${esc(b.kitchen_comment)}</div>` : ""}
+      <div class="row" style="margin-top:6px"><span>Стоимость</span><b>${money(b.subtotal)}</b></div>` : ""}
+    ${b.prepay_amount > 0 ? `<div class="row"><span>Предоплата</span><b>${money(b.prepay_amount)}</b></div><div class="row mut"><span>Остаток в ресторане</span><span>${money(b.rest_amount)}</span></div>
+      ${b.refund_amount != null ? `<div class="row mut"><span>Возврат</span><span>${money(b.refund_amount)}</span></div>` : ""}
+      ${last ? `<div class="mut" style="margin-top:6px">Платёж ${esc(last.ref)}${last.claimed_at ? " · гость отметил оплату " + ftm(last.claimed_at) : ""}${last.confirmed_at ? " · подтвердил " + esc(last.confirmed_by || "") + ", получено " + money(last.received_amount) : ""}</div>` : ""}
+      ${["awaiting_payment", "payment_processing"].includes(ps) && can("payments") ? `<div class="mut" style="margin-top:6px">Kaspi не сообщает об оплате автоматически: сверьте поступление и имя плательщика в Kaspi Business.</div>` : ""}
+      ${b.attendance === "no_show" && ps === "paid" ? `<div class="mut" style="margin-top:6px">Предоплата при неявке не списывается автоматически — решение о возврате по условиям.</div>` : ""}` : ""}
+    ${A.length ? `<div class="acts">${A.map((a, i) => `<button class="btn ${a[3]}" data-ba="${i}">${a[0]}</button>`).join("")}</div>` : ""}
+    ${d.history.length ? `<div class="sec"><h2>История</h2></div><ul class="tl">${d.history.map((h) => `<li>${ftm(h.at)} · ${esc(h.action)} <span class="mut">· ${esc(h.actor_name || "")}</span></li>`).join("")}</ul>` : ""}`);
+  $("#sheetBody").querySelectorAll("[data-ba]").forEach((x) => x.onclick = () => doBooking(b, A[+x.dataset.ba], x));
+}
+async function doBooking(b, a, btn) {
+  const [label, op, to] = a; let amount = null, note = null;
+  if (op === "status") {
+    if (to !== "confirmed" && !(await confirmBox(label.replace(/^\S+\s/, "") + "?"))) return;
+    btn.disabled = true;
+    try { const r = await api("booking_status", { id: b.id, to }); r.ok ? toast("Бронь: " + BS[to], "success") : toast(ERR[r.code] || "Не удалось", "error"); }
+    catch (e) { toast(errMsg(e), "error"); }
+    render(); return openBooking(b);
+  }
+  if (op === "payment" && to === "paid") { amount = await askNum("Оплата получена", `Сверьте поступление в Kaspi и введите полученную сумму. Ожидается ${money(b.prepay_amount)}.`, b.prepay_amount, "Подтвердить оплату"); if (amount === null) return openBooking(b); }
+  else if (op === "payment" && to === "refund_pending") { amount = await askNum("Возврат предоплаты", "Сумма возврата, не больше полученной.", b.prepay_amount, "Далее"); if (amount === null) return openBooking(b); note = await ask("Основание возврата", "По условиям предоплаты", "Оформить возврат"); if (note === null) return openBooking(b); }
+  else if (op === "payment" && to === "payment_failed") { note = await ask("Оплата не пришла", "Комментарий (необязательно)", "Отметить", true); if (note === null) return openBooking(b); }
+  else if (!(await confirmBox(label.replace(/^\S+\s/, "") + "?"))) return;
+  if (Number.isNaN(amount)) { toast("Введите сумму", "error"); return openBooking(b); }
+  btn.disabled = true;
+  try { const r = await api("booking_action", { id: b.id, op, to, amount, note: note || null }); r.ok ? toast(r.code === "same" ? "Уже отмечено" : "Готово", "success") : toast(ERR[r.code] || "Не удалось", "error"); }
+  catch (e) { toast(errMsg(e), "error"); }
+  render(); openBooking(b);
+}
+
+// ---------- Кухня: предстоящие приготовления ----------
+VIEWS.kitchen = async (v) => {
+  const d = await api("kitchen");
+  const L = d.items, up = L.filter((x) => x.prep_status !== "ready"), done = L.filter((x) => x.prep_status === "ready");
+  const card = (x) => `<div class="card"><div class="row"><span class="num">к ${hm(x.prep_time)}</span>${pill(x.prep_status === "ready" ? "paid" : x.prep_status === "waiting" ? "new" : "cooking", BPREP[x.prep_status] || x.prep_status)}</div>
+    <div class="mut" style="margin-top:4px">${new Date(x.booking_date + "T12:00:00Z").toLocaleDateString("ru-RU", { weekday: "short", day: "numeric", month: "short" })} · бронь ${hm(x.booking_time)} · 👥 ${x.guests} · ${esc(x.code)}</div>
+    <ul class="items">${x.dishes.map((i) => `<li><span>${esc(i.item_name)}</span><b>× ${i.qty}</b></li>`).join("")}</ul>
+    ${x.kitchen_comment ? `<div class="mut">🧑‍🍳 ${esc(x.kitchen_comment)}</div>` : ""}
+    <div class="acts">${BPN[x.prep_status] && can("orders.kitchen") ? `<button class="btn pri" data-kp="${x.id}" data-to="${BPN[x.prep_status]}">${BPREP[BPN[x.prep_status]]}</button>` : ""}<button class="btn" data-kb="${x.id}">Бронь</button></div></div>`;
+  v.innerHTML = `<div class="sec"><h2>Предстоящие приготовления</h2><small>${up.length}</small></div>${up.length ? up.map(card).join("") : empty("Нет предзаказов", "Предзаказы из броней появятся здесь по времени готовности")}
+    ${done.length ? `<div class="sec"><h2>Готово</h2><small>${done.length}</small></div>${done.map(card).join("")}` : ""}`;
+  v.querySelectorAll("[data-kp]").forEach((b) => b.onclick = async () => {
+    b.disabled = true; tap();
+    try { const r = await api("booking_action", { id: b.dataset.kp, op: "prep", to: b.dataset.to }); r.ok ? toast(BPREP[b.dataset.to], "success") : toast(ERR[r.code] || "Не удалось", "error"); }
+    catch (e) { toast(errMsg(e), "error"); }
+    VIEWS.kitchen(v);
+  });
+  v.querySelectorAll("[data-kb]").forEach((b) => b.onclick = () => { tap(); openBooking({ id: b.dataset.kb }); });
+};
+
+// ---------- Бронь и оплата: настройки ----------
+const BIZF = [["prepay_percent", "Предоплата, %"], ["booking_preorder_required", "Предзаказ обязателен (1/0)"], ["booking_payment_minutes", "Время на оплату, мин"],
+  ["booking_free_cancel_hours", "Бесплатная отмена за, ч"], ["booking_min_lead_minutes", "Бронь не раньше чем через, мин"], ["booking_max_days", "Бронь вперёд, дней"],
+  ["booking_slot_minutes", "Шаг времени, мин"], ["pack_fee_enabled", "Сбор за упаковку (1/0)"], ["pack_fee_tiers", "Упаковка: суммы для 1, 2, 3… блюд через запятую"],
+  ["kaspi_pay_url", "Ссылка Kaspi ИП TAUFIK"]];
+VIEWS.biz = async (v) => {
+  const { values: m } = await api("biz_settings");
+  v.innerHTML = `<div class="card">${BIZF.map(([k, t]) => `<label class="lbl">${t}</label><div class="row"><input class="in" data-bz="${k}" value="${esc(m[k] ?? "")}"${k === "pack_fee_tiers" || k === "kaspi_pay_url" ? "" : ' inputmode="numeric"'}><button class="btn" data-bzs="${k}">OK</button></div>`).join("")}</div>
+    <div class="card"><label class="lbl">Условия предоплаты, отмены и возврата</label><textarea class="in" rows="8" data-bz="booking_terms" maxlength="4000">${esc(m.booking_terms ?? "")}</textarea>
+    <div class="acts"><button class="btn pri w" data-bzs="booking_terms">Сохранить условия</button></div>
+    <div class="mut">Изменение текста создаёт новую версию условий. Условия о невозврате предоплаты согласуйте с юристом.</div></div>`;
+  v.querySelectorAll("[data-bzs]").forEach((b) => b.onclick = async () => {
+    const k = b.dataset.bzs, value = v.querySelector(`[data-bz="${k}"]`).value.trim(); b.disabled = true;
+    try { await api("biz_settings_set", { key: k, value }); toast("Сохранено", "success"); } catch (e) { toast(errMsg(e), "error"); }
+    b.disabled = false;
+  });
+};
 
 // ---------- Доставка ----------
 VIEWS.delivery = async (v) => {
@@ -444,6 +552,8 @@ VIEWS.more = async (v) => {
   const it = [];
   if (can("history")) it.push(["history", "📚", "История", "Архив заказов и журнал действий"]);
   if (can("analytics")) it.push(["analytics", "📊", "Аналитика", "Выручка, средний чек, популярные блюда"]);
+  if (can("orders.kitchen") || can("bookings.view")) it.push(["kitchen", "🍳", "Кухня", "Предстоящие приготовления по предзаказам"]);
+  if (can("settings")) it.push(["biz", "💳", "Бронь и оплата", "Предоплата, условия, упаковка, Kaspi"]);
   it.push(["settings", "⚙️", "Настройки", can("settings") ? "Уведомления, группа, тест" : "Мои уведомления"]);
   if (can("staff")) it.push(["staff", "👥", "Сотрудники", "Добавление по Telegram ID, роли и права"]);
   v.innerHTML = it.map(([k, i, t, s]) => `<button class="card" data-m="${k}"><div class="row"><span style="font-size:22px">${i}</span><span style="flex:1"><b>${t}</b><div class="mut">${s}</div></span><span class="mut">›</span></div></button>`).join("")

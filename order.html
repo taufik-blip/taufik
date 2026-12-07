@@ -86,7 +86,11 @@ async function load() {
     </div>
     <div class="card"><div class="row"><b>Состав</b><span class="chip ${ps[1]}">${esc(ps[0])}</span></div>
       <ul class="items">${(d.order_items || []).map((i) => `<li><span>${esc(i.item_name)} × ${i.qty}</span><span class="mu">${i.price != null ? money(i.price * i.qty) : ""}</span></li>`).join("")}</ul>
-      <div class="row" style="margin-top:10px"><span>Итого</span><span class="big">${money(d.total)}</span></div></div>`;
+      ${d.subtotal != null ? `<div class="row" style="margin-top:10px"><span class="mu">Блюда</span><span>${money(d.subtotal)}</span></div>` : ""}
+      ${d.pack_fee ? `<div class="row"><span class="mu">Упаковка и одноразовая посуда${d.pack_count ? ` (${d.pack_count} шт.)` : ""}</span><span>${money(d.pack_fee)}</span></div>` : ""}
+      ${d.fulfillment === "delivery" ? `<div class="row"><span class="mu">Доставка${d.courier_name ? ` · курьер ${esc(d.courier_name)}` : ""}</span><span>${d.delivery_fee == null ? "уточняется" : d.delivery_fee ? money(d.delivery_fee) : "бесплатно"}</span></div>` : ""}
+      ${d.discount ? `<div class="row"><span class="mu">Скидка</span><span>−${money(d.discount)}</span></div>` : ""}
+      <div class="row" style="margin-top:10px"><span>Итого${d.fulfillment === "delivery" && d.delivery_fee == null ? " без доставки" : ""}</span><span class="big">${money(d.total)}</span></div></div>`;
   clearTimeout(timer);
   if (!done) timer = setTimeout(load, 15000);
 }

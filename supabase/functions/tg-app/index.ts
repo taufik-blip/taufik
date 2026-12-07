@@ -39,7 +39,7 @@ async function verify(initData: string): Promise<any | null> {
 const PERMS = ["orders.view", "orders.manage", "orders.kitchen", "orders.delivery", "payments", "pii",
   "bookings.view", "bookings.manage", "history", "analytics", "settings", "staff"];
 const ROLES = ["owner", "admin", "manager", "staff"];
-const EVENTS = ["order_new", "order_status", "order_cancel", "payment", "booking_new", "booking_status"];
+const EVENTS = ["order_new", "order_status", "order_cancel", "payment", "booking_new", "booking_status", "booking_payment", "booking_prep"];
 const GROUPS: Record<string, string[]> = {
   new: ["new"], work: ["confirmed", "cooking", "ready"], delivery: DELIVERY, active: ACTIVE,
   done: ["completed"], cancelled: ["cancelled"], all: [],
@@ -75,7 +75,18 @@ Deno.serve(async (req: Request) => {
 class Forbidden extends Error {}
 class Bad extends Error {}
 
-const piiMask = (o: any, pii: boolean) => pii ? o : { ...o, customer_phone: null, address: o.address ? "скрыто" : null, guest_phone: null };
+const piiMask = (o: any, pii: boolean) => pii ? o : { ...o, customer_phone: null, address: o.address ? "скрыто" : null, guest_phone: null, payer_name: o.payer_name ? "скрыто" : null };
+// Настройки бизнеса, которые можно менять из Mini App: ключ → проверка значения.
+const int = (lo: number, hi: number) => (v: string) => /^\d+$/.test(v) && +v >= lo && +v <= hi;
+const BIZ: Record<string, (v: string) => boolean> = {
+  prepay_percent: int(0, 100), booking_preorder_required: int(0, 1), booking_payment_minutes: int(10, 1440),
+  booking_free_cancel_hours: int(0, 168), booking_min_lead_minutes: int(0, 2880), booking_max_days: int(1, 365),
+  booking_slot_minutes: int(15, 120), pack_fee_enabled: int(0, 1),
+  pack_fee_tiers: (v) => /^\d{1,6}(,\d{1,6}){0,29}$/.test(v) && v.split(",").map(Number).every((x, i, a) => i === 0 || x >= a[i - 1]),
+  booking_terms: (v) => v.trim().length >= 20 && v.length <= 4000,
+  kaspi_pay_url: (v) => /^https:\/\/(pay\.)?kaspi\.kz\/\S+$/.test(v),
+};
+const BOOKING_COLS = "id,code,guest_name,guest_phone,payer_name,booking_date,booking_time,guests,comment,wishes,kitchen_comment,status,created_at,subtotal,prepay_amount,rest_amount,payment_status,payment_due_at,prep_time,prep_status,attendance,refund_amount,refund_note,cancelled_by";
 
 async function handle(sb: any, st: any, P: Set<string>, need: (p: string) => void, a: string, b: any): Promise<unknown> {
   const pii = P.has("pii");
@@ -91,6 +102,7 @@ async function handle(sb: any, st: any, P: Set<string>, need: (p: string) => voi
       const x = data ?? {};
       if (!P.has("analytics")) { delete x.revenue_today; }
       if (!P.has("bookings.view")) { delete x.bookings_new; delete x.bookings_today; }
+      if (!P.has("payments")) { delete x.pay_check; delete x.refunds; }
       const { data: recent } = await sb.from("orders").select("id,number,status,total,fulfillment,customer_name,created_at,payment_status")
         .in("status", ACTIVE).order("created_at", { ascending: true }).limit(8);
       return { stats: x, recent: recent ?? [] };
@@ -151,13 +163,75 @@ async function handle(sb: any, st: any, P: Set<string>, need: (p: string) => voi
     case "bookings": {
       need("bookings.view");
       const from = day(b.from), to = day(b.to);
-      let q = sb.from("bookings").select("id,code,guest_name,guest_phone,booking_date,booking_time,guests,comment,status,created_at");
+      let q = sb.from("bookings").select(BOOKING_COLS);
       if (from) q = q.gte("booking_date", from);
       if (to) q = q.lte("booking_date", to);
       if (["new", "confirmed", "declined", "cancelled"].includes(b.status)) q = q.eq("status", b.status);
+      if (b.payment === "check") q = q.in("payment_status", ["payment_processing", "refund_pending"]);
       const { data, error } = await q.order("booking_date").order("booking_time").limit(300);
       if (error) throw error;
       return { items: (data ?? []).map((x: any) => piiMask(x, pii)) };
+    }
+    case "booking": {
+      if (!P.has("bookings.view") && !P.has("orders.kitchen")) throw new Forbidden();
+      const id = uuid(b.id); if (!id) throw new Bad("id");
+      const { data: bk } = await sb.from("bookings").select(BOOKING_COLS).eq("id", id).maybeSingle();
+      if (!bk) throw new Bad("not_found");
+      const { data: items } = await sb.from("booking_items").select("item_name,qty,price").eq("booking_id", id).order("item_name");
+      const { data: pays } = P.has("payments") || P.has("bookings.view")
+        ? await sb.from("payments").select("ref,amount,status,received_amount,refund_amount,claimed_at,confirmed_at,confirmed_by,expires_at,note,created_at")
+          .eq("booking_id", id).order("created_at") : { data: [] };
+      const { data: hist } = await sb.from("staff_actions").select("at,actor_name,source,action").eq("entity", "booking").eq("entity_id", id).order("at");
+      return { booking: piiMask(bk, pii), items: items ?? [], payments: pays ?? [], history: hist ?? [] };
+    }
+    case "booking_action": {
+      const id = uuid(b.id); if (!id) throw new Bad("id");
+      const act = String(b.op ?? "");
+      if (!["payment", "retry", "attendance", "prep"].includes(act)) throw new Bad("op");
+      const amount = b.amount == null || b.amount === "" ? null : Math.floor(Number(b.amount));
+      if (amount != null && !(amount >= 0 && amount <= 10_000_000)) throw new Bad("amount");
+      const { data: r, error } = await sb.rpc("tg_booking_action", { p_chat: st.chat_id, p_booking: id, p_action: act,
+        p_to: String(b.to ?? "").slice(0, 30), p_amount: amount, p_note: b.note ? String(b.note).slice(0, 300) : null, p_source: "miniapp" });
+      if (error) throw error;
+      const res = r?.[0] ?? { ok: false, code: "error" };
+      if (res.ok) { await dispatch(sb, { bookingId: id }); await refreshBooking(sb, id); }
+      return res;
+    }
+    case "kitchen": {
+      if (!P.has("orders.kitchen") && !P.has("bookings.view")) throw new Forbidden();
+      const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Almaty" });
+      const { data: bs } = await sb.from("bookings").select("id,code,guest_name,guests,booking_date,booking_time,prep_time,prep_status,kitchen_comment,status,payment_status")
+        .in("status", ["new", "confirmed"]).not("prep_time", "is", null).gte("booking_date", today).order("booking_date").order("prep_time").limit(100);
+      const ids = (bs ?? []).map((x: any) => x.id);
+      const { data: its } = ids.length ? await sb.from("booking_items").select("booking_id,item_name,qty").in("booking_id", ids) : { data: [] };
+      const by: Record<string, any[]> = {};
+      for (const i of its ?? []) (by[i.booking_id] ??= []).push({ item_name: i.item_name, qty: i.qty });
+      return { items: (bs ?? []).map((x: any) => ({ ...x, dishes: by[x.id] ?? [] })) };
+    }
+    case "delivery_fee": {
+      const id = uuid(b.id); if (!id) throw new Bad("id");
+      const fee = Math.floor(Number(b.fee));
+      if (!(fee >= 0 && fee <= 100000)) throw new Bad("fee");
+      const { data: r, error } = await sb.rpc("tg_set_delivery_fee", { p_chat: st.chat_id, p_order: id, p_fee: fee, p_source: "miniapp" });
+      if (error) throw error;
+      const res = r?.[0] ?? { ok: false, code: "error" };
+      if (res.ok) await refreshOrder(sb, id);
+      return res;
+    }
+    case "biz_settings": {
+      need("settings");
+      const { data } = await sb.from("settings").select("key,value").in("key", Object.keys(BIZ));
+      return { values: Object.fromEntries((data ?? []).map((x: any) => [x.key, x.value])) };
+    }
+    case "biz_settings_set": {
+      need("settings");
+      const key = String(b.key ?? ""), value = String(b.value ?? "").trim();
+      if (!BIZ[key] || !BIZ[key](value)) throw new Bad("value");
+      await sb.from("settings").upsert({ key, value });
+      // Новый текст условий предоплаты → новая версия: у каждой брони хранится версия, с которой согласился гость.
+      if (key === "booking_terms") await sb.from("settings").upsert({ key: "booking_terms_version", value: new Date().toISOString().slice(0, 16).replace("T", " ") });
+      await logAction(sb, st, "miniapp", "setting", "settings", key, { value: value.slice(0, 200) });
+      return { ok: true };
     }
     case "booking_status": {
       const id = uuid(b.id); if (!id) throw new Bad("id");

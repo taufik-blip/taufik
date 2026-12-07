@@ -836,6 +836,39 @@ background:linear-gradient(to bottom,#0a0a0a calc(var(--L)*0.000),#0b0a0a calc(v
 .ft2 .tf-fc{order:0}.ft2 .tf-fl{order:0}.ft2 .tf-cr{order:0}
 .ft2 .tf-fl{font-size:clamp(60px,19.5vw,300px);line-height:.8;text-align:center;margin:0 -.02em;color:#0000;background:linear-gradient(100deg,#f2792a22 0,#f2792a22 40%,#f2792a88 50%,#f2792a22 60%,#f2792a22 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;animation:ft2-sh 7s ease-in-out infinite}
 @keyframes ft2-sh{0%{background-position:100% 0}60%,100%{background-position:-50% 0}}
+
+/* ===== v12: схема зала со столами ===== */
+@media(min-width:900px){.tf-ob.bk2{grid-template-columns:1fr}.bk2-l{max-width:760px}}
+.bk2-c{padding:18px;gap:0;grid-template-columns:1fr}
+.bk2-fm{display:grid;gap:12px;padding:20px 8px 6px}
+@media(min-width:760px){.bk2-c{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:26px;padding:22px}.bk2-fm{align-content:center;padding:10px 12px 10px 0}}
+.bk2-tb{margin:0;font:600 15px/1.4 Manrope;color:#5b4c40;min-height:2.8em}
+.bk2-tb b{color:#1d1611;font-weight:800}
+.bk2-tb button{border:0;background:none;padding:0;margin-left:6px;color:#c2551a;font:700 13px Manrope;text-decoration:underline;cursor:pointer}
+/* зал */
+.hm{position:relative;aspect-ratio:3/4;width:100%;max-height:640px;border-radius:22px;overflow:hidden;
+background:radial-gradient(90% 60% at 50% 40%,#2a211a,#16120f 80%);box-shadow:inset 0 0 0 1px #ffffff12}
+.hm::before{content:"";position:absolute;inset:0;opacity:.5;background-image:linear-gradient(#ffffff0a 1px,#0000 1px),linear-gradient(90deg,#ffffff0a 1px,#0000 1px);background-size:24px 24px}
+.hm::after{content:"Зал";position:absolute;left:16px;top:14px;font:800 10px Manrope;letter-spacing:.26em;text-transform:uppercase;color:#ffffff55}
+.hm-t{position:absolute;left:calc(var(--x)*1%);top:calc(var(--y)*1%);width:17%;aspect-ratio:.62;transform:translate(-50%,-50%) rotate(calc(var(--r)*1deg));padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.hm-t i{position:absolute;inset:18% 14%;border-radius:50%;background:linear-gradient(160deg,#5a4434,#3a2b20);box-shadow:inset 0 0 0 1.5px #f2b06a55,0 10px 18px -6px #000c;transition:background .35s,box-shadow .35s}
+.hm-t b{position:absolute;width:15%;aspect-ratio:1;border-radius:50%;background:#7b6352;transition:background-color .35s}
+.hm-t b:nth-of-type(1){left:42.5%;top:3%}.hm-t b:nth-of-type(2){left:42.5%;bottom:3%}
+.hm-t b:nth-of-type(3){left:0;top:30%}.hm-t b:nth-of-type(4){left:0;bottom:30%}
+.hm-t b:nth-of-type(5){right:0;top:30%}.hm-t b:nth-of-type(6){right:0;bottom:30%}
+.hm-t span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(calc(var(--r)*-1deg));font:800 clamp(13px,2.4vw,18px) Manrope;color:#f3ebdf}
+@media(hover:hover){.hm-t:hover{transform:translate(-50%,-50%) rotate(calc(var(--r)*1deg)) scale(1.07)}.hm-t:hover i{box-shadow:inset 0 0 0 1.5px #f2792a,0 10px 18px -6px #000c}}
+.hm-t:focus-visible{outline:0}.hm-t:focus-visible i{box-shadow:inset 0 0 0 2px #fff}
+.hm-t.on{transform:translate(-50%,-50%) rotate(calc(var(--r)*1deg)) scale(1.1)}
+.hm-t.on i{background:linear-gradient(160deg,#ff9a4a,#e0661c);box-shadow:0 0 0 6px #f2792a33,0 0 40px 6px #f2792a66,0 12px 20px -6px #000c}
+.hm-t.on b{background:#f2792a}
+.hm-t.on span{color:#140d07}
+.hm-t.on::after{content:"";position:absolute;inset:-6%;border-radius:50%;border:1.5px solid #f2792a88;animation:hm-pu 1.8s ease-out infinite}
+@keyframes hm-pu{from{transform:scale(.85);opacity:1}to{transform:scale(1.25);opacity:0}}
+/* мини-схема внутри окна брони */
+.sh .hm{max-width:300px;margin:18px auto 4px}
+.hm-cap{margin:8px 0 0;text-align:center;font:600 13px Manrope;color:var(--m)}
+.hm-cap b{color:var(--i)}
 </style>
 </head>
 <body>
@@ -882,12 +915,15 @@ background:linear-gradient(to bottom,#0a0a0a calc(var(--L)*0.000),#0b0a0a calc(v
 <p class="bk2-p">Выберите день и число гостей, время подберём на следующем шаге. Бронь подтвердит администратор.</p>
 </div>
 <div class="bk2-c" role="group" aria-label="Быстрая бронь">
+<div class="bk2-mp"><div class="hm" id="hm-main"></div></div>
+<div class="bk2-fm">
+<span class="bk2-lb">Стол</span><p class="bk2-tb" id="bk2-tb">Нажмите на стол на схеме или оставьте выбор администратору</p>
 <span class="bk2-lb">Когда</span>
 <div class="bk2-ch" id="bk2-d"><button type="button" data-o="0" class="on">Сегодня</button><button type="button" data-o="1">Завтра</button><button type="button" data-o="x">Другой день</button></div>
 <span class="bk2-lb">Гостей</span>
 <div class="bk2-g"><button type="button" data-g="-1" aria-label="Меньше гостей">−</button><b id="bk2-n">2</b><button type="button" data-g="1" aria-label="Больше гостей">+</button><small id="bk2-w">гостя</small></div>
 <button type="button" class="bk2-go" id="bk2-go"><span>Выбрать время</span><i>→</i></button>
-</div>
+</div></div>
 <button class="bk2-or" data-a="order"><span class="bk2-ot"><b>Заказать <em>с доставкой</em></b><small id="tf-os">Доставка или самовывоз · заявка в WhatsApp</small></span><i class="bk2-oa">→</i></button>
 </section></div>
 
@@ -1155,11 +1191,11 @@ else{
  else if(st==1){let c="";for(let H=11;H<=22;H++)for(const M of["00","30"]){const s=pad(H)+":"+M;c+='<button data-a="t" data-v="'+s+'" class="'+(B.t==s?"on":"")+'">'+s+'</button>'}h='<h3>Время</h3><p class="mu">Шаг 2 из 5 · это пожелание, точное время подтвердит администратор</p><div class="chips">'+c+'</div>'+nav("Далее")}
  else if(st==2)h='<h3>Гости</h3><p class="mu">Шаг 3 из 5</p><div class="gs"><button data-a="g" data-d="-1">−</button><span>'+B.g+'</span><button data-a="g" data-d="1">+</button></div>'+nav("Далее");
  else if(st==3)h='<h3>Ваши данные</h3><p class="mu">Шаг 4 из 5</p>'+inp("Имя",'value="'+esc(B.n)+'" oninput="B.n=this.value" autocomplete="name"')+inp("Телефон",'value="'+esc(B.p)+'" oninput="B.p=this.value" autocomplete="tel"','type="tel"')+nav("Далее");
- else if(st==4)h='<h3>Заявка</h3><p class="mu">Шаг 5 из 5</p><div class="ln"><b>'+new Date(B.d+"T00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"long",weekday:"short"})+', '+B.t+'</b></div><div class="ln"><b>Гостей: '+B.g+'</b></div><div class="ln"><b>'+esc(B.n)+' · '+esc(B.p)+'</b></div><p class="mu">Это заявка. Стол считается забронированным, только когда ресторан подтвердит её.</p>'+nav("Отправить заявку");
+ else if(st==4)h='<h3>Заявка</h3><p class="mu">Шаг 5 из 5</p><div class="ln"><b>'+new Date(B.d+"T00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"long",weekday:"short"})+', '+B.t+'</b></div><div class="ln"><b>Гостей: '+B.g+(B.tb?' · стол '+B.tb:'')+'</b></div><div class="ln"><b>'+esc(B.n)+' · '+esc(B.p)+'</b></div><p class="mu">Это заявка. Стол считается забронированным, только когда ресторан подтвердит её.</p>'+nav("Отправить заявку");
  else h=B.code?'<h3>Заявка принята</h3><p class="mu">Ваш код: <b>'+B.code+'</b>. Сохраните его: по коду и телефону можно проверить статус на странице <a href="booking-status/">«Проверить бронь»</a>. Стол считается забронированным, когда ресторан подтвердит заявку.</p><button class="btn w" data-a="x">Закрыть</button>':'<h3>Не удалось отправить</h3><p class="mu">Заявка не ушла на сервер. Отправьте её в WhatsApp ресторана.</p><button class="btn w" data-a="wb">Отправить в WhatsApp</button><button class="btn g w" data-a="x">Закрыть</button>'}
-function waText(){return "Заявка на бронь TAUFIK\nИмя: "+B.n+"\nТелефон: "+B.p+"\nДата: "+B.d+"\nВремя: "+B.t+"\nГостей: "+B.g}
-async function bk(){try{const r=await fetch((CFG.SUPABASE_URL||"")+"/functions/v1/create-booking",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:B.n,phone:B.p,date:B.d,time:B.t,guests:B.g,comment:"",website:""})});const j=await r.json().catch(()=>({}));B.code=(r.ok&&j.code)?j.code:""}catch(e){B.code=""}B.busy=0;st=5;rd()}
 sh.innerHTML=(mode=="c"?"":'<button class="x" data-a="x" aria-label="Закрыть">×</button>')+h;if(an)sh.scrollTop=0;}
+function waText(){return "Заявка на бронь TAUFIK\nИмя: "+B.n+"\nТелефон: "+B.p+"\nДата: "+B.d+"\nВремя: "+B.t+"\nГостей: "+B.g+(B.tb?"\nСтол: "+B.tb:"")}
+async function bk(){try{const r=await fetch((CFG.SUPABASE_URL||"")+"/functions/v1/create-booking",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:B.n,phone:B.p,date:B.d,time:B.t,guests:B.g,comment:B.tb?("Стол "+B.tb):"",website:""})});const j=await r.json().catch(()=>({}));B.code=(r.ok&&j.code)?j.code:""}catch(e){B.code=""}B.busy=0;st=5;rd()}
 
 /* ===== КОРЗИНА И ОФОРМЛЕНИЕ: Заказ → Данные → Оплата Kaspi → отправка в WhatsApp ===== */
 const KASPI="https://pay.kaspi.kz/pay/mfz1vrbk";
@@ -1486,6 +1522,25 @@ dw.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)r
 document.querySelector(".bk2-g").addEventListener("click",function(e){var b=e.target.closest("[data-g]");if(!b)return;g=Math.max(1,Math.min(12,g+ +b.dataset.g));n.textContent=g;w.textContent=word(g)});
 document.getElementById("bk2-go").addEventListener("click",function(){document.getElementById("ob").click();
  try{B.g=g;if(off!=="x"){var d=new Date();d.setDate(d.getDate()+ +off);B.y=d.getFullYear();B.m=d.getMonth();B.d=B.y+"-"+String(B.m+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");st=1}rd()}catch(_){}});})();
+</script>
+<script>
+/* v12: схема зала — 5 столов (расположение по эскизу); выбор попадает в заявку как «Стол N» */
+(function(){
+var T=[{n:1,x:26,y:24,r:12},{n:2,x:62,y:19,r:28},{n:3,x:22,y:52,r:0},{n:4,x:22,y:79,r:-6},{n:5,x:80,y:58,r:22}];
+window.__TB="";
+function mk(el){el.innerHTML=T.map(function(t){return '<button type="button" class="hm-t" data-t="'+t.n+'" style="--x:'+t.x+';--y:'+t.y+';--r:'+t.r+'" aria-label="Стол '+t.n+'" aria-pressed="false"><b></b><b></b><b></b><b></b><b></b><b></b><i></i><span>'+t.n+'</span></button>'}).join("");sync()}
+function sync(){document.querySelectorAll(".hm-t").forEach(function(b){var on=b.dataset.t==window.__TB;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
+ var m=document.getElementById("bk2-tb");if(m)m.innerHTML=window.__TB?'<b>Стол '+window.__TB+'</b> выбран<button type="button" data-clr>сбросить</button>':"Нажмите на стол на схеме или оставьте выбор администратору";
+ document.querySelectorAll(".hm-cap").forEach(function(c){c.innerHTML=window.__TB?'Выбран <b>стол '+window.__TB+'</b>. Нажмите ещё раз, чтобы снять выбор':"Нажмите на стол, если хотите конкретный"});
+ try{B.tb=window.__TB}catch(_){}}
+document.addEventListener("click",function(e){var t=e.target.closest(".hm-t");if(t){window.__TB=window.__TB==t.dataset.t?"":t.dataset.t;sync();try{tone(window.__TB?660:330,.12,.03)}catch(_){}return}
+ if(e.target.closest("[data-clr]")){window.__TB="";sync()}});
+mk(document.getElementById("hm-main"));
+/* схема в окне брони, на шаге «Гости» */
+var sh=document.getElementById("sh");
+new MutationObserver(function(){var h=sh.querySelector("h3");if(!h||h.textContent!="Гости"||sh.querySelector(".hm"))return;var gs=sh.querySelector(".gs");if(!gs)return;
+ var w=document.createElement("div");w.innerHTML='<div class="hm"></div><p class="hm-cap"></p>';gs.after(w);mk(w.querySelector(".hm"))}).observe(sh,{childList:true,subtree:true});
+})();
 </script>
 </body>
 </html>

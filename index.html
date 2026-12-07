@@ -936,23 +936,23 @@ background:linear-gradient(to bottom,#0a0a0a calc(var(--L)*0.000),#0b0a0a calc(v
 body.bq-o{overflow:hidden}
 @media(max-width:520px){.bq-sum{font-size:13px}.bq-go{padding:15px 18px;font-size:12px}}
 
-/* ===== v14: фон-«стена» из карточек блюд лесенкой за блоком брони ===== */
-.tf-ob-w{overflow-x:clip}
-.tf-ob.bk2{position:relative;isolation:isolate}
-.bw{position:absolute;z-index:-1;top:0;bottom:0;left:calc(50% - 50vw);width:100vw;overflow:hidden;pointer-events:none;--bwbg:#151210}
-.bw-in{position:absolute;left:38%;top:50%;display:flex;gap:22px;transform:translate(-30%,-50%) perspective(1600px) rotateX(24deg) rotateZ(-20deg);transform-origin:center}
+/* ===== v14: фон первого экрана — стена из карточек блюд лесенкой (за тарелкой и текстом) ===== */
+.bw{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity 1.6s ease .2s;
+ -webkit-mask-image:linear-gradient(90deg,#0003 0%,#0006 20%,#000 52%);mask-image:linear-gradient(90deg,#0003 0%,#0006 20%,#000 52%)}
+.bw.on{opacity:.55}
+.bw-in{position:absolute;left:58%;top:46%;display:flex;gap:22px;transform:translate(-50%,-50%) perspective(1600px) rotateX(24deg) rotateZ(-20deg);transform-origin:center}
 .bw-col{flex:none;width:186px}
 .bw-tr{display:grid;gap:22px;will-change:transform}
 .bw-run .bw-tr{animation:bw-up var(--d,60s) linear infinite}
 .bw-run .bw-col:nth-child(even) .bw-tr{animation-name:bw-dn}
 @keyframes bw-up{from{transform:translateY(0)}to{transform:translateY(calc(-50% - 11px))}}
 @keyframes bw-dn{from{transform:translateY(calc(-50% - 11px))}to{transform:translateY(0)}}
-.bw-c{border-radius:22px;background:#221d19;border:1px solid #ffffff12;padding:8px 8px 12px;box-shadow:0 24px 40px -20px #000}
+.bw-c{border-radius:22px;background:#221d19;border:1px solid #ffffff14;padding:8px 8px 12px;box-shadow:0 24px 40px -20px #000}
 .bw-c img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;background:#2c2621}
 .bw-c b{display:block;margin:10px 4px 2px;font:700 13px/1.25 Manrope,sans-serif;color:#f3ebdf;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bw-c span{display:block;margin:0 4px;font:800 12px Manrope,sans-serif;color:#f2792a}
-.bw::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--bwbg) 0%,color-mix(in srgb,var(--bwbg) 86%,transparent) 34%,color-mix(in srgb,var(--bwbg) 45%,transparent) 62%,color-mix(in srgb,var(--bwbg) 30%,transparent) 100%),linear-gradient(180deg,var(--bwbg) 0%,transparent 22%,transparent 78%,var(--bwbg) 100%)}
-@media(max-width:899px){.bw-in{left:50%;transform:translate(-50%,-50%) perspective(1200px) rotateX(24deg) rotateZ(-20deg)}.bw-col{width:140px}.bw::after{background:color-mix(in srgb,var(--bwbg) 72%,transparent);box-shadow:inset 0 80px 60px -20px var(--bwbg),inset 0 -80px 60px -20px var(--bwbg)}}
+@media(max-width:899px){.bw-in{left:50%;top:30%;transform:translate(-50%,-50%) perspective(1200px) rotateX(24deg) rotateZ(-20deg)}.bw-col{width:132px}.bw-c b{font-size:11px}.bw-c span{font-size:10px}
+ .bw{-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 40%,#0004 62%,#0002 100%);mask-image:linear-gradient(180deg,#000 0%,#000 40%,#0004 62%,#0002 100%)}.bw.on{opacity:.5}}
 @media(prefers-reduced-motion:reduce){.bw-run .bw-tr{animation:none}}
 </style>
 </head>
@@ -1723,19 +1723,19 @@ $("ob").onclick=()=>open();$("n2").onclick=()=>open();
 })();
 </script>
 <script type="text/boot">
-/* v14: стена из карточек блюд (фото — из админки, раздел «Меню»; если фото мало — добавляются фото категорий) */
-(function(){const sec=document.querySelector(".tf-ob.bk2");if(!sec||sec.querySelector(".bw"))return;
+/* v14: стена из карточек блюд на первом экране (фото — из админки, раздел «Меню»; если фото мало — добавляются фото категорий) */
+(function(){const sec=document.querySelector("header.hero");if(!sec||sec.querySelector(".bw"))return;
  const E=x=>String(x).replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";"),CP=window.__CP||{},PH=window.__PH||{};
  let L=[];try{L=flat.filter(it=>CP[it.n]||PH[it.n]).map(it=>({n:it.n,p:it.p,im:CP[it.n]||PH[it.n]}))}catch(e){}
  if(L.length<8){try{(IMG.cat||[]).forEach((a,i)=>{const im=[].concat(a).filter(u=>/^data:/.test(u))[0];if(im&&K[i])L.push({n:K[i].t,p:null,im})});
    document.querySelectorAll(".hx img[src^='data:'],#hph img[src^='data:']").forEach((g,i)=>{const c=(typeof C!="undefined"&&C[i])||{};L.push({n:c.n||"TAUFIK",p:c.p||null,im:g.src})})}catch(e){}}
  if(!L.length)return;
  for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[L[i],L[j]]=[L[j],L[i]]}
- const N=7,per=5,card=o=>'<div class="bw-c"><img src="'+E(o.im)+'" alt="" loading="lazy" decoding="async"><b>'+E(o.n)+'</b><span>'+(o.p?E(Number(o.p).toLocaleString("ru-RU"))+' ₸':'TAUFIK')+'</span></div>';
+ const N=7,per=5,card=o=>'<div class="bw-c"><img src="'+E(o.im)+'" alt="" loading="lazy" decoding="async"><b>'+E(o.n)+'</b><span>'+(o.p?E(Number(o.p).toLocaleString("ru-RU"))+' ₸':'Восточная кухня')+'</span></div>';
  let k=0,h='';for(let c=0;c<N;c++){let t='';for(let r=0;r<per;r++)t+=card(L[(k++)%L.length]);
    h+='<div class="bw-col" style="margin-top:'+(c*90)+'px;--d:'+(46+((c*7)%5)*6)+'s"><div class="bw-tr">'+t+t+'</div></div>'}
  const w=document.createElement("div");w.className="bw";w.setAttribute("aria-hidden","true");w.innerHTML='<div class="bw-in">'+h+'</div>';sec.prepend(w);
- let e=sec;while(e&&e!==document.documentElement){const b=getComputedStyle(e).backgroundColor;if(b&&b!="transparent"&&!/rgba\(.*,\s*0\)$/.test(b)){w.style.setProperty("--bwbg",b);break}e=e.parentElement}
+ requestAnimationFrame(()=>requestAnimationFrame(()=>w.classList.add("on")));
  new IntersectionObserver(es=>es.forEach(x=>w.classList.toggle("bw-run",x.isIntersecting)),{rootMargin:"100px"}).observe(w)})();
 </script>
 </body>

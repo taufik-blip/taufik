@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0a0a0a">
+<title>TAUFIK · Панель</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Unbounded:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="config.js"></script>
+<style>
+:root{--bg:#0a0a0a;--c1:#131313;--c2:#1b1b1b;--c3:#252525;--ln:#ffffff14;--t:#f4f4f4;--m:#8d8d8d;--a:#ff6a00;--a2:#ff8a33;--ok:#3ecf8e;--warn:#f5b041;--bad:#ff5c5c;--blue:#5aa9ff;--r:16px;--s:Manrope,system-ui,sans-serif;--h:Unbounded,Manrope,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--t);font:15px/1.4 var(--s)}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom));min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:var(--a2);text-decoration:none}
+.top{position:sticky;top:0;z-index:20;background:linear-gradient(#0a0a0af2,#0a0a0ad9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:14px 16px 10px;border-bottom:1px solid var(--ln)}
+.top h1{margin:0;font:700 18px var(--h);letter-spacing:.02em;display:flex;align-items:center;gap:10px}
+.top h1 i{width:8px;height:8px;border-radius:50%;background:var(--a);box-shadow:0 0 12px var(--a)}
+.top .sub{color:var(--m);font-size:12.5px;margin-top:2px}
+.wrap{padding:14px 14px 24px;max-width:720px;margin:0 auto}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:#0d0d0df5;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--ln);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;color:var(--m);font-size:10.5px;font-weight:700;position:relative}
+.tabs button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabs button.on{color:var(--a)}
+.tabs .dot{position:absolute;top:2px;left:calc(50% + 6px);min-width:16px;height:16px;border-radius:8px;background:var(--a);color:#000;font-size:10px;line-height:16px;padding:0 4px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.kpi{background:var(--c1);border:1px solid var(--ln);border-radius:var(--r);padding:12px 14px;text-align:left;width:100%}
+.kpi b{display:block;font:700 24px var(--h);margin-top:2px}
+.kpi span{color:var(--m);font-size:12.5px;font-weight:600}
+.kpi.hot{border-color:#ff6a0066;background:linear-gradient(135deg,#ff6a001f,#131313)}
+.kpi.hot b{color:var(--a)}
+.sec{margin:20px 2px 10px;display:flex;justify-content:space-between;align-items:center}
+.sec h2{margin:0;font:700 13px var(--h);letter-spacing:.06em;text-transform:uppercase;color:#cfcfcf}
+.sec small{color:var(--m)}
+.card{background:var(--c1);border:1px solid var(--ln);border-radius:var(--r);padding:12px 14px;margin-bottom:10px;width:100%;text-align:left;display:block}
+.card.new{border-color:#ff6a0080;box-shadow:0 0 0 1px #ff6a0026 inset}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.num{font:700 15px var(--h)}
+.mut{color:var(--m);font-size:13px}
+.sum{font-weight:800}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--c3);white-space:nowrap}
+.p-new{background:#ff6a0026;color:var(--a2)}.p-confirmed,.p-cooking{background:#5aa9ff1f;color:var(--blue)}.p-ready{background:#f5b04122;color:var(--warn)}
+.p-courier_assigned,.p-picked_up,.p-delivering,.p-delivered{background:#b07cff22;color:#c9a6ff}.p-completed{background:#3ecf8e1f;color:var(--ok)}.p-cancelled,.p-declined{background:#ff5c5c1f;color:var(--bad)}
+.p-paid{background:#3ecf8e1f;color:var(--ok)}.p-check,.p-unpaid{background:#f5b04122;color:var(--warn)}.p-rejected{background:#ff5c5c1f;color:var(--bad)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:8px 13px;border-radius:999px;background:var(--c1);border:1px solid var(--ln);font-size:13px;font-weight:700;color:#cfcfcf}
+.chip.on{background:var(--a);border-color:var(--a);color:#000}
+.search{display:flex;gap:8px;margin-bottom:10px}
+.in{width:100%;background:var(--c1);border:1px solid var(--ln);border-radius:12px;padding:11px 13px;outline:none}
+.in:focus{border-color:#ff6a0099}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 14px;border-radius:12px;background:var(--c2);border:1px solid var(--ln);font-weight:700;font-size:14px}
+.btn.pri{background:var(--a);border-color:var(--a);color:#000}
+.btn.ok{background:#3ecf8e22;border-color:#3ecf8e55;color:var(--ok)}
+.btn.bad{background:#ff5c5c18;border-color:#ff5c5c44;color:var(--bad)}
+.btn.full{width:100%}
+.btn:disabled{opacity:.45}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.acts .w{grid-column:1/-1}
+.empty{text-align:center;color:var(--m);padding:34px 10px}
+.empty b{display:block;color:#cfcfcf;font-size:15px;margin-bottom:4px}
+.items{margin:10px 0;padding:0;list-style:none}
+.items li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--ln)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:14px;margin-top:8px}
+.kv dt{color:var(--m)}.kv dd{margin:0;word-break:break-word}
+.tl{list-style:none;margin:8px 0 0;padding:0 0 0 14px;border-left:2px solid var(--c3)}
+.tl li{position:relative;padding:4px 0 8px;font-size:13.5px}
+.tl li:before{content:"";position:absolute;left:-19px;top:9px;width:8px;height:8px;border-radius:50%;background:var(--a)}
+.sheet{position:fixed;inset:0;z-index:50;background:#000a;display:none;align-items:flex-end}
+.sheet.on{display:flex}
+.sheet .box{width:100%;max-height:92vh;overflow:auto;background:var(--c1);border-radius:22px 22px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));border-top:1px solid var(--ln);animation:up .22s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet .grab{width:42px;height:4px;border-radius:2px;background:#ffffff2a;margin:0 auto 12px}
+.sheet h3{margin:0 0 6px;font:700 17px var(--h)}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;background:#262626;border:1px solid var(--ln);padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:.2s;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+.tog{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--ln);gap:12px}
+.tog:last-child{border-bottom:0}
+.sw{position:relative;width:46px;height:28px;flex:none;border-radius:14px;background:var(--c3);transition:.2s}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#bbb;transition:.2s}
+.sw.on{background:var(--a)}.sw.on:after{left:21px;background:#000}
+.evt{display:grid;grid-template-columns:1fr 56px 56px;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid var(--ln);font-size:14px}
+.evt.hd{color:var(--m);font-size:12px;font-weight:700;padding-top:0}
+.evt .sw{margin:0 auto}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:12px}
+.cal .h{color:var(--m);font-size:11px;text-align:center;font-weight:700;padding:4px 0}
+.cal button{aspect-ratio:1;border-radius:10px;background:var(--c1);border:1px solid var(--ln);font-weight:700;font-size:13px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.cal button.o{opacity:.3}
+.cal button.t{border-color:#ff6a0099}
+.cal button.on{background:var(--a);color:#000;border-color:var(--a)}
+.cal button i{font-style:normal;font-size:9.5px;font-weight:800;color:var(--a2);margin-top:1px}
+.cal button.on i{color:#000}
+.cal button i.n{color:#fff;background:var(--a);border-radius:6px;padding:0 4px}
+.calh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.calh b{font:700 15px var(--h)}.calh b::first-letter{text-transform:uppercase}
+.bars{display:flex;align-items:flex-end;gap:3px;height:120px;padding:6px 0;border-bottom:1px solid var(--ln)}
+.bars div{flex:1;background:linear-gradient(#ff8a33,#ff6a00);border-radius:4px 4px 0 0;min-height:2px;position:relative}
+.top5 li{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--ln);font-size:14px}
+.perm{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.perm label{display:flex;gap:8px;align-items:center;background:var(--c2);border-radius:10px;padding:8px 10px;font-size:12.5px;font-weight:600}
+.perm input{accent-color:var(--a);width:16px;height:16px}
+.lbl{display:block;color:var(--m);font-size:12.5px;font-weight:700;margin:12px 0 6px}
+.gate{min-height:80vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}
+.gate h2{font:700 20px var(--h);margin:14px 0 6px}
+.gate p{color:var(--m);max-width:320px}
+.logo{font:700 26px var(--h);letter-spacing:.12em}
+.logo span{color:var(--a)}
+.sk{height:64px;border-radius:var(--r);background:linear-gradient(90deg,#141414,#1c1c1c,#141414);background-size:200% 100%;animation:sk 1.2s infinite;margin-bottom:10px}
+@keyframes sk{to{background-position:-200% 0}}
+.seg{display:flex;background:var(--c1);border:1px solid var(--ln);border-radius:12px;padding:3px;margin-bottom:12px}
+.seg button{flex:1;padding:8px;border-radius:9px;font-weight:700;font-size:13px;color:var(--m)}
+.seg button.on{background:var(--c3);color:var(--t)}
+</style>
+</head>
+<body>
+<div id="app"><div class="gate"><div class="logo">TAU<span>F</span>IK</div><p style="margin-top:14px">Загрузка…</p></div></div>
+<div class="sheet" id="sheet"><div class="box"><div class="grab"></div><div id="sheetBody"></div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+(() => {
+"use strict";
+const TG = window.Telegram && Telegram.WebApp;
+const CFG = window.TAUFIK_CONFIG || {};
+const API = CFG.SUPABASE_URL + "/functions/v1/tg-app";
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const money = (n) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " ₸";
+const TZ = "Asia/Almaty";
+const fdt = (s) => new Date(s).toLocaleString("ru-RU", { timeZone: TZ, day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+const ftm = (s) => new Date(s).toLocaleTimeString("ru-RU", { timeZone: TZ, hour: "2-digit", minute: "2-digit" });
+const today = () => new Date().toLocaleDateString("en-CA", { timeZone: TZ });
+const addDays = (d, n) => { const x = new Date(d + "T12:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+const ago = (s) => { const m = Math.round((Date.now() - new Date(s)) / 60000); return m < 1 ? "только что" : m < 60 ? m + " мин назад" : m < 1440 ? Math.floor(m / 60) + " ч назад" : fdt(s); };
+const haptic = (t) => { try { TG.HapticFeedback.notificationOccurred(t); } catch {} };
+const tap = () => { try { TG.HapticFeedback.impactOccurred("light"); } catch {} };
+
+const ST = { new: "Новый", confirmed: "Принят", cooking: "Готовится", ready: "Готов к выдаче", courier_assigned: "Курьер назначен",
+  picked_up: "Курьер забрал", delivering: "В пути", delivered: "Доставлен", completed: "Завершён", cancelled: "Отменён" };
+const PS = { unpaid: "Ожидает оплаты", check: "Проверить оплату", paid: "Оплачен", rejected: "Оплата не пришла", refunded: "Возврат" };
+const BS = { new: "Новая", confirmed: "Подтверждена", declined: "Отклонена", cancelled: "Отменена" };
+const ROLE = { owner: "Владелец", admin: "Администратор", manager: "Менеджер", staff: "Сотрудник" };
+const PERM = { "orders.view": "Видеть заказы", "orders.manage": "Принимать и отменять", "orders.kitchen": "Кухня: готовится/готов",
+  "orders.delivery": "Доставка и курьеры", payments: "Отмечать оплату", pii: "Телефоны и адреса", "bookings.view": "Видеть брони",
+  "bookings.manage": "Подтверждать брони", history: "История", analytics: "Аналитика", settings: "Настройки уведомлений", staff: "Сотрудники и роли" };
+// Только для подсказки в форме; права проверяет сервер.
+const ROLE_PERMS = {
+  owner: Object.keys(PERM), admin: Object.keys(PERM).filter((p) => p !== "staff"),
+  manager: ["orders.view", "orders.manage", "orders.kitchen", "orders.delivery", "payments", "pii", "history"],
+  staff: ["orders.view", "orders.kitchen"],
+};
+const EVN = { order_new: "Новые заказы", order_status: "Смена статусов", order_cancel: "Отмены", payment: "Оплаты", booking_new: "Новые брони", booking_status: "Статусы броней" };
+const ERR = { forbidden: "Недостаточно прав", invalid: "Статус уже изменён — обновите", not_found: "Не найдено", same: "Уже выполнено",
+  auth: "Сессия устарела — откройте панель заново", server: "Ошибка сервера, попробуйте ещё раз", network: "Нет связи с сервером",
+  self: "Нельзя удалить себя", self_role: "Нельзя менять свою роль", telegram_id: "Неверный Telegram ID", name: "Укажите имя" };
+
+const S = { me: null, perms: new Set(), tab: "home", ord: { group: "active", q: "", page: 0 }, bk: { month: today().slice(0, 7), day: null, status: "" },
+  hist: { mode: "orders", q: "", page: 0, from: "", to: "" }, an: 7, timer: null, counts: {} };
+const can = (p) => S.perms.has(p);
+
+async function api(action, body = {}) {
+  let r;
+  try {
+    r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json", apikey: CFG.SUPABASE_KEY },
+      body: JSON.stringify({ initData: TG?.initData || "", action, ...body }) });
+  } catch { throw new Error("network"); }
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(d.error || "server"); e.data = d; e.status = r.status; throw e; }
+  return d;
+}
+function toast(t, kind) {
+  const el = $("#toast"); el.textContent = t; el.classList.add("on");
+  if (kind) haptic(kind);
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 2300);
+}
+const errMsg = (e) => ERR[e.message] || ERR.server;
+
+// ---------- каркас ----------
+const IC = {
+  home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  orders: '<path d="M6 3h12l1 4H5zM5 7h14l-1 13H6z"/><path d="M9 11h6"/>',
+  book: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  deliv: '<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+  more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+};
+function shell() {
+  const tabs = [["home", "Главная", IC.home], ["orders", "Заказы", IC.orders]];
+  if (can("bookings.view")) tabs.push(["bookings", "Брони", IC.book]);
+  tabs.push(["delivery", "Доставка", IC.deliv], ["more", "Ещё", IC.more]);
+  $("#app").innerHTML = `<div class="top"><h1><i></i>TAUFIK<span id="ttl" style="color:var(--m);font:600 14px var(--s)"></span></h1>
+    <div class="sub">${esc(S.me.name || "")} · ${esc(S.me.role_name)}</div></div>
+    <div class="wrap" id="view"></div>
+    <nav class="tabs">${tabs.map(([k, t, i]) => `<button data-tab="${k}"><svg viewBox="0 0 24 24">${i}</svg>${t}<span class="dot" data-dot="${k}" hidden></span></button>`).join("")}</nav>`;
+  document.querySelectorAll(".tabs button").forEach((b) => b.onclick = () => { tap(); go(b.dataset.tab); });
+}
+const MORE_TITLES = { history: "История", analytics: "Аналитика", settings: "Настройки", staff: "Сотрудники" };
+function go(tab) {
+  S.tab = tab;
+  document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab || (b.dataset.tab === "more" && !!MORE_TITLES[tab])));
+  $("#ttl").textContent = MORE_TITLES[tab] ? " · " + MORE_TITLES[tab] : "";
+  if (TG?.BackButton) MORE_TITLES[tab] ? TG.BackButton.show() : TG.BackButton.hide();
+  window.scrollTo(0, 0);
+  render(true);
+}
+async function render(first) {
+  const v = $("#view");
+  if (first) v.innerHTML = '<div class="sk"></div><div class="sk"></div><div class="sk"></div>';
+  try { await VIEWS[S.tab](v, first); }
+  catch (e) { v.innerHTML = `<div class="empty"><b>Не удалось загрузить</b>${esc(errMsg(e))}<br><br><button class="btn" id="retry">Повторить</button></div>`; $("#retry").onclick = () => render(true); }
+}
+function setDots(st) {
+  const set = (k, n) => { const d = document.querySelector(`[data-dot="${k}"]`); if (d) { d.hidden = !n; d.textContent = n; } };
+  set("orders", st.new || 0); set("bookings", st.bookings_new || 0); set("delivery", (st.delivery || 0));
+}
+
+// ---------- элементы ----------
+const pill = (cls, t) => `<span class="pill p-${esc(cls)}">${esc(t)}</span>`;
+function orderCard(o) {
+  return `<button class="card${o.status === "new" ? " new" : ""}" data-order="${o.id}">
+    <div class="row"><span class="num">#${o.number}</span>${pill(o.status, ST[o.status] || o.status)}</div>
+    <div class="row" style="margin-top:6px"><span>${esc(o.customer_name)}</span><span class="sum">${money(o.total)}</span></div>
+    <div class="row mut" style="margin-top:4px"><span>${o.fulfillment === "delivery" ? "🚕 Доставка" : "🏃 Самовывоз"} · ${ago(o.created_at)}</span>
+    ${o.payment_status && o.payment_status !== "paid" ? pill(o.payment_status, PS[o.payment_status] || o.payment_status) : o.payment_status === "paid" ? pill("paid", "Оплачен") : ""}</div>
+    ${o.courier_name ? `<div class="mut" style="margin-top:4px">🧑‍✈️ ${esc(o.courier_name)}</div>` : ""}
+  </button>`;
+}
+function bindOrders(root) { root.querySelectorAll("[data-order]").forEach((b) => b.onclick = () => { tap(); openOrder(b.dataset.order); }); }
+const empty = (t, s = "") => `<div class="empty"><b>${esc(t)}</b>${esc(s)}</div>`;
+
+// ---------- Главная ----------
+const VIEWS = {};
+VIEWS.home = async (v) => {
+  const { stats: x, recent } = await api("stats");
+  setDots(x);
+  const k = (key, t, n, hot, go) => `<button class="kpi${hot && n ? " hot" : ""}" data-go="${go || ""}" data-g="${key}"><span>${t}</span><b>${n ?? 0}</b></button>`;
+  v.innerHTML = `<div class="grid">
+    ${k("new", "Новые заказы", x.new, true, "orders")}
+    ${k("confirmed", "Принятые", x.confirmed, false, "orders")}
+    ${k("cooking", "Готовятся", x.cooking, false, "orders")}
+    ${k("ready", "Готовы", x.ready, false, "orders")}
+    ${k("delivery", "В доставке", x.delivery, false, "delivery")}
+    ${k("done", "Завершено сегодня", x.completed_today, false, can("history") ? "history" : "")}
+    ${x.bookings_new != null ? k("bk", "Новые брони", x.bookings_new, true, "bookings") : ""}
+    ${x.bookings_today != null ? k("bkt", "Брони на сегодня", x.bookings_today, false, "bookings") : ""}
+  </div>
+  ${x.revenue_today != null ? `<div class="card" style="margin-top:10px"><div class="row"><span class="mut">Сегодня</span><span class="mut">${x.orders_today} заказ(ов) · отмен ${x.cancelled_today}</span></div><div style="font:700 26px var(--h);margin-top:4px">${money(x.revenue_today)}</div></div>` : ""}
+  <div class="sec"><h2>Активные заказы</h2><small>обновлено ${ftm(new Date().toISOString())}</small></div>
+  <div id="rc">${recent.length ? recent.map(orderCard).join("") : empty("Активных заказов нет", "Новые заказы появятся здесь и придут в Telegram")}</div>`;
+  bindOrders(v);
+  v.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => {
+    const g = b.dataset.go; if (!g) return; tap();
+    if (g === "orders") S.ord = { group: b.dataset.g === "new" ? "new" : "work", q: "", page: 0 };
+    if (g === "bookings") { S.bk.day = today(); S.bk.month = today().slice(0, 7); S.bk.status = b.dataset.g === "bk" ? "new" : ""; if (b.dataset.g === "bk") S.bk.day = null; }
+    if (g === "history") S.hist.mode = "orders";
+    go(g);
+  });
+};
+
+// ---------- Заказы ----------
+const OGROUPS = [["active", "Все активные"], ["new", "Новые"], ["work", "В работе"], ["delivery", "Доставка"], ["done", "Завершённые", "history"], ["cancelled", "Отменённые", "history"]];
+VIEWS.orders = async (v, first) => {
+  if (first || !$("#olist")) {
+    v.innerHTML = `<div class="search"><input class="in" id="oq" placeholder="Поиск: №, имя или телефон" value="${esc(S.ord.q)}" inputmode="search"></div>
+      <div class="chips" id="og">${OGROUPS.filter((g) => !g[2] || can(g[2])).map(([k, t]) => `<button class="chip${S.ord.group === k ? " on" : ""}" data-g="${k}">${t}</button>`).join("")}</div>
+      <div id="olist"></div>`;
+    let t; $("#oq").oninput = (e) => { clearTimeout(t); t = setTimeout(() => { S.ord.q = e.target.value; S.ord.page = 0; VIEWS.orders(v); }, 350); };
+    $("#og").onclick = (e) => { const b = e.target.closest("[data-g]"); if (!b) return; tap(); S.ord.group = b.dataset.g; S.ord.page = 0;
+      $("#og").querySelectorAll(".chip").forEach((c) => c.classList.toggle("on", c === b)); VIEWS.orders(v); };
+  }
+  const d = await api("orders", { group: S.ord.group, q: S.ord.q, page: S.ord.page });
+  const L = $("#olist");
+  L.innerHTML = (d.items.length ? `<div class="mut" style="margin:0 2px 8px">Найдено: ${d.total}</div>` + d.items.map(orderCard).join("") : empty("Ничего не найдено", S.ord.q ? "Измените запрос" : "Заказов в этом разделе нет"))
+    + pager(d, "o");
+  bindOrders(L); bindPager(L, "o", (p) => { S.ord.page = p; VIEWS.orders(v); });
+};
+function pager(d, k) {
+  const pages = Math.ceil(d.total / d.size); if (pages <= 1) return "";
+  return `<div class="row" style="margin-top:6px"><button class="btn" data-${k}p="${d.page - 1}" ${d.page ? "" : "disabled"}>‹ Назад</button>
+    <span class="mut">${d.page + 1} / ${pages}</span><button class="btn" data-${k}p="${d.page + 1}" ${d.page + 1 < pages ? "" : "disabled"}>Дальше ›</button></div>`;
+}
+function bindPager(root, k, fn) { root.querySelectorAll(`[data-${k}p]`).forEach((b) => b.onclick = () => { fn(+b.getAttribute(`data-${k}p`)); window.scrollTo(0, 0); }); }
+
+// Действия по статусу — та же логика, что и кнопки в боте; сервер всё равно проверяет права и переход.
+function orderActions(o) {
+  const A = [], s = o.status, dl = o.fulfillment === "delivery";
+  const add = (perm, label, to, cls = "", kind = "status") => { if ([].concat(perm).some(can)) A.push({ label, to, cls, kind }); };
+  if (s === "new") { add("orders.manage", "✅ Принять", "confirmed", "pri"); add("orders.manage", "❌ Отклонить", "cancelled", "bad"); }
+  else if (s === "confirmed") add(["orders.kitchen", "orders.manage"], "🍳 Готовится", "cooking", "pri w");
+  else if (s === "cooking") add(["orders.kitchen", "orders.manage"], "🥘 Готов к выдаче", "ready", "pri w");
+  else if (s === "ready") { if (dl) { add("orders.delivery", "🧑‍✈️ Курьер", "@courier", "pri"); add("orders.delivery", "🚕 Сразу в путь", "delivering"); } else add(["orders.manage", "orders.kitchen", "orders.delivery"], "🏁 Выдан гостю", "completed", "pri w"); }
+  else if (s === "courier_assigned") { add("orders.delivery", "📦 Курьер забрал", "picked_up", "pri"); add("orders.delivery", "✏️ Курьер", "@courier"); }
+  else if (s === "picked_up") add("orders.delivery", "🚕 В пути", "delivering", "pri w");
+  else if (s === "delivering") add("orders.delivery", "📍 Доставлен", "delivered", "pri w");
+  else if (s === "delivered") add(["orders.manage", "orders.delivery"], "🏁 Завершить", "completed", "pri w");
+  if (["confirmed", "cooking", "ready", "courier_assigned"].includes(s)) add("orders.manage", "❌ Отменить заказ", "cancelled", "bad w");
+  if (s !== "cancelled" && ["unpaid", "check", "rejected"].includes(o.payment_status)) {
+    add("payments", "💳 Оплата получена", "paid", "ok", "payment"); add("payments", "⚠️ Не пришла", "rejected", "", "payment");
+  }
+  return A;
+}
+async function openOrder(id) {
+  sheet('<div class="sk"></div><div class="sk"></div>');
+  let d;
+  try { d = await api("order", { id }); } catch (e) { sheet(empty("Не удалось открыть заказ", errMsg(e))); return; }
+  const o = d.order, acts = orderActions(o);
+  const pos = d.items.reduce((s, i) => s + i.qty, 0);
+  sheet(`<div class="row"><h3>Заказ #${o.number}</h3>${pill(o.status, ST[o.status])}</div>
+    <div class="mut">${fdt(o.created_at)} · ${o.fulfillment === "delivery" ? "🚕 Доставка" : "🏃 Самовывоз"}</div>
+    <dl class="kv"><dt>Клиент</dt><dd>${esc(o.customer_name)}</dd>
+      ${o.customer_phone ? `<dt>Телефон</dt><dd><a href="tel:${esc(o.customer_phone.replace(/[^\d+]/g, ""))}">${esc(o.customer_phone)}</a></dd>` : ""}
+      ${o.fulfillment === "delivery" ? `<dt>Адрес</dt><dd>${esc(o.address || "—")}</dd>` : ""}
+      ${o.courier_name || o.courier_phone ? `<dt>Курьер</dt><dd>${esc(o.courier_name || "")} ${o.courier_phone ? `· <a href="tel:${esc(o.courier_phone)}">${esc(o.courier_phone)}</a>` : ""}</dd>` : ""}
+      <dt>Оплата</dt><dd>${o.payment_method === "kaspi" ? "Kaspi" : esc(o.payment_method || "При получении")} · ${pill(o.payment_status, PS[o.payment_status] || o.payment_status)}</dd>
+      ${o.comment ? `<dt>Комментарий</dt><dd>${esc(o.comment)}</dd>` : ""}
+      ${o.status === "cancelled" && o.rejected_reason ? `<dt>Причина</dt><dd>${esc(o.rejected_reason)}</dd>` : ""}
+    </dl>
+    <ul class="items">${d.items.map((i) => `<li><span>${esc(i.item_name)} × ${i.qty}</span><span class="mut">${i.price != null ? money(i.price * i.qty) : ""}</span></li>`).join("")}</ul>
+    ${o.discount > 0 ? `<div class="row mut"><span>Скидка ${esc(o.promo_code || "")}</span><span>−${money(o.discount)}</span></div>` : ""}
+    <div class="row" style="margin-top:6px"><span>Итого · ${pos} поз.</span><span style="font:700 20px var(--h)">${money(o.total)}</span></div>
+    ${acts.length ? `<div class="acts">${acts.map((a, i) => `<button class="btn ${a.cls}" data-a="${i}">${a.label}</button>`).join("")}</div>` : ""}
+    <div class="sec"><h2>История</h2></div>
+    <ul class="tl">${d.history.map((h) => `<li>${ftm(h.created_at)} · ${h.kind === "payment" ? "💳 " + esc(PS[h.to_value] || h.to_value) : esc(ST[h.to_value] || h.to_value)}
+      <span class="mut">${h.actor_name ? "· " + esc(h.actor_name) : h.actor_type === "customer" ? "· клиент" : h.actor_type === "admin" ? "· админ-панель" : ""}</span>
+      ${h.reason ? `<div class="mut">${esc(h.reason)}</div>` : ""}</li>`).join("")}</ul>`);
+  $("#sheetBody").querySelectorAll("[data-a]").forEach((b) => b.onclick = () => doOrder(o, acts[+b.dataset.a], b));
+}
+async function doOrder(o, a, btn) {
+  if (a.to === "@courier") return courierForm(o);
+  let reason = null;
+  if (a.to === "cancelled") {
+    const r = await ask(`Отменить заказ #${o.number}?`, "Причина (увидит клиент на странице заказа)", "Отменить заказ", true);
+    if (r === null) return openOrder(o.id);
+    reason = r || null;
+  }
+  btn.disabled = true;
+  try {
+    const r = await api("order_status", { id: o.id, kind: a.kind, to: a.to, reason });
+    if (r.ok) toast(a.kind === "payment" ? (a.to === "paid" ? "Оплата отмечена" : "Отмечено") : "Статус: " + ST[a.to], "success");
+    else toast(ERR[r.code] || "Не удалось", "error");
+  } catch (e) { toast(errMsg(e), "error"); }
+  openOrder(o.id); render();
+}
+function courierForm(o) {
+  sheet(`<h3>Курьер · заказ #${o.number}</h3><div class="mut">Курьер увидит адрес у себя в телефоне; клиент — статус «Курьер назначен».</div>
+    <label class="lbl">Имя курьера</label><input class="in" id="cn" value="${esc(o.courier_name || "")}" maxlength="80">
+    <label class="lbl">Телефон</label><input class="in" id="cp" value="${esc(o.courier_phone || "")}" inputmode="tel" placeholder="+7 ...">
+    <div class="acts"><button class="btn" id="cx">Назад</button><button class="btn pri" id="cs">Сохранить</button></div>`);
+  $("#cx").onclick = () => openOrder(o.id);
+  $("#cs").onclick = async () => {
+    const name = $("#cn").value.trim(); if (!name) return toast("Укажите имя курьера", "error");
+    $("#cs").disabled = true;
+    try { const r = await api("courier", { id: o.id, name, phone: $("#cp").value }); r.ok ? toast("Курьер назначен", "success") : toast(ERR[r.code] || "Не удалось", "error"); }
+    catch (e) { toast(errMsg(e), "error"); }
+    openOrder(o.id); render();
+  };
+}
+
+// ---------- Брони ----------
+const WD = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
+VIEWS.bookings = async (v) => {
+  const [y, m] = S.bk.month.split("-").map(Number);
+  const first = `${S.bk.month}-01`, days = new Date(Date.UTC(y, m, 0)).getUTCDate(), last = `${S.bk.month}-${String(days).padStart(2, "0")}`;
+  const d = await api("bookings", { from: first, to: last });
+  const all = d.items;
+  const by = {}; for (const b of all) (by[b.booking_date] ||= []).push(b);
+  const lead = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7;
+  const td = today();
+  let cells = WD.map((w) => `<div class="h">${w}</div>`).join("");
+  for (let i = 0; i < lead; i++) cells += "<span></span>";
+  for (let i = 1; i <= days; i++) {
+    const ds = `${S.bk.month}-${String(i).padStart(2, "0")}`, list = (by[ds] || []).filter((b) => b.status === "new" || b.status === "confirmed");
+    const nw = list.filter((b) => b.status === "new").length;
+    cells += `<button data-d="${ds}" class="${ds === td ? "t" : ""}${ds === S.bk.day ? " on" : ""}${ds < td ? " o" : ""}">${i}${list.length ? `<i class="${nw ? "n" : ""}">${list.length}</i>` : ""}</button>`;
+  }
+  let shown = S.bk.day ? (by[S.bk.day] || []) : all.filter((b) => b.booking_date >= td || b.status === "new");
+  if (S.bk.status) shown = shown.filter((b) => b.status === S.bk.status);
+  const mName = new Date(Date.UTC(y, m - 1, 15)).toLocaleDateString("ru-RU", { month: "long", year: "numeric" });
+  v.innerHTML = `<div class="calh"><button class="btn" data-mm="-1">‹</button><b>${mName}</b><button class="btn" data-mm="1">›</button></div>
+    <div class="cal">${cells}</div>
+    <div class="chips">${[["", "Все"], ["new", "Новые"], ["confirmed", "Подтверждённые"], ["declined", "Отклонённые"], ["cancelled", "Отменённые"]]
+      .map(([k, t]) => `<button class="chip${S.bk.status === k ? " on" : ""}" data-bs="${k}">${t}</button>`).join("")}</div>
+    <div class="sec"><h2>${S.bk.day ? new Date(S.bk.day + "T12:00:00Z").toLocaleDateString("ru-RU", { weekday: "long", day: "numeric", month: "long" }) : "Ближайшие и новые"}</h2>
+      ${S.bk.day ? '<button class="mut" id="bkall">показать все ›</button>' : ""}</div>
+    ${shown.length ? shown.map(bookingCard).join("") : empty("Броней нет", S.bk.day ? "На этот день заявок нет" : "")}`;
+  v.querySelectorAll("[data-mm]").forEach((b) => b.onclick = () => { const x = new Date(Date.UTC(y, m - 1 + +b.dataset.mm, 1)); S.bk.month = x.toISOString().slice(0, 7); S.bk.day = null; VIEWS.bookings(v); });
+  v.querySelectorAll("[data-d]").forEach((b) => b.onclick = () => { tap(); S.bk.day = S.bk.day === b.dataset.d ? null : b.dataset.d; VIEWS.bookings(v); });
+  v.querySelectorAll("[data-bs]").forEach((b) => b.onclick = () => { S.bk.status = b.dataset.bs; VIEWS.bookings(v); });
+  if ($("#bkall")) $("#bkall").onclick = () => { S.bk.day = null; VIEWS.bookings(v); };
+  v.querySelectorAll("[data-bk]").forEach((b) => b.onclick = () => { tap(); openBooking(all.find((x) => x.id === b.dataset.bk)); });
+  setDots({ bookings_new: all.filter((b) => b.status === "new").length });
+};
+function bookingCard(b) {
+  return `<button class="card${b.status === "new" ? " new" : ""}" data-bk="${b.id}">
+    <div class="row"><span class="num">${esc(String(b.booking_time).slice(0, 5))} · 👥 ${b.guests}</span>${pill(b.status, BS[b.status])}</div>
+    <div class="row" style="margin-top:6px"><span>${esc(b.guest_name)}</span><span class="mut">${esc(b.code)}</span></div>
+    <div class="mut" style="margin-top:3px">${new Date(b.booking_date + "T12:00:00Z").toLocaleDateString("ru-RU", { weekday: "short", day: "numeric", month: "short" })}${b.comment ? " · 💬 " + esc(b.comment).slice(0, 60) : ""}</div></button>`;
+}
+function openBooking(b) {
+  const A = [];
+  if (can("bookings.manage")) {
+    if (b.status === "new") A.push(["✅ Подтвердить", "confirmed", "pri"], ["⛔ Отклонить", "declined", "bad"]);
+    else if (b.status === "confirmed") A.push(["❌ Отменить бронь", "cancelled", "bad w"]);
+    else A.push(["↩️ Подтвердить снова", "confirmed", "w"]);
+  }
+  sheet(`<div class="row"><h3>Бронь ${esc(b.code)}</h3>${pill(b.status, BS[b.status])}</div>
+    <dl class="kv"><dt>Дата</dt><dd>${new Date(b.booking_date + "T12:00:00Z").toLocaleDateString("ru-RU", { weekday: "long", day: "numeric", month: "long" })}, <b>${esc(String(b.booking_time).slice(0, 5))}</b></dd>
+    <dt>Гостей</dt><dd>${b.guests}</dd><dt>Имя</dt><dd>${esc(b.guest_name)}</dd>
+    ${b.guest_phone ? `<dt>Телефон</dt><dd><a href="tel:${esc(b.guest_phone.replace(/[^\d+]/g, ""))}">${esc(b.guest_phone)}</a></dd>` : ""}
+    ${b.comment ? `<dt>Комментарий</dt><dd>${esc(b.comment)}</dd>` : ""}<dt>Заявка</dt><dd>${fdt(b.created_at)}</dd></dl>
+    ${A.length ? `<div class="acts">${A.map(([t, to, c]) => `<button class="btn ${c}" data-to="${to}">${t}</button>`).join("")}</div>` : ""}`);
+  $("#sheetBody").querySelectorAll("[data-to]").forEach((x) => x.onclick = async () => {
+    x.disabled = true;
+    try { const r = await api("booking_status", { id: b.id, to: x.dataset.to }); r.ok ? toast("Бронь: " + BS[x.dataset.to], "success") : toast(ERR[r.code] || "Не удалось", "error"); if (r.ok) b.status = x.dataset.to; }
+    catch (e) { toast(errMsg(e), "error"); }
+    closeSheet(); render();
+  });
+}
+
+// ---------- Доставка ----------
+VIEWS.delivery = async (v) => {
+  const [rd, dl] = await Promise.all([api("orders", { group: "work", fulfillment: "delivery" }), api("orders", { group: "delivery" })]);
+  const waiting = rd.items.filter((o) => o.status === "ready");
+  const cooking = rd.items.filter((o) => o.status !== "ready");
+  const sec = (t, list, hint) => `<div class="sec"><h2>${t}</h2><small>${list.length}</small></div>${list.length ? list.map(dCard).join("") : empty(hint)}`;
+  v.innerHTML = sec("Ждут курьера", waiting, "Нет готовых заказов на доставку")
+    + sec("У курьеров", dl.items, "Сейчас никто не везёт заказ")
+    + (cooking.length ? sec("Готовятся на доставку", cooking, "") : "");
+  bindOrders(v);
+};
+function dCard(o) {
+  return `<button class="card" data-order="${o.id}"><div class="row"><span class="num">#${o.number}</span>${pill(o.status, ST[o.status])}</div>
+    <div style="margin-top:6px">📍 ${esc(o.address || "адрес не указан")}</div>
+    <div class="row mut" style="margin-top:4px"><span>${esc(o.customer_name)} · ${ago(o.created_at)}</span><span class="sum" style="color:var(--t)">${money(o.total)}</span></div>
+    ${o.courier_name ? `<div class="mut" style="margin-top:4px">🧑‍✈️ ${esc(o.courier_name)}</div>` : ""}</button>`;
+}
+
+// ---------- Ещё ----------
+VIEWS.more = async (v) => {
+  const it = [];
+  if (can("history")) it.push(["history", "📚", "История", "Архив заказов и журнал действий"]);
+  if (can("analytics")) it.push(["analytics", "📊", "Аналитика", "Выручка, средний чек, популярные блюда"]);
+  it.push(["settings", "⚙️", "Настройки", can("settings") ? "Уведомления, группа, тест" : "Мои уведомления"]);
+  if (can("staff")) it.push(["staff", "👥", "Сотрудники", "Добавление по Telegram ID, роли и права"]);
+  v.innerHTML = it.map(([k, i, t, s]) => `<button class="card" data-m="${k}"><div class="row"><span style="font-size:22px">${i}</span><span style="flex:1"><b>${t}</b><div class="mut">${s}</div></span><span class="mut">›</span></div></button>`).join("")
+    + `<div class="mut" style="text-align:center;margin-top:18px">Telegram ID: ${S.me.id}</div>`;
+  v.querySelectorAll("[data-m]").forEach((b) => b.onclick = () => { tap(); go(b.dataset.m); });
+};
+
+// История: архив заказов + журнал действий
+const ACTN = { linked: "подключился к боту", setting: "изменил настройку", notify_on: "включил свои уведомления", notify_off: "выключил свои уведомления",
+  test_message: "отправил тестовое сообщение", set_group: "подключил группу", unset_group: "отключил группу", staff_add: "добавил сотрудника",
+  staff_update: "изменил права сотрудника", staff_restore: "вернул сотрудника", staff_remove: "удалил сотрудника", courier: "назначил курьера" };
+function actText(x) {
+  const [k, to] = String(x.action).split(":");
+  if (x.entity === "order") return k === "payment" ? `заказ #${x.ref ?? "?"}: оплата — ${PS[to] || to}` : k === "status" ? `заказ #${x.ref ?? "?"} → ${ST[to] || to}` : `заказ #${x.ref ?? "?"}: ${ACTN[k] || k}${x.details?.name ? " " + x.details.name : ""}`;
+  if (x.entity === "booking") return `бронь ${x.ref ?? ""} → ${BS[to] || to}`;
+  if (x.entity === "staff") return `${ACTN[k] || k}${x.entity_id && x.entity_id !== String(x.chat_id) ? " (ID " + x.entity_id + ")" : ""}${x.details?.role ? " · " + (ROLE[x.details.role] || x.details.role) : ""}`;
+  if (x.entity === "telegram_settings") return `${ACTN[k] || k}: ${EVN[x.entity_id?.slice(4)] ? EVN[x.entity_id.slice(4)] + (x.entity_id.startsWith("n_g_") ? " (группа)" : " (личные)") : x.entity_id} = ${x.details?.value === "1" ? "вкл" : "выкл"}`;
+  return ACTN[k] || k;
+}
+VIEWS.history = async (v, first) => {
+  if (first || !$("#hl")) {
+    v.innerHTML = `<div class="seg"><button data-hm="orders">Архив заказов</button><button data-hm="log">Журнал действий</button></div><div id="hf"></div><div id="hl"></div>`;
+    v.querySelectorAll("[data-hm]").forEach((b) => b.onclick = () => { S.hist.mode = b.dataset.hm; S.hist.page = 0; VIEWS.history(v, true); });
+  }
+  v.querySelectorAll("[data-hm]").forEach((b) => b.classList.toggle("on", b.dataset.hm === S.hist.mode));
+  const F = $("#hf"), L = $("#hl");
+  if (S.hist.mode === "orders") {
+    if (!$("#hq")) {
+      F.innerHTML = `<div class="search"><input class="in" id="hq" placeholder="№, имя или телефон" value="${esc(S.hist.q)}"></div>
+        <div class="search"><input class="in" type="date" id="hfr" value="${S.hist.from}"><input class="in" type="date" id="hto" value="${S.hist.to}"></div>`;
+      let t; const upd = () => { clearTimeout(t); t = setTimeout(() => { S.hist.q = $("#hq").value; S.hist.from = $("#hfr").value; S.hist.to = $("#hto").value; S.hist.page = 0; VIEWS.history(v); }, 350); };
+      $("#hq").oninput = upd; $("#hfr").onchange = upd; $("#hto").onchange = upd;
+    }
+    const d = await api("orders", { group: "all", q: S.hist.q, from: S.hist.from, to: S.hist.to, page: S.hist.page });
+    L.innerHTML = (d.items.length ? `<div class="mut" style="margin:0 2px 8px">Найдено: ${d.total}</div>` + d.items.map(orderCard).join("") : empty("Ничего не найдено")) + pager(d, "h");
+    bindOrders(L); bindPager(L, "h", (p) => { S.hist.page = p; VIEWS.history(v); });
+  } else {
+    F.innerHTML = "";
+    const d = await api("log", { page: S.hist.page });
+    L.innerHTML = d.items.length ? `<ul class="tl" style="margin-left:6px">${d.items.map((x) => `<li><b>${esc(x.actor_name || "Система")}</b> ${esc(actText(x))}
+      <div class="mut">${fdt(x.at)} · ${x.source === "miniapp" ? "Mini App" : x.source === "bot" ? "бот" : "система"}${x.actor_role ? " · " + esc(ROLE[x.actor_role] || x.actor_role) : ""}${x.details?.reason ? " · «" + esc(x.details.reason) + "»" : ""}</div></li>`).join("")}</ul>
+      <div class="row" style="margin-top:10px"><button class="btn" id="lp" ${S.hist.page ? "" : "disabled"}>‹ Новее</button><button class="btn" id="ln" ${d.items.length < d.size ? "disabled" : ""}>Старше ›</button></div>`
+      : empty("Журнал пуст", "Здесь появятся действия сотрудников в боте и Mini App");
+    if ($("#lp")) { $("#lp").onclick = () => { S.hist.page--; VIEWS.history(v); }; $("#ln").onclick = () => { S.hist.page++; VIEWS.history(v); }; }
+  }
+};
+
+// Аналитика
+VIEWS.analytics = async (v) => {
+  const to = today(), from = addDays(to, -(S.an - 1));
+  const { data: x } = await api("analytics", { from, to });
+  const days = []; for (let d = from; d <= to; d = addDays(d, 1)) days.push(d);
+  const map = Object.fromEntries((x.days || []).map((d) => [d.day, d]));
+  const max = Math.max(1, ...days.map((d) => map[d]?.sum || 0));
+  v.innerHTML = `<div class="chips">${[[1, "Сегодня"], [7, "7 дней"], [30, "30 дней"], [90, "90 дней"]].map(([n, t]) => `<button class="chip${S.an === n ? " on" : ""}" data-an="${n}">${t}</button>`).join("")}</div>
+    <div class="grid">
+      <div class="kpi hot"><span>Выручка</span><b>${money(x.revenue)}</b></div>
+      <div class="kpi"><span>Заказов</span><b>${x.orders}</b></div>
+      <div class="kpi"><span>Средний чек</span><b>${money(x.avg)}</b></div>
+      <div class="kpi"><span>Оплачено</span><b>${money(x.paid)}</b></div>
+      <div class="kpi"><span>Доставка / самовывоз</span><b>${x.delivery} / ${x.pickup}</b></div>
+      <div class="kpi"><span>Отмены</span><b>${x.cancelled}</b></div>
+      <div class="kpi"><span>Брони</span><b>${x.bookings}</b></div>
+      <div class="kpi"><span>Гостей подтверждено</span><b>${x.guests}</b></div>
+    </div>
+    ${S.an > 1 ? `<div class="sec"><h2>Выручка по дням</h2><small>макс. ${money(max)}</small></div>
+      <div class="card"><div class="bars">${days.map((d) => `<div style="height:${Math.round(((map[d]?.sum || 0) / max) * 100)}%" title="${d}: ${money(map[d]?.sum || 0)}"></div>`).join("")}</div>
+      <div class="row mut" style="font-size:11px;margin-top:4px"><span>${from.slice(8)}.${from.slice(5, 7)}</span><span>${to.slice(8)}.${to.slice(5, 7)}</span></div></div>` : ""}
+    <div class="sec"><h2>Популярные блюда</h2></div>
+    ${(x.top || []).length ? `<div class="card"><ul class="items top5" style="margin:0">${x.top.map((t, i) => `<li><span>${i + 1}. ${esc(t.name)}</span><span class="mut">${t.qty} шт · ${money(t.sum)}</span></li>`).join("")}</ul></div>` : empty("Пока нет данных", "За выбранный период заказов не было")}`;
+  v.querySelectorAll("[data-an]").forEach((b) => b.onclick = () => { S.an = +b.dataset.an; tap(); VIEWS.analytics(v); });
+};
+
+// Настройки
+const sw = (on, attrs) => `<button class="sw${on ? " on" : ""}" ${attrs}></button>`;
+VIEWS.settings = async (v) => {
+  const s = can("settings") ? await api("settings") : null;
+  v.innerHTML = `<div class="card"><div class="tog"><span><b>Мои уведомления в Telegram</b><div class="mut">Личные сообщения от бота</div></span>${sw(S.me.notify, 'id="mynot"')}</div></div>
+    ${s ? `<div class="sec"><h2>Уведомления по событиям</h2></div>
+    <div class="card"><div class="evt hd"><span>Событие</span><span style="text-align:center">Личные</span><span style="text-align:center">Группа</span></div>
+      ${Object.entries(EVN).map(([k, t]) => `<div class="evt"><span>${t}</span>${sw(s.events[k].personal, `data-ev="${k}" data-tg="personal"`)}${sw(s.events[k].group, `data-ev="${k}" data-tg="group"`)}</div>`).join("")}
+      <div class="mut" style="margin-top:8px">«Личные» получают сотрудники, у которых есть право видеть это событие.</div></div>
+    <div class="sec"><h2>Группа персонала</h2></div>
+    <div class="card">
+      <div class="tog"><span><b>${s.group.id ? "Подключена ✅" : "Не подключена"}</b><div class="mut">${s.group.id ? esc(s.group.title || "ID " + s.group.id) : "Добавьте бота" + (s.bot ? " @" + esc(s.bot) : "") + " в группу и отправьте там /setgroup"}</div></span>
+        ${s.group.id ? '<button class="btn bad" id="gun">Отключить</button>' : ""}</div>
+      <div class="tog"><span><b>Телефон и адрес клиента в группе</b><div class="mut">Если выключено — только имя и состав</div></span>${sw(s.group.pii, 'id="gpii"')}</div>
+    </div>
+    <div class="sec"><h2>Проверка</h2></div>
+    <button class="btn full pri" id="tst">📨 Отправить тестовое сообщение</button>
+    <div class="mut" style="margin-top:8px;text-align:center">Бот: ${s.bot ? "@" + esc(s.bot) : "—"}</div>` : ""}`;
+  $("#mynot").onclick = async (e) => {
+    const on = !e.currentTarget.classList.contains("on"); e.currentTarget.classList.toggle("on", on);
+    try { await api("my_notify", { value: on }); S.me.notify = on; toast(on ? "Уведомления включены" : "Уведомления выключены", "success"); }
+    catch (er) { e.currentTarget.classList.toggle("on", !on); toast(errMsg(er), "error"); }
+  };
+  if (!s) return;
+  v.querySelectorAll("[data-ev]").forEach((b) => b.onclick = async () => {
+    const on = !b.classList.contains("on"); b.classList.toggle("on", on); tap();
+    try { await api("settings_set", { event: b.dataset.ev, target: b.dataset.tg, value: on }); }
+    catch (er) { b.classList.toggle("on", !on); toast(errMsg(er), "error"); }
+  });
+  $("#gpii").onclick = async (e) => {
+    const b = e.currentTarget, on = !b.classList.contains("on"); b.classList.toggle("on", on);
+    try { await api("settings_set", { key: "group_pii", value: on }); } catch (er) { b.classList.toggle("on", !on); toast(errMsg(er), "error"); }
+  };
+  if ($("#gun")) $("#gun").onclick = async () => {
+    if (!(await confirmBox("Отключить группу от уведомлений?"))) return;
+    try { await api("settings_set", { key: "group_unlink" }); toast("Группа отключена", "success"); VIEWS.settings(v); } catch (er) { toast(errMsg(er), "error"); }
+  };
+  $("#tst").onclick = async (e) => {
+    e.currentTarget.disabled = true;
+    try { const r = await api("test"); toast(`Личка: ${r.personal === "ok" ? "✅" : "❌"} · Группа: ${r.group === "ok" ? "✅" : r.group === "not_linked" ? "не подключена" : "❌ " + r.group}`, r.personal === "ok" ? "success" : "error"); }
+    catch (er) { toast(errMsg(er), "error"); }
+    e.currentTarget.disabled = false;
+  };
+};
+
+// Сотрудники
+VIEWS.staff = async (v) => {
+  const d = await api("staff");
+  const act = d.items.filter((x) => x.active), off = d.items.filter((x) => !x.active);
+  const card = (x) => `<button class="card" data-st="${x.chat_id}" ${x.active ? "" : 'style="opacity:.55"'}>
+    <div class="row"><b>${esc(x.display_name || "Без имени")}</b>${pill(x.role === "owner" ? "new" : "confirmed", ROLE[x.role])}</div>
+    <div class="mut" style="margin-top:4px">ID ${x.chat_id}${x.username ? " · @" + esc(x.username) : ""}${!x.active ? " · удалён" : !x.started ? " · ещё не написал боту" : x.notify ? "" : " · уведомления выкл."}
+    ${Object.keys(x.permissions || {}).length ? " · личные права" : ""}</div></button>`;
+  v.innerHTML = `<button class="btn full pri" id="sadd">＋ Добавить сотрудника</button>
+    <div class="sec"><h2>Команда</h2><small>${act.length}</small></div>${act.map(card).join("")}
+    ${off.length ? `<div class="sec"><h2>Удалённые</h2></div>${off.map(card).join("")}` : ""}
+    <div class="mut" style="margin-top:10px">Сотрудник узнаёт свой Telegram ID, написав боту${d.bot ? "" : ""} команду /id. После добавления он должен один раз написать боту, чтобы получать уведомления.</div>`;
+  $("#sadd").onclick = () => staffForm(null, v);
+  v.querySelectorAll("[data-st]").forEach((b) => b.onclick = () => staffForm(d.items.find((x) => String(x.chat_id) === b.dataset.st), v));
+};
+function staffForm(x, v) {
+  const isMe = x && x.chat_id === S.me.id;
+  const roles = Object.keys(ROLE).filter((r) => r !== "owner" || S.me.role === "owner");
+  const role0 = x?.role || "staff";
+  const ov = x?.permissions || {};
+  const lockedOwner = x?.role === "owner" && S.me.role !== "owner";
+  sheet(`<h3>${x ? "Сотрудник" : "Новый сотрудник"}</h3>
+    <label class="lbl">Telegram ID</label><input class="in" id="sid" inputmode="numeric" value="${x ? x.chat_id : ""}" ${x ? "disabled" : ""} placeholder="например 123456789">
+    <label class="lbl">Имя</label><input class="in" id="snm" maxlength="80" value="${esc(x?.display_name || "")}" placeholder="Как подписывать действия">
+    <label class="lbl">Роль</label><select class="in" id="srl" ${isMe || lockedOwner ? "disabled" : ""}>${(lockedOwner ? ["owner"] : roles).map((r) => `<option value="${r}" ${r === role0 ? "selected" : ""}>${ROLE[r]}</option>`).join("")}</select>
+    <label class="lbl">Права <span style="font-weight:600">— по умолчанию от роли, можно изменить</span></label>
+    <div class="perm" id="spm"></div>
+    <div class="acts">
+      ${x && x.active && !isMe && !lockedOwner ? '<button class="btn bad" id="sdel">Удалить</button>' : '<button class="btn" id="scl">Закрыть</button>'}
+      <button class="btn pri" id="ssv" ${lockedOwner ? "disabled" : ""}>${x && !x.active ? "Вернуть" : "Сохранить"}</button></div>`);
+  const drawPerms = () => {
+    const r = $("#srl").value, def = new Set(ROLE_PERMS[r]);
+    $("#spm").innerHTML = Object.entries(PERM).map(([k, t]) => {
+      const on = k in ov ? ov[k] : def.has(k);
+      return `<label><input type="checkbox" data-p="${k}" ${on ? "checked" : ""} ${isMe && k === "staff" ? "disabled" : ""}>${t}${k in ov && ov[k] !== def.has(k) ? " *" : ""}</label>`;
+    }).join("");
+  };
+  drawPerms();
+  $("#srl").onchange = () => { for (const k in ov) delete ov[k]; drawPerms(); };
+  if ($("#scl")) $("#scl").onclick = closeSheet;
+  if ($("#sdel")) $("#sdel").onclick = async () => {
+    if (!(await confirmBox(`Удалить ${x.display_name || x.chat_id}? Доступ к боту и Mini App пропадёт сразу.`))) return;
+    try { await api("staff_remove", { chat_id: x.chat_id }); toast("Сотрудник удалён", "success"); closeSheet(); VIEWS.staff(v); } catch (e) { toast(errMsg(e), "error"); }
+  };
+  $("#ssv").onclick = async () => {
+    const id = $("#sid").value.trim();
+    if (!/^\d{3,13}$/.test(id)) return toast("Введите числовой Telegram ID", "error");
+    const r = $("#srl").value, def = new Set(ROLE_PERMS[r]), perms = {};
+    $("#spm").querySelectorAll("[data-p]").forEach((c) => { if (c.checked !== def.has(c.dataset.p)) perms[c.dataset.p] = c.checked; });
+    $("#ssv").disabled = true;
+    try { await api("staff_save", { chat_id: id, name: $("#snm").value, role: r, permissions: perms }); toast("Сохранено", "success"); closeSheet(); VIEWS.staff(v); }
+    catch (e) { toast(errMsg(e), "error"); $("#ssv").disabled = false; }
+  };
+}
+
+// ---------- окна ----------
+function sheet(html) { $("#sheetBody").innerHTML = html; $("#sheet").classList.add("on"); document.body.style.overflow = "hidden"; }
+function closeSheet() { $("#sheet").classList.remove("on"); document.body.style.overflow = ""; }
+$("#sheet").onclick = (e) => { if (e.target.id === "sheet") closeSheet(); };
+function confirmBox(text) {
+  return new Promise((res) => { if (TG?.showConfirm && TG.initData) TG.showConfirm(text, res); else res(confirm(text)); });
+}
+function ask(title, ph, okText, danger) {
+  return new Promise((res) => {
+    sheet(`<h3>${esc(title)}</h3><textarea class="in" id="askv" rows="3" maxlength="300" placeholder="${esc(ph)}"></textarea>
+      <div class="acts"><button class="btn" id="askn">Назад</button><button class="btn ${danger ? "bad" : "pri"}" id="asky">${esc(okText)}</button></div>`);
+    $("#askn").onclick = () => res(null);
+    $("#asky").onclick = () => res($("#askv").value.trim());
+  });
+}
+
+// ---------- запуск ----------
+function gate(title, text) {
+  $("#app").innerHTML = `<div class="gate"><div class="logo">TAU<span>F</span>IK</div><h2>${esc(title)}</h2><p>${text}</p></div>`;
+}
+async function boot() {
+  if (TG) { TG.ready(); TG.expand(); try { TG.setHeaderColor("#0a0a0a"); TG.setBackgroundColor("#0a0a0a"); } catch {} TG.BackButton?.onClick(() => go("more")); }
+  if (!TG || !TG.initData) return gate("Откройте через Telegram", "Панель управления работает только внутри Telegram: откройте бота TAUFIK и нажмите кнопку «TAUFIK» или «Открыть Mini App».");
+  try {
+    const d = await api("me");
+    S.me = d.me; S.perms = new Set(d.perms);
+  } catch (e) {
+    if (e.message === "not_staff") return gate("Нет доступа", `Ваш Telegram ID: <b>${esc(e.data?.telegram_id)}</b><br>Передайте его владельцу, чтобы он добавил вас в разделе «Сотрудники», или отправьте боту одноразовый код из админ-панели.`);
+    return gate("Не удалось войти", esc(errMsg(e)));
+  }
+  shell(); go("home");
+  // Автообновление текущего экрана; не трогаем, пока открыто окно или идёт ввод.
+  S.timer = setInterval(() => {
+    if (document.hidden || $("#sheet").classList.contains("on") || ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
+    if (["home", "orders", "bookings", "delivery"].includes(S.tab)) render();
+  }, 20000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && S.me) render(); });
+}
+boot();
+})();
+</script>
+</body>
+</html>

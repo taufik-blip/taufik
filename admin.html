@@ -274,8 +274,8 @@ async function cl(){
   page("cl",A.length?A.map(c=>'<div class="card"><b>'+esc(c.n)+'</b><div><a href="tel:'+esc(c.p)+'">'+esc(c.p)+'</a></div><div class="mu">Заявок: '+c.all+' · подтверждено: '+c.ok+' · последняя: '+esc(c.last)+'</div></div>').join(""):'<p class="mu">Клиентов пока нет.</p>')}
 
 async function staff(){const L=await api("staff_telegram?select=*&order=created_at.asc");
-  page("st",'<div class="card"><b>Подключить сотрудника</b><p class="mu">Создайте код и отправьте его боту <b>@TaufikAgentBot</b> с телефона сотрудника.</p><button id="mk">Создать код</button><div id="kc"></div></div>'
-  +(L.length?L.map(s=>'<div class="card">'+esc(s.display_name||s.chat_id)+' <span class="badge">'+(s.active?"получает":"отключён")+'</span>'+(s.active?'<div class="row"><button class="g" data-off="'+esc(s.chat_id)+'">Отключить</button></div>':'')+'</div>').join(""):'<p class="mu">Пока никто не подключён.</p>'))}
+  page("st",'<div class="card"><b>Подключить сотрудника</b><p class="mu">Создайте код и отправьте его боту <b>@TaufikAgentBot</b> с телефона сотрудника.</p><label>Роль в Telegram</label><select id="mkr"><option value="owner">Владелец — всё, включая сотрудников</option><option value="admin" selected>Администратор — всё, кроме сотрудников</option><option value="manager">Менеджер — заказы, доставка, оплата</option><option value="staff">Сотрудник — видит заказы, кухня</option></select><button id="mk">Создать код</button><div id="kc"></div></div>'
+  +(L.length?L.map(s=>'<div class="card">'+esc(s.display_name||s.chat_id)+' <span class="badge">'+esc(({owner:"Владелец",admin:"Администратор",manager:"Менеджер",staff:"Сотрудник"})[s.role]||s.role||"")+'</span> <span class="badge">'+(s.active?"активен":"отключён")+'</span><div class="mu">Telegram ID '+esc(s.chat_id)+(s.username?' · @'+esc(s.username):'')+'</div>'+(s.active?'<div class="row"><button class="g" data-off="'+esc(s.chat_id)+'">Отключить</button></div>':'')+'</div>').join(""):'<p class="mu">Пока никто не подключён.</p>'))}
 
 async function sets(){const L=await api("settings?select=key,value"),m={};L.forEach(x=>m[x.key]=x.value);
   const f=(k,l,t)=>'<label>'+l+'</label><input id="s_'+k+'" '+(t||"")+' value="'+esc(m[k]||"")+'">';
@@ -348,18 +348,18 @@ const xf=d=>'<label><input type="checkbox" class="epo"'+(d.is_popular?" checked"
 const dp=(c,n,p)=>{const st=c.querySelector(".es").value,u=c.querySelector(".eu").value,off=st=="unavailable";
   return{name:n,price:p===""?null:+p,status:st,is_popular:c.querySelector(".epo").checked,is_new:c.querySelector(".enw").checked,weight:c.querySelector(".ew").value.trim()||null,
   stop_reason:off?(c.querySelector(".er").value.trim()||null):null,stop_until:off&&u?new Date(u).toISOString():null}};
-const OS={new:"Новый",confirmed:"Принят",cooking:"Готовится",ready:"Готов",delivering:"В доставке",completed:"Выполнен",cancelled:"Отменён"},
+const OS={new:"Новый",confirmed:"Принят",cooking:"Готовится",ready:"Готов",courier_assigned:"Курьер назначен",picked_up:"Курьер забрал",delivering:"В пути",delivered:"Доставлен",completed:"Выполнен",cancelled:"Отменён"},
 PS={unpaid:"Не оплачен",check:"Проверка оплаты",paid:"Оплачен",rejected:"Оплата отклонена",refunded:"Возврат"},
-AL={confirmed:"Принять",cooking:"Начать готовить",ready:"Готов",delivering:"Передан курьеру",completed:"Выдан"};
+AL={confirmed:"Принять",cooking:"Начать готовить",ready:"Готов",picked_up:"Курьер забрал",delivering:"В пути",delivered:"Доставлен",completed:"Выдан"};
 let ot="act";const FIN=["completed","cancelled"];
-const nxt=o=>({new:["confirmed"],confirmed:["cooking"],cooking:["ready"],ready:[o.fulfillment=="delivery"?"delivering":"completed"],delivering:["completed"]}[o.status]||[]);
+const nxt=o=>({new:["confirmed"],confirmed:["cooking"],cooking:["ready"],ready:[o.fulfillment=="delivery"?"delivering":"completed"],courier_assigned:["picked_up"],picked_up:["delivering"],delivering:["delivered"],delivered:["completed"]}[o.status]||[]);
 async function orders(){const O=await api("orders?select=*,order_items(item_name,price,qty)&order=created_at.desc&limit=100");
   const L=O.filter(o=>ot=="all"||(ot=="act")==!FIN.includes(o.status));
   const t='<div class="tabs">'+[["act","Активные"],["done","Завершённые"],["all","Все"]].map(x=>'<button data-ot="'+x[0]+'" class="'+(ot==x[0]?"on":"")+'">'+x[1]+'</button>').join("")+'</div>';
   page("or",t+(L.map(o=>{const it=(o.order_items||[]).map(i=>esc(i.item_name)+" × "+esc(i.qty)).join("<br>"),id=esc(o.id);
     return '<div class="card"><span class="badge b-'+esc(o.status)+'">'+esc(OS[o.status]||o.status)+'</span> <span class="badge">'+esc(PS[o.payment_status]||o.payment_status)+'</span> <span class="mu">№'+esc(o.number)+' · '+esc(o.code)+'</span>'
     +'<div style="margin-top:6px"><b>'+esc(o.customer_name)+'</b> · <a href="tel:'+esc(o.customer_phone)+'">'+esc(o.customer_phone)+'</a></div>'
-    +'<div class="mu">'+(o.fulfillment=="delivery"?"Доставка: "+esc(o.address||"адрес не указан"):"Самовывоз")+'</div><div>'+it+'</div>'+(o.comment?'<div class="mu">'+esc(o.comment)+'</div>':'')
+    +'<div class="mu">'+(o.fulfillment=="delivery"?"Доставка: "+esc(o.address||"адрес не указан"):"Самовывоз")+'</div>'+(o.courier_name?'<div class="mu">Курьер: '+esc(o.courier_name)+(o.courier_phone?' · <a href="tel:'+esc(o.courier_phone)+'">'+esc(o.courier_phone)+'</a>':'')+'</div>':'')+'<div>'+it+'</div>'+(o.comment?'<div class="mu">'+esc(o.comment)+'</div>':'')
     +'<div><b>'+Number(o.total).toLocaleString("ru-RU")+' ₸</b>'+(o.discount?' <span class="mu">(скидка '+esc(o.discount)+' ₸'+(o.promo_code?', '+esc(o.promo_code):'')+')</span>':'')+'</div>'
     +'<div class="row">'+nxt(o).map(s=>'<button class="ok" data-os="'+s+'" data-k="status" data-id="'+id+'">'+AL[s]+'</button>').join("")
     +(o.payment_status=="check"?'<button class="ok" data-os="paid" data-k="payment" data-id="'+id+'">Оплата пришла</button><button class="no" data-os="rejected" data-k="payment" data-id="'+id+'">Не пришла</button>':'')
@@ -451,7 +451,7 @@ $("view").onclick=async e=>{const b=e.target.closest("button");if(!b)return;
     if(b.dataset.off){if(!confirm("Отключить сотрудника от заявок?"))return;
       await api("staff_telegram?chat_id=eq."+b.dataset.off,{method:"PATCH",body:JSON.stringify({active:false})});return open("st")}
     if(b.id=="mk"){const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",a=crypto.getRandomValues(new Uint8Array(8)),code=[...a].map(x=>A[x%A.length]).join("");
-      await api("staff_link_codes",{method:"POST",body:JSON.stringify({code})});
+      await api("staff_link_codes",{method:"POST",body:JSON.stringify({code,role:$("mkr").value})});
       $("kc").innerHTML='<div class="code">'+code+'</div><p class="mu">Отправьте этот код боту в Telegram. Действует 15 минут, работает один раз.</p>'}
     if(b.id=="sv"){const keys=["phone","address","hours","instagram","telegram"];
       const rows=keys.map(k=>({key:k,value:k=="phone"?$("s_"+k).value.replace(/\D/g,""):$("s_"+k).value.trim()}));

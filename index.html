@@ -582,6 +582,359 @@ button,a,.ct{touch-action:manipulation}
 .co-go:not(.again){background:var(--kr);color:#fff}
 .co-go:not(.again):active{background:var(--krp)}
 @media(hover:hover){.co-go:not(.again):hover{background:var(--krh)}}
+/* ===== ВИЗУАЛ v6: единый оранжевый, шапка, первый экран, нижние блоки ===== */
+:root{--a:#f2792a;--b:#f2792a;--ac:#f2792a}
+/* шапка: прозрачная над первым экраном, плотная при прокрутке */
+.tb{transition:background-color .35s,box-shadow .35s,padding .35s}
+.tb.tb-s{background:#100e0ce6;box-shadow:0 1px 0 #ffffff12,0 10px 30px #0006}
+.lg{font:700 15px Unbounded,Manrope,sans-serif;letter-spacing:.3em}
+.nv{margin-left:auto;margin-right:10px;gap:4px}
+.nv button{font:700 13px Manrope,sans-serif;padding:8px 12px;border-radius:30px;color:#ffffffd9;transition:color .25s,background-color .25s}
+.nv button:hover{color:#fff;background:#ffffff14}
+.sb{background:#ffffff0f;color:#ffffffb3;border:1px solid #ffffff2e;font:700 11px Manrope,sans-serif;letter-spacing:.08em;padding:8px 12px;transition:color .25s,border-color .25s}
+.sb:hover,.sb[aria-pressed=true]{color:#fff;border-color:var(--ac)}
+@media(max-width:420px){.nv button{padding:8px 8px}.lg{letter-spacing:.22em}}
+/* оранжевый: один оттенок везде */
+.hero .btn:not(.g),.fab b,.c3 p,.ct::before,.pr u,.sw,.chips button.on,.cg button.on,.toast{background:var(--ac)}
+.rp,.tf-dr{color:var(--ac)}
+.ar button:hover,.tf-nv button:hover{background:var(--ac);border-color:var(--ac)}
+.fab{border-color:#f2792a88}
+.btn:hover{box-shadow:0 12px 28px #f2792a40}
+/* корзина видна, только когда в ней что-то есть */
+.fab{transition:opacity .4s,transform .5s cubic-bezier(.2,.8,.2,1)}
+body:not(.hc) .fab{opacity:0;transform:translate(-50%,24px);pointer-events:none}
+
+/* ===== ПЕРВЫЙ ЭКРАН ===== */
+.hero{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.hx-c{max-width:560px}
+.logo{font-size:clamp(52px,17vw,150px);letter-spacing:-.02em;margin-bottom:10px}
+.sl{color:#f4e9dc}
+.tag{display:block}
+.cta{gap:10px}
+.hero .btn{padding:16px 26px;letter-spacing:.1em}
+.hero .btn.g{background:#0000;box-shadow:inset 0 0 0 1px #ffffff40}
+.hero .btn.g:hover{box-shadow:inset 0 0 0 1px #ffffffaa}
+@media(max-width:480px){.cta{flex-direction:column;max-width:340px}.scr{display:none}}
+@media(max-height:759px){.tag{display:none}}
+@media(min-width:900px){.hero{justify-content:center;padding-bottom:110px}.hx-c{max-width:600px}.logo{font-size:clamp(64px,8.4vw,128px)}}
+.scr{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+/* бегущая строка внизу первого экрана */
+.hx-mq{position:absolute;z-index:4;left:0;right:0;bottom:0;height:calc(52px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);display:flex;align-items:center;overflow:hidden;border-top:1px solid #ffffff17;background:#0c0a09b3;pointer-events:none}
+.hx-mq div{display:flex;flex:none;white-space:nowrap;animation:hx-mq 38s linear infinite}
+.hx-mq span{display:flex;align-items:center;gap:22px;padding-right:22px;font:700 11px Manrope,sans-serif;letter-spacing:.28em;text-transform:uppercase;color:#d9cfc3}
+.hx-mq span i{width:5px;height:5px;border-radius:50%;background:var(--ac);flex:none}
+@keyframes hx-mq{to{transform:translateX(-50%)}}
+.hero:not(.done) .hx-mq{animation:fu 1s 3s both}
+
+/* ===== СЕКЦИЯ БЛЮД ===== */
+#ab.tf{max-width:none;margin:0}
+.tf-h{font-size:clamp(42px,11.5vw,128px);line-height:.95}
+.tf-h em{line-height:.8}
+.tf-ht{color:#8d847b}
+
+/* ===== ЗАКАЗ И БРОНЬ: две карточки ===== */
+.tf-ob{display:grid;gap:14px;max-width:1280px;margin:0 auto;padding:clamp(40px,7vw,90px) 22px clamp(60px,9vw,110px);background:none}
+.tf-ob::after{display:none}
+.tf-ob-w{background:var(--gr2);position:relative}
+@media(min-width:800px){.tf-ob{grid-template-columns:1fr 1fr;gap:20px}}
+.tf-row,.tf-o2{display:flex;flex-direction:column;align-items:flex-start;gap:0;min-height:clamp(220px,28vw,320px);padding:26px 24px 24px;border:1px solid #ffffff24;border-radius:24px;background:#1f1c19;color:#fff;transition:transform .45s cubic-bezier(.2,.8,.2,1),border-color .3s,background-color .3s}
+.tf-row:last-child{border-bottom:1px solid #ffffff24}
+.tf-row::before{display:none}
+.tf-o1{background:var(--ac);border-color:var(--ac);color:#140d07}
+.tf-o1 em{color:#140d07}
+.tf-rn{font:800 11px Manrope;letter-spacing:.24em;opacity:.6;margin-bottom:auto}
+.tf-rt{display:block;margin-top:28px;font:800 clamp(34px,4.6vw,58px)/1 Manrope;letter-spacing:-.04em}
+.tf-rt em{display:block;font-size:1.08em}
+.tf-rs{margin-top:14px;max-width:24em;font:600 14px/1.45 Manrope;opacity:.75}
+.tf-ra{position:absolute;right:20px;top:20px;width:52px;height:52px;display:grid;place-items:center;border-radius:50%;border:1px solid currentColor;font:600 22px Manrope;animation:none;transition:transform .45s cubic-bezier(.2,.8,.2,1),background-color .3s,color .3s}
+@media(max-width:899px){.tf-ra{width:44px;height:44px;font-size:18px}.tf-rt{margin-top:40px}}
+@media(min-width:900px){.tf-row,.tf-o2{padding:34px 34px 32px}.tf-rs{grid-column:auto;grid-row:auto;margin-top:14px}.tf-ra{grid-column:auto;grid-row:auto;right:28px;top:28px;text-align:center}}
+@media(hover:hover){.tf-row:hover{transform:translateY(-4px);color:#fff}.tf-row:hover em{color:var(--ac)}.tf-o1:hover,.tf-o1:hover em{color:#140d07}.tf-row:not(.tf-o1):hover{border-color:#f2792a99;background:#25211d}.tf-row:hover .tf-ra{transform:rotate(-45deg);background:#fff;color:#140d07;border-color:#fff}.tf-o1:hover .tf-ra{background:#140d07;color:var(--ac);border-color:#140d07}}
+
+/* ===== ПОДВАЛ ===== */
+.tf-ft{padding-top:clamp(56px,8vw,90px);padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+body.hc .tf-ft{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+.tf-fg{gap:clamp(36px,5vw,56px)}
+.tf-fc{order:1}.tf-cr{order:3}
+.tf-fl{order:2;font-size:clamp(60px,19.5vw,300px);line-height:.8;letter-spacing:-.02em;color:#f2792a1a;text-align:center;margin:0 -.02em;user-select:none}
+.tf-fc p{color:#d9cfc4}
+.tf-fc h4{margin-bottom:12px}
+
+/* ===== v7: без каруселей на главной — редакционная подача блюд ===== */
+.tf-st,.tf-nv,.tf-pg,.tf-ht{display:none!important}
+/* цифры */
+.tf-f{max-width:1280px;margin:clamp(40px,6vw,70px) auto 0;grid-template-columns:1fr;gap:0}
+.tf-f li{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:18px;align-items:end;padding:22px 0;border-top:1px solid #ffffff1f;color:#9d9288}
+.tf-f li:last-child{border-bottom:1px solid #ffffff1f}
+.tf-f b{flex:none;grid-row:1/3;font:800 clamp(52px,14vw,120px)/.85 Manrope,sans-serif;letter-spacing:-.05em;color:var(--ac);margin:0}
+.tf-f span{font:italic 500 clamp(22px,5vw,34px)/1 "Cormorant Garamond",Georgia,serif;color:#f4e9dc}
+.tf-f small{font:600 13px/1.4 Manrope,sans-serif;color:#9d9288;margin-top:6px}
+@media(min-width:800px){.tf-f{grid-template-columns:repeat(3,1fr);gap:0 28px}.tf-f li{display:grid;grid-template-columns:1fr;border-bottom:1px solid #ffffff1f;padding:28px 0}.tf-f b{grid-row:auto;margin-bottom:14px}}
+/* блюда: чередующиеся крупные блоки */
+.tf-zz{position:relative;z-index:1;max-width:1280px;margin:clamp(70px,10vw,130px) auto 0;padding:0 22px;display:grid;gap:clamp(56px,9vw,120px)}
+.zz{display:grid;gap:22px;cursor:pointer;outline:0}
+.zz-ph{position:relative;aspect-ratio:4/3;border-radius:28px;overflow:hidden;background:radial-gradient(80% 70% at 50% 40%,#3a2a1e,#171412)}
+.zz-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.06);transition:transform 1.4s cubic-bezier(.2,.8,.2,1)}
+.zz.in .zz-ph img{transform:scale(1)}
+@media(hover:hover){.zz:hover .zz-ph img{transform:scale(1.05)}.zz:hover .zz-b i{transform:translateX(6px)}}
+.zz:focus-visible .zz-ph{outline:2px solid var(--ac);outline-offset:4px}
+.zz-tx{position:relative}
+.zz-n{display:block;font:800 13px Manrope;letter-spacing:.24em;color:#8d847b;margin-bottom:18px}
+.zz-tx small{display:block;font:800 11px Manrope;letter-spacing:.26em;text-transform:uppercase;color:var(--ac)}
+.zz-tx h3{margin:10px 0 14px;font:800 clamp(38px,8vw,76px)/.95 Manrope,sans-serif;letter-spacing:-.045em;color:#fff}
+.zz-tx p{margin:0;max-width:26em;color:#d9cfc4;font:500 16px/1.55 Manrope,sans-serif}
+.zz-f{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:24px;padding-top:18px;border-top:1px solid #ffffff24;max-width:30em}
+.zz-f b{font:800 22px Manrope;color:#fff}
+.zz-b{font:800 12px Manrope;letter-spacing:.16em;text-transform:uppercase;color:var(--ac)}
+.zz-b i{display:inline-block;font-style:normal;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+@media(min-width:900px){
+ .zz{grid-template-columns:1.25fr 1fr;align-items:center;gap:clamp(40px,6vw,90px)}
+ .zz:nth-of-type(even){grid-template-columns:1fr 1.25fr}
+ .zz:nth-of-type(even) .zz-ph{order:2}
+ .zz-ph{aspect-ratio:5/4}
+ .zz:nth-of-type(2) .zz-ph{border-radius:200px 200px 28px 28px;aspect-ratio:4/5;max-height:640px}
+}
+/* ещё из кухни: плитка */
+.zz-g{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:20px}
+@media(min-width:900px){.zz-g{grid-template-columns:repeat(4,1fr);gap:20px}}
+.zz-t{display:block;padding:0;border:0;background:none;color:#fff;text-align:left;cursor:pointer;font:inherit}
+.zz-tp{position:relative;display:block;aspect-ratio:1;border-radius:20px;overflow:hidden;background:#262320;margin-bottom:12px}
+.zz-tp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+@media(hover:hover){.zz-t:hover img{transform:scale(1.06)}}
+.zz-t b{display:block;font:800 17px/1.2 Manrope}
+.zz-t small{display:block;margin-top:4px;font:700 14px Manrope;color:var(--ac)}
+
+/* ===== v8: тёплая светлая часть + сцена с вращающейся тарелкой ===== */
+.tf-br{display:none}
+#ab.tf{--cr:#f3ebdf;--ink:#1d1611;background:var(--cr);color:var(--ink);border-radius:36px 36px 0 0;z-index:5;overflow:clip}
+#ab.tf::before,#ab.tf::after,#ab .tf-em,#ab .tf-lt,#ab .tf-sm{display:none}
+#ab .tf-h{color:var(--ink)}
+#ab .tf-e{color:#c2551a}
+#ab em{color:#c2551a}
+#ab .tf-p{color:#5b4c40}
+#ab .tf-f li{border-color:#1d16111f;color:#7a6a5d}
+#ab .tf-f b{color:#c2551a}
+#ab .tf-f span{color:var(--ink)}
+#ab .tf-f small{color:#7a6a5d}
+.tf-zz{max-width:none;padding:0;margin-top:clamp(50px,8vw,100px);gap:0}
+/* сцена */
+.sy{position:relative;height:calc(100svh + (var(--n) - 1)*60svh)}
+html{scroll-snap-type:y proximity}
+.sy-sn{position:absolute;left:0;width:1px;height:1px;scroll-snap-align:start;pointer-events:none}
+.sy-dt i{cursor:pointer;padding:0;border:0}
+.sy-dt i::after{content:"";position:absolute;inset:-8px}
+.sy-dt i{position:relative}
+.sy-pin{position:sticky;top:0;height:100svh;overflow:hidden;display:grid;grid-template-rows:auto 1fr;align-items:center;background:radial-gradient(70% 55% at 50% 42%,#fff8ee,#f3ebdf 70%)}
+.sy-wd{position:absolute;left:0;top:50%;display:flex;white-space:nowrap;transform:translate3d(calc(var(--pg,0)*-1*(var(--n) - 1)*100vw),-50%,0);pointer-events:none;z-index:0}
+.sy-wd span{flex:none;width:100vw;text-align:center;font:800 clamp(110px,30vw,440px)/.8 Unbounded,Manrope,sans-serif;letter-spacing:-.04em;text-transform:uppercase;color:#0000;-webkit-text-stroke:1.5px #c2551a2e}
+.sy-pl{position:relative;z-index:1;justify-self:center;width:min(78vw,52svh);aspect-ratio:1;margin-top:calc(70px + env(safe-area-inset-top,0px));transform:rotate(calc(var(--pg,0)*240deg))}
+.sy-ring{position:absolute;inset:-7%;border-radius:50%;border:1px dashed #c2551a55}
+.sy-ring::before{content:"";position:absolute;left:50%;top:-5px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#c2551a}
+.sy-im{position:absolute;inset:0;border-radius:50%;overflow:hidden;opacity:0;transform:scale(.7) rotate(-40deg);transition:opacity .7s,transform 1s cubic-bezier(.2,.8,.2,1);box-shadow:0 40px 60px -20px #5a2c0a55,0 14px 24px -10px #5a2c0a40}
+.sy-im.on{opacity:1;transform:none}
+.sy-im img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.12)}
+.sy-tx{position:relative;z-index:2;align-self:start;padding:28px 22px 0;min-height:230px}
+.sy-i{position:absolute;left:22px;right:22px;top:28px;opacity:0;visibility:hidden;transform:translateY(24px);transition:opacity .6s,transform .7s cubic-bezier(.2,.8,.2,1),visibility .7s}
+.sy-i.on{opacity:1;visibility:visible;transform:none}
+.sy-n{display:flex;align-items:center;gap:10px;font:800 12px Manrope;letter-spacing:.2em;color:#7a6a5d}
+.sy-n u{display:block;width:40px;height:1px;background:currentColor}
+.sy-i small{display:block;margin-top:14px;font:800 11px Manrope;letter-spacing:.26em;text-transform:uppercase;color:#c2551a}
+.sy-i h3{margin:8px 0 10px;font:800 clamp(36px,9vw,84px)/.95 Manrope,sans-serif;letter-spacing:-.045em;color:var(--ink)}
+.sy-i p{margin:0;max-width:24em;color:#5b4c40;font:500 15px/1.5 Manrope,sans-serif}
+.sy-f{display:flex;align-items:center;gap:18px;margin-top:18px}
+.sy-f b{font:800 22px Manrope;color:var(--ink)}
+.sy-b{border:0;border-radius:40px;padding:13px 20px;background:var(--ink);color:#f3ebdf;font:800 12px Manrope;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:background-color .3s,transform .3s}
+.sy-b i{font-style:normal;display:inline-block;transition:transform .3s}
+@media(hover:hover){.sy-b:hover{background:#c2551a}.sy-b:hover i{transform:translateX(4px)}}
+.sy-dt{position:absolute;z-index:3;right:18px;top:50%;display:grid;gap:10px;transform:translateY(-50%)}
+.sy-dt i{width:6px;height:6px;border-radius:50%;background:#1d161133;transition:height .4s,background-color .4s}
+.sy-dt i.on{height:26px;border-radius:4px;background:#c2551a}
+@media(min-width:900px){
+ .sy-pin{grid-template-columns:1fr 1fr;grid-template-rows:1fr}
+ .sy-pl{grid-column:2;grid-row:1;width:min(42vw,74svh);margin:0}
+ .sy-tx{grid-column:1;grid-row:1;align-self:center;padding:0 0 0 max(22px,6vw);min-height:340px}
+ .sy-i{left:max(22px,6vw);right:0;top:50%;transform:translateY(calc(-50% + 30px))}
+ .sy-i.on{transform:translateY(-50%)}
+ .sy-dt{right:28px}
+}
+.sy-o0 img,.sy-o2 img{position:absolute;max-width:none;transform:none}
+.sy-o0 img{width:105.5%;height:140.6%;left:-2.75%;top:-9.06%}
+.sy-o2 img{width:107.3%;height:143%;left:-3.65%;top:-10%}
+@media(max-width:899px){.sy-wd{top:calc(70px + env(safe-area-inset-top,0px) + min(43vw,26svh))}.sy-pl{width:min(84vw,48svh)}}
+@media(prefers-reduced-motion:reduce){.sy-pl{transform:none}.sy-wd{transform:translate3d(0,-50%,0)}}
+#ab .zz-more{max-width:1280px;margin:clamp(40px,6vw,80px) auto 0;padding:0 22px}
+#ab .zz-t{color:var(--ink)}#ab .zz-t small{color:#c2551a}#ab .zz-tp{background:#e6dccd}
+/* переход к тёмному блоку заказа */
+.tf-ob-w{border-radius:36px 36px 0 0;margin-top:-36px;z-index:6}
+
+/* ===== v9: без закрепления при прокрутке, вращение только в круге ===== */
+html{scroll-snap-type:none}
+.sy{height:auto}
+.sy-pin{position:relative;height:auto;min-height:0;padding:30px 0 56px}
+.sy-pl{margin-top:20px;transform:rotate(var(--a,0deg));touch-action:none;cursor:grab;outline:0}
+.sy-pl.sy-gr{cursor:grabbing}
+.sy-an .sy-pl{transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.sy-an .sy-wd,.sy-wd{transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.sy-pl:focus-visible .sy-ring{border-color:#c2551a;border-style:solid}
+.sy-im{pointer-events:none}
+.sy-im img{-webkit-user-drag:none;user-select:none}
+.sy-ring{inset:-9%}
+.sy-tx{min-height:250px}
+.sy-hn{position:relative;z-index:3;display:flex;align-items:center;justify-content:center;gap:14px;margin-top:8px;font:800 11px Manrope;letter-spacing:.22em;text-transform:uppercase;color:#7a6a5d}
+.sy-ar{width:40px;height:40px;border-radius:50%;border:1px solid #1d161133;background:none;color:var(--ink);font-size:16px;cursor:pointer;transition:background-color .25s,color .25s,border-color .25s}
+@media(hover:hover){.sy-ar:hover{background:var(--ink);color:#f3ebdf;border-color:var(--ink)}}
+.sy-wd{top:calc(20px + min(42vw,24svh))}
+@media(max-width:899px){.sy-pl{width:min(70vw,44svh)}.sy-wd{top:calc(20px + min(35vw,22svh))}.sy-dt{top:calc(30px + min(35vw,22svh));transform:translateY(-50%)}}
+@media(min-width:900px){
+ .sy-pin{grid-template-rows:auto auto;padding:40px 0 70px}
+ .sy-pl{grid-row:1;margin:0;width:min(40vw,64svh)}
+ .sy-tx{grid-row:1}
+ .sy-hn{grid-column:2;grid-row:2;margin-top:34px}
+ .sy-wd{top:calc(40px + min(20vw,32svh))}
+}
+
+/* ===== v10: мягкие переходы тёмное ⇄ светлое (плавная кривая без полос) ===== */
+#ab.tf{--L:clamp(320px,38vw,460px);border-radius:0;padding-top:calc(var(--L) - 40px);padding-bottom:calc(var(--L) - 120px);
+background:linear-gradient(to bottom,#0a0a0a calc(var(--L)*0.000),#0b0a0a calc(var(--L)*0.071),#0e0c0b calc(var(--L)*0.143),#17110e calc(var(--L)*0.214),#241912 calc(var(--L)*0.286),#372417 calc(var(--L)*0.357),#4d311e calc(var(--L)*0.429),#6a4a33 calc(var(--L)*0.500),#8e7561 calc(var(--L)*0.571),#af9c8a calc(var(--L)*0.643),#cbbcad calc(var(--L)*0.714),#e0d5c7 calc(var(--L)*0.786),#ede4d7 calc(var(--L)*0.857),#f2eade calc(var(--L)*0.929),#f3ebdf calc(var(--L)*1.000),#f3ebdf calc(100% - var(--L)*1.000),#f2eade calc(100% - var(--L)*0.929),#ede4d7 calc(100% - var(--L)*0.857),#e0d5c7 calc(100% - var(--L)*0.786),#cbbcad calc(100% - var(--L)*0.714),#af9c8a calc(100% - var(--L)*0.643),#8e7561 calc(100% - var(--L)*0.571),#6a4a33 calc(100% - var(--L)*0.500),#4f331f calc(100% - var(--L)*0.429),#3d291b calc(100% - var(--L)*0.357),#2d2118 calc(100% - var(--L)*0.286),#221b15 calc(100% - var(--L)*0.214),#1b1714 calc(100% - var(--L)*0.143),#181513 calc(100% - var(--L)*0.071),#171513 calc(100% - var(--L)*0.000))}
+.tf-ob-w{border-radius:0;margin-top:0}
+.sy-pin{background:radial-gradient(60% 50% at 50% 42%,#fff8ee,#fff8ee00 70%)}
+
+/* ===== v11: низ — быстрая бронь, полоса заказа, новый подвал ===== */
+.tf-ob.bk2{display:grid;gap:28px;max-width:1280px;margin:0 auto;padding:clamp(20px,4vw,50px) 22px clamp(70px,9vw,120px)}
+@media(min-width:900px){.tf-ob.bk2{grid-template-columns:1fr minmax(0,460px);gap:40px 70px;align-items:center}}
+.bk2-h{margin:14px 0 16px;font:800 clamp(46px,9vw,110px)/.95 Manrope,sans-serif;letter-spacing:-.05em;color:#fff}
+.bk2-h em{display:block;font:italic 500 1.05em/1 "Cormorant Garamond",Georgia,serif;color:var(--ac);letter-spacing:-.01em}
+.bk2-p{margin:0;max-width:26em;color:#b9ada1;font:500 16px/1.55 Manrope,sans-serif}
+.bk2-c{background:#f3ebdf;color:#1d1611;border-radius:28px;padding:26px 24px 24px;box-shadow:0 40px 80px -30px #000;display:grid;gap:12px}
+.bk2-lb{font:800 11px Manrope;letter-spacing:.24em;text-transform:uppercase;color:#7a6a5d;margin-top:4px}
+.bk2-ch{display:flex;flex-wrap:wrap;gap:8px}
+.bk2-ch button{flex:1 1 auto;padding:13px 14px;border-radius:40px;border:1px solid #1d161126;background:none;color:#1d1611;font:700 14px Manrope;cursor:pointer;transition:background-color .25s,color .25s,border-color .25s}
+.bk2-ch button.on{background:#1d1611;color:#f3ebdf;border-color:#1d1611}
+.bk2-g{display:flex;align-items:center;gap:16px}
+.bk2-g button{width:46px;height:46px;border-radius:50%;border:1px solid #1d161133;background:none;color:#1d1611;font:600 22px Manrope;cursor:pointer;transition:background-color .2s}
+.bk2-g button:active{background:#1d16111a}
+.bk2-g b{min-width:1.4em;text-align:center;font:800 40px/1 Manrope;letter-spacing:-.03em}
+.bk2-g small{font:600 14px Manrope;color:#7a6a5d}
+.bk2-go{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:18px 22px;border:0;border-radius:40px;background:var(--ac);color:#140d07;font:800 13px Manrope;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:transform .3s,background-color .3s}
+.bk2-go i{font-style:normal;font-size:18px;transition:transform .3s}
+@media(hover:hover){.bk2-go:hover{transform:translateY(-2px)}.bk2-go:hover i{transform:translateX(5px)}.bk2-ch button:not(.on):hover{border-color:#1d161166}}
+.bk2-or{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;margin-top:clamp(10px,3vw,30px);padding:26px 0;border:0;border-top:1px solid #ffffff24;border-bottom:1px solid #ffffff24;background:none;color:#fff;text-align:left;cursor:pointer}
+.bk2-ot b{display:block;font:800 clamp(28px,5vw,56px)/1 Manrope;letter-spacing:-.04em}
+.bk2-ot em{font:italic 500 1.1em "Cormorant Garamond",Georgia,serif;color:var(--ac)}
+.bk2-ot small{display:block;margin-top:10px;font:600 14px Manrope;color:#9d9288}
+.bk2-oa{flex:none;width:clamp(52px,7vw,76px);height:clamp(52px,7vw,76px);border-radius:50%;display:grid;place-items:center;background:var(--ac);color:#140d07;font:600 clamp(20px,3vw,28px) Manrope;font-style:normal;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+@media(hover:hover){.bk2-or:hover .bk2-oa{transform:rotate(-45deg) scale(1.06)}}
+/* подвал */
+.ft2{border-top:0;background:linear-gradient(#171513,#100e0c)}
+.ft2 .tf-fg{gap:clamp(40px,6vw,64px)}
+.ft2-top{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding-bottom:clamp(30px,5vw,50px);border-bottom:1px solid #ffffff1a}
+.ft2-ph{margin-top:12px;font:800 clamp(32px,7vw,84px)/1 Manrope,sans-serif;letter-spacing:-.04em;color:#fff}
+.ft2-ph a{color:inherit;text-decoration:none;background:linear-gradient(var(--ac),var(--ac)) 0 100%/0 3px no-repeat;transition:background-size .5s cubic-bezier(.2,.8,.2,1),color .3s}
+@media(hover:hover){.ft2-ph a:hover{background-size:100% 3px;color:var(--ac)}}
+.ft2-up{flex:none;width:58px;height:58px;border-radius:50%;border:1px solid #ffffff33;background:none;color:#fff;font:600 22px Manrope;cursor:pointer;transition:background-color .3s,color .3s,border-color .3s}
+@media(hover:hover){.ft2-up:hover{background:var(--ac);border-color:var(--ac);color:#140d07}}
+.ft2 .tf-fc{order:0}.ft2 .tf-fl{order:0}.ft2 .tf-cr{order:0}
+.ft2 .tf-fl{font-size:clamp(60px,19.5vw,300px);line-height:.8;text-align:center;margin:0 -.02em;color:#0000;background:linear-gradient(100deg,#f2792a22 0,#f2792a22 40%,#f2792a88 50%,#f2792a22 60%,#f2792a22 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;animation:ft2-sh 7s ease-in-out infinite}
+@keyframes ft2-sh{0%{background-position:100% 0}60%,100%{background-position:-50% 0}}
+
+
+/* ===== БРОНЬ v13: отдельный экран — схема зала, дата, время, гости, контакты ===== */
+.bq{position:fixed;inset:0;z-index:140;display:flex;flex-direction:column;background:#14110f;color:#f3ebdf;font-family:Manrope,system-ui,sans-serif;opacity:0;visibility:hidden;transform:translateY(24px);transition:opacity .45s cubic-bezier(.4,0,.2,1),transform .6s cubic-bezier(.2,.8,.2,1),visibility .6s;overscroll-behavior:contain}
+.bq.on{opacity:1;visibility:visible;transform:none}
+.bq *{box-sizing:border-box}
+.bq-hd{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) 18px 12px;border-bottom:1px solid #ffffff14}
+.bq-hd h2{margin:0;font:800 20px Manrope;letter-spacing:-.02em}
+.bq-hd small{display:block;font:700 10px Manrope;letter-spacing:.24em;text-transform:uppercase;color:#f2792a;margin-bottom:2px}
+.bq-x{flex:none;width:42px;height:42px;border-radius:50%;border:0;background:#ffffff14;color:#fff;font-size:20px;cursor:pointer}
+.bq-bd{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
+.bq-in{max-width:1180px;margin:0 auto;padding:18px 18px 28px;display:grid;gap:26px}
+@media(min-width:900px){.bq-in{grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:40px;padding:28px 28px 40px;align-items:start}.bq-pl{position:sticky;top:0}}
+.bq-sc{display:grid;gap:12px}
+.bq-lb{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font:800 11px Manrope;letter-spacing:.22em;text-transform:uppercase;color:#9d9288}
+.bq-lb em{font:600 12px Manrope;letter-spacing:0;text-transform:none;color:#f2792a;font-style:normal}
+/* схема */
+.bq-map{position:relative;border-radius:24px;background:#f3ebdf;padding:14px;box-shadow:0 30px 60px -30px #000}
+.bq-map svg{display:block;width:100%;height:auto;max-height:min(62svh,620px)}
+@media(max-width:899px){.bq-map svg{max-height:46svh}}
+.bq-tip{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;padding:0 4px;font:600 12px Manrope;color:#7a6a5d}
+.bq-tip i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.bq-tb{cursor:pointer;outline:0}
+.bq-tb .tt{transition:transform .45s cubic-bezier(.2,.8,.2,1);transform-box:fill-box;transform-origin:center}
+.bq-tb .top{fill:url(#bqWood);stroke:#6b4a30;stroke-width:1.2;transition:fill .3s}
+.bq-tb .ch{fill:#d8c6ad;stroke:#b89e7f;stroke-width:1;transition:fill .3s,stroke .3s}
+.bq-tb .nm{font:800 15px Manrope;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.bq-tb .ring{fill:none;stroke:#f2792a;stroke-width:2;opacity:0}
+@media(hover:hover){.bq-tb:hover .tt{transform:scale(1.06)}.bq-tb:hover .top{stroke:#f2792a}}
+.bq-tb:focus-visible .top{stroke:#1d1611;stroke-width:2.5}
+.bq-tb.on .top{fill:url(#bqHot);stroke:#b94d10}
+.bq-tb.on .ch{fill:#f2792a;stroke:#c85a17}
+.bq-tb.on .tt{transform:scale(1.08)}
+.bq-tb.on .ring{animation:bq-pu 1.8s ease-out infinite}
+@keyframes bq-pu{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.45)}}
+.bq-tb .ring{transform-box:fill-box;transform-origin:center}
+/* даты */
+.bq-dt{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin:0 -18px;padding-left:18px;padding-right:18px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.bq-dt::-webkit-scrollbar{display:none}
+@media(min-width:900px){.bq-dt{margin:0;padding-left:2px;padding-right:2px}}
+.bq-d{flex:none;scroll-snap-align:start;width:62px;padding:10px 0 12px;border-radius:18px;border:1px solid #ffffff1f;background:#1d1916;color:#f3ebdf;text-align:center;cursor:pointer;transition:background-color .25s,border-color .25s,transform .25s}
+.bq-d small{display:block;font:700 11px Manrope;text-transform:uppercase;letter-spacing:.08em;color:#9d9288}
+.bq-d b{display:block;margin-top:4px;font:800 22px/1 Manrope}
+.bq-d span{display:block;margin-top:4px;font:600 10px Manrope;color:#9d9288}
+.bq-d.on{background:#f2792a;border-color:#f2792a;color:#140d07}
+.bq-d.on small,.bq-d.on span{color:#140d07b3}
+@media(hover:hover){.bq-d:not(.on):hover{border-color:#f2792a88}}
+/* время */
+.bq-tg{display:grid;gap:10px}
+.bq-tg p{margin:0;font:700 12px Manrope;color:#9d9288}
+.bq-ts{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:8px}
+.bq-t{padding:11px 0;border-radius:14px;border:1px solid #ffffff1f;background:#1d1916;color:#f3ebdf;font:700 14px Manrope;cursor:pointer;transition:background-color .25s,border-color .25s}
+.bq-t.on{background:#f3ebdf;color:#140d07;border-color:#f3ebdf}
+.bq-t:disabled{opacity:.28;cursor:default;text-decoration:line-through}
+@media(hover:hover){.bq-t:not(.on):not(:disabled):hover{border-color:#f2792a88}}
+/* гости */
+.bq-gs{display:flex;align-items:center;justify-content:space-between;padding:10px 10px 10px 18px;border-radius:20px;background:#1d1916;border:1px solid #ffffff1f}
+.bq-gs b{font:800 28px Manrope;letter-spacing:-.02em}
+.bq-gs b small{font:600 14px Manrope;color:#9d9288;margin-left:6px;letter-spacing:0}
+.bq-gs div{display:flex;gap:8px}
+.bq-gs button{width:46px;height:46px;border-radius:50%;border:1px solid #ffffff2e;background:none;color:#fff;font:600 22px Manrope;cursor:pointer}
+.bq-gs button:active{background:#ffffff14}
+/* контакты */
+.bq-f{display:grid;gap:10px}
+.bq-f input,.bq-f textarea{width:100%;padding:15px 16px;border-radius:16px;border:1px solid #ffffff24;background:#1d1916;color:#fff;font:600 16px Manrope;outline:0;transition:border-color .2s}
+.bq-f textarea{resize:none;min-height:70px}
+.bq-f input:focus,.bq-f textarea:focus{border-color:#f2792a}
+.bq-f .er{border-color:#ff5c4d}
+.bq-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.bq-nt{margin:0;font:500 13px/1.45 Manrope;color:#9d9288}
+/* нижняя панель */
+.bq-ft{flex:none;border-top:1px solid #ffffff14;background:#14110fF2;padding:12px 18px calc(12px + env(safe-area-inset-bottom,0px))}
+.bq-fi{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.bq-sum{flex:1;min-width:0;font:700 14px/1.35 Manrope;color:#f3ebdf}
+.bq-sum small{display:block;font:600 12px Manrope;color:#9d9288;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bq-go{flex:none;display:flex;align-items:center;gap:10px;padding:16px 22px;border:0;border-radius:40px;background:#f2792a;color:#140d07;font:800 13px Manrope;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:opacity .25s,transform .25s}
+.bq-go:disabled{opacity:.4;cursor:default}
+.bq-go:not(:disabled):active{transform:scale(.97)}
+.bq-msg{margin:6px auto 0;max-width:1180px;font:600 13px Manrope;color:#ff8a7d;min-height:0}
+/* успех */
+.bq-ok{max-width:520px;margin:0 auto;padding:clamp(40px,10svh,90px) 22px 40px;text-align:center;display:grid;gap:16px;justify-items:center}
+.bq-ok svg{width:84px;height:84px}
+.bq-ok circle{fill:none;stroke:#f2792a;stroke-width:3;stroke-dasharray:190;stroke-dashoffset:190;animation:bq-dr .8s .1s ease-out forwards}
+.bq-ok path{fill:none;stroke:#f2792a;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:50;stroke-dashoffset:50;animation:bq-dr .5s .7s ease-out forwards}
+@keyframes bq-dr{to{stroke-dashoffset:0}}
+.bq-ok h3{margin:0;font:800 clamp(28px,6vw,40px)/1.05 Manrope;letter-spacing:-.03em}
+.bq-ok p{margin:0;color:#c9bdb1;font:500 15px/1.55 Manrope}
+.bq-code{font:800 34px Manrope;letter-spacing:.2em;color:#f2792a;padding:12px 22px;border:1px dashed #f2792a88;border-radius:18px}
+.bq-rc{width:100%;text-align:left;border-radius:20px;background:#1d1916;padding:6px 18px}
+.bq-rc div{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #ffffff14;font:600 14px Manrope;color:#9d9288}
+.bq-rc div:last-child{border:0}.bq-rc b{color:#fff}
+.bq-ok a{color:#f2792a}
+.bq-btn{width:100%;padding:16px;border-radius:40px;border:0;background:#f2792a;color:#140d07;font:800 13px Manrope;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.bq-btn.g{background:#ffffff14;color:#fff}
+.bq-tb .st{font:700 9px Manrope;fill:#8a7260;text-anchor:middle;pointer-events:none}
+.bq-tb.sm{opacity:.35;cursor:not-allowed}
+.bq-tb.on .st{fill:#c2551a}
+body.bq-o{overflow:hidden}
+@media(max-width:520px){.bq-sum{font-size:13px}.bq-go{padding:15px 18px;font-size:12px}}
 </style>
 </head>
 <body>
@@ -601,6 +954,7 @@ button,a,.ct{touch-action:manipulation}
 <div class="cta"><button class="btn" id="om">Открыть меню</button><button class="btn g" id="ob">Забронировать стол</button></div>
 </div>
 <a class="scr" href="#ab" aria-label="Листайте вниз"><u></u></a>
+<div class="hx-mq" aria-hidden="true"><div><span><i></i>Халяль<i></i>Лагманы ручной работы<i></i>Мангал на углях<i></i>Китайская кухня<i></i>Доставка и самовывоз<i></i>Бронь столов</span><span><i></i>Халяль<i></i>Лагманы ручной работы<i></i>Мангал на углях<i></i>Китайская кухня<i></i>Доставка и самовывоз<i></i>Бронь столов</span></div></div>
 <button class="skip" id="skip">Пропустить</button>
 </header>
 
@@ -610,28 +964,44 @@ button,a,.ct{touch-action:manipulation}
 <div class="tf-hd tf-g"><p class="tf-e tf-r">TAUFIK · фирменные блюда</p>
 <h2 class="tf-h" aria-label="Восток начинается со вкуса"><span class="tf-l" style="--d:.1"><span>Восток</span></span><span class="tf-l" style="--d:.22"><span>начинается</span></span><span class="tf-l" style="--d:.34"><span>со <em>вкуса</em></span></span></h2>
 <p class="tf-p tf-r" style="--d:.2">Здесь лапшу тянут для лагмана, мясо жарят на мангале, а китайские блюда готовят так, как любят в Центральной Азии.</p></div>
+<ul class="tf-f tf-r"><li><b data-c="15" data-s="+">15+</b><span>видов лагмана</span><small>Лапшу тянут вручную</small></li><li><b data-c="100" data-s="%">100%</b><span>халяль</span><small>Мясо резано по правилам</small></li><li><b>Мангал</b><span>на углях</span><small>Баранина, люля, куриное филе</small></li></ul>
 <div class="tf-st" id="tf-st" tabindex="0" role="region" aria-label="Блюда: листайте и нажмите на блюдо"><div class="tf-rg" id="tf-rg"></div></div>
 <div class="tf-nv tf-r"><button id="tf-pv" aria-label="Назад">←</button><span id="tf-ix">01 / 01</span><button id="tf-nx" aria-label="Вперёд">→</button></div>
 <i class="tf-pg"><u id="tf-pu"></u></i><p class="tf-ht">Листайте · нажмите на блюдо</p>
-<ul class="tf-f tf-r"><li><b>Халяль</b>Мясо резано по правилам</li><li><b>Лагманы</b>Больше пятнадцати видов лапши</li><li><b>Мангал</b>Баранина, люля, куриное филе и другое</li></ul>
+<div class="tf-zz" id="tf-zz"></div>
 </section>
 <div class="tf-dv" id="tf-dv" aria-hidden="true"></div>
 
 <section class="tf-gl" id="tf-gl" aria-label="Атмосфера" hidden><div class="tf-gw"><p class="tf-e tf-r">Атмосфера</p><div class="tf-gg" id="tf-gg"></div></div></section>
 
-<section class="tf-ob" aria-label="Заказ и бронирование">
-<button class="tf-row tf-o1" data-a="order"><span class="tf-rn">01</span><span class="tf-rt">Заказать <em>блюда</em></span><span class="tf-rs" id="tf-os">Доставка или самовывоз · заявка в WhatsApp</span><span class="tf-ra">→</span></button>
-<button class="tf-row tf-o2" data-a="book"><span class="tf-rn">02</span><span class="tf-rt">Забронировать <em>стол</em></span><span class="tf-rs">Дата, время, гости · стол подтвердит администратор</span><span class="tf-ra">→</span></button>
-</section>
+<div class="tf-ob-w"><section class="tf-ob bk2" aria-label="Заказ и бронирование">
+<div class="bk2-l">
+<p class="tf-e">Ждём в гости</p>
+<h2 class="bk2-h">Стол <em>на вечер?</em></h2>
+<p class="bk2-p">Выберите столик на схеме зала, день и время. Бронь подтвердит администратор.</p>
+</div>
+<div class="bk2-c" role="group" aria-label="Быстрая бронь">
+<span class="bk2-lb">Когда</span>
+<div class="bk2-ch" id="bk2-d"><button type="button" data-o="0" class="on">Сегодня</button><button type="button" data-o="1">Завтра</button><button type="button" data-o="x">Другой день</button></div>
+<span class="bk2-lb">Гостей</span>
+<div class="bk2-g"><button type="button" data-g="-1" aria-label="Меньше гостей">−</button><b id="bk2-n">2</b><button type="button" data-g="1" aria-label="Больше гостей">+</button><small id="bk2-w">гостя</small></div>
+<button type="button" class="bk2-go" id="bk2-go"><span>Выбрать столик</span><i>→</i></button>
+</div>
+<button class="bk2-or" data-a="order"><span class="bk2-ot"><b>Заказать <em>с доставкой</em></b><small id="tf-os">Доставка или самовывоз · заявка в WhatsApp</small></span><i class="bk2-oa">→</i></button>
+</section></div>
 
-<footer class="tf-ft" id="tf-ft"><div class="tf-fg">
-<div class="tf-fl">TAUFIK</div>
+<footer class="tf-ft ft2" id="tf-ft"><div class="tf-fg">
+<div class="ft2-top">
+<div class="ft2-call"><p class="tf-e">Звоните и пишите</p><div class="ft2-ph" data-i="phone"></div></div>
+<button class="ft2-up" type="button" aria-label="Наверх" onclick="scrollTo({top:0,behavior:'smooth'})">↑</button>
+</div>
 <div class="tf-fc">
 <div><h4>Адрес</h4><p data-i="address"></p></div>
 <div><h4>Часы работы</h4><p data-i="hours"></p></div>
-<div><h4>Контакты</h4><p data-i="phone"></p><button class="tf-lk" data-a="book">Забронировать стол</button></div>
+<div><h4>Бронь</h4><button class="tf-lk" data-a="book">Забронировать стол</button></div>
 <div><h4>Соцсети</h4><p data-i="social"></p></div>
 </div>
+<div class="tf-fl" aria-hidden="true">TAUFIK</div>
 <p class="tf-cr">© TAUFIK · Вкус Востока. Искусство гостеприимства</p>
 </div></footer>
 
@@ -653,7 +1023,26 @@ button,a,.ct{touch-action:manipulation}
 <script>
 /* меню из базы: грузим параллельно со страницей; при сбое останется встроенное меню */
 window.__MP=(function(){try{var c=window.TAUFIK_CONFIG,o={headers:{apikey:c.SUPABASE_KEY},cache:"no-store"},ac=new AbortController(),tm=setTimeout(function(){ac.abort()},3500),g=function(q){o.signal=ac.signal;return fetch(c.SUPABASE_URL+"/rest/v1/"+q,o).then(function(r){return r.ok?r.json():Promise.reject()})};
-return Promise.all([g("menu_categories?select=id,title&order=sort_order.asc"),g("menu_items?select=category_id,name,price,image_url,card_image_url&status=eq.visible&order=sort_order.asc")]).then(function(a){clearTimeout(tm);var m=a[0].map(function(k){var it=a[1].filter(function(x){return x.category_id==k.id}).map(function(x){return String(x.name).replace(/;/g,",").replace(/\|/g,"/")+"|"+(x.price==null?"":x.price)});return it.length?[k.title,it.join(";")]:null}).filter(Boolean);var ph={};a[1].forEach(function(x){if(x.image_url)ph[String(x.name).replace(/;/g,",").replace(/\|/g,"/")]=x.image_url});window.__PH=ph;var cp={};a[1].forEach(function(x){if(x.card_image_url)cp[String(x.name).replace(/;/g,",").replace(/\|/g,"/")]=x.card_image_url});window.__CP=cp;if(m.length)window.__MENU=m}).catch(function(){})}catch(e){return Promise.resolve()}})();
+return Promise.all([g("menu_categories?select=id,title&order=sort_order.asc"),g("menu_items?select=category_id,name,price,image_url,card_image_url,tagline&status=eq.visible&order=sort_order.asc")]).then(function(a){clearTimeout(tm);var m=a[0].map(function(k){var it=a[1].filter(function(x){return x.category_id==k.id}).map(function(x){return String(x.name).replace(/;/g,",").replace(/\|/g,"/")+"|"+(x.price==null?"":x.price)});return it.length?[k.title,it.join(";")]:null}).filter(Boolean);var ph={};a[1].forEach(function(x){if(x.image_url)ph[String(x.name).replace(/;/g,",").replace(/\|/g,"/")]=x.image_url});window.__PH=ph;var tg={};a[1].forEach(function(x){if(x.tagline)tg[String(x.name).replace(/;/g,",").replace(/\|/g,"/")]=x.tagline});window.__TG=tg;var cp={};a[1].forEach(function(x){if(x.card_image_url)cp[String(x.name).replace(/;/g,",").replace(/\|/g,"/")]=x.card_image_url});window.__CP=cp;if(m.length)window.__MENU=m}).catch(function(){})}catch(e){return Promise.resolve()}})();
+</script>
+<script>
+/* ДАННЫЕ ИЗ АДМИНКИ: тексты главной (site_content) и столы зала (restaurant_tables). Меняются в админке — сразу видны на сайте. */
+(function(){try{var c=window.TAUFIK_CONFIG,ac=new AbortController(),tm=setTimeout(function(){ac.abort()},3500),
+g=function(q){return fetch(c.SUPABASE_URL+"/rest/v1/"+q,{headers:{apikey:c.SUPABASE_KEY},cache:"no-store",signal:ac.signal}).then(function(r){return r.ok?r.json():Promise.reject()})};
+var hc=g("site_content?select=key,value").then(function(L){var m={};L.forEach(function(x){m[x.key]=x.value});window.__HC=m;try{homeApply(m)}catch(e){}}).catch(function(){});
+var tb=g("restaurant_tables?select=number,seats,pos_x,pos_y,rotation,zone&is_active=eq.true&order=number.asc").then(function(L){window.__TBL=L}).catch(function(){});
+var both=Promise.all([hc,tb]).then(function(){clearTimeout(tm)});
+window.__MP=Promise.all([window.__MP||Promise.resolve(),both]).then(function(){},function(){})}catch(e){}})();
+function homeApply(m){var E=function(t){return String(t).replace(/[&<>"]/g,function(ch){return"&#"+ch.charCodeAt(0)+";"})},L=function(k){return String(m[k]||"").split("\n").map(function(x){return x.trim()}).filter(Boolean)};
+ if(m.hero_subtitle){var eb=document.querySelector(".hx-eb");if(eb)eb.textContent=m.hero_subtitle}
+ var mq=L("home_marquee");if(mq.length){var sp='<span>'+mq.map(function(x){return'<i></i>'+E(x)}).join("")+'</span>',d=document.querySelector(".hx-mq div");if(d)d.innerHTML=sp+sp}
+ var st=L("home_stats");if(st.length){var ul=document.querySelector(".tf-f");if(ul)ul.innerHTML=st.map(function(r){var a=r.split("|").map(function(x){return x.trim()}),n=/^(\d+)(\D*)$/.exec(a[0]||"");
+   return'<li><b'+(n?' data-c="'+n[1]+'" data-s="'+E(n[2])+'"':'')+'>'+E(a[0]||"")+'</b><span>'+E(a[1]||"")+'</span><small>'+E(a[2]||"")+'</small></li>'}).join("");
+   if(!matchMedia("(prefers-reduced-motion:reduce)").matches){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;io.unobserve(e.target);var b=e.target,n=+b.dataset.c,sf=b.dataset.s,t0=performance.now();(function f(t){var k=Math.min(1,(t-t0)/1400);b.textContent=Math.round(n*(1-Math.pow(1-k,3)))+sf;if(k<1)requestAnimationFrame(f)})(t0)})},{threshold:.6});
+   ul.querySelectorAll("b[data-c]").forEach(function(b){b.textContent="0"+b.dataset.s;io.observe(b)})}}
+ if(m.booking_title){var h=document.querySelector(".bk2-h"),w=m.booking_title.trim().split(/\s+/);if(h)h.innerHTML=E(w[0])+(w.length>1?' <em>'+E(w.slice(1).join(" "))+'</em>':"")}
+ if(m.booking_text){var p=document.querySelector(".bk2-p");if(p)p.textContent=m.booking_text}
+ window.__SC=L("home_scene_dishes")}
 </script>
 <script type="text/boot">
 const $=i=>document.getElementById(i),money=v=>v.toLocaleString("ru-RU")+" ₸",esc=s=>String(s).replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";"),pad=n=>String(n).padStart(2,"0");
@@ -884,11 +1273,11 @@ else{
  else if(st==1){let c="";for(let H=11;H<=22;H++)for(const M of["00","30"]){const s=pad(H)+":"+M;c+='<button data-a="t" data-v="'+s+'" class="'+(B.t==s?"on":"")+'">'+s+'</button>'}h='<h3>Время</h3><p class="mu">Шаг 2 из 5 · это пожелание, точное время подтвердит администратор</p><div class="chips">'+c+'</div>'+nav("Далее")}
  else if(st==2)h='<h3>Гости</h3><p class="mu">Шаг 3 из 5</p><div class="gs"><button data-a="g" data-d="-1">−</button><span>'+B.g+'</span><button data-a="g" data-d="1">+</button></div>'+nav("Далее");
  else if(st==3)h='<h3>Ваши данные</h3><p class="mu">Шаг 4 из 5</p>'+inp("Имя",'value="'+esc(B.n)+'" oninput="B.n=this.value" autocomplete="name"')+inp("Телефон",'value="'+esc(B.p)+'" oninput="B.p=this.value" autocomplete="tel"','type="tel"')+nav("Далее");
- else if(st==4)h='<h3>Заявка</h3><p class="mu">Шаг 5 из 5</p><div class="ln"><b>'+new Date(B.d+"T00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"long",weekday:"short"})+', '+B.t+'</b></div><div class="ln"><b>Гостей: '+B.g+'</b></div><div class="ln"><b>'+esc(B.n)+' · '+esc(B.p)+'</b></div><p class="mu">Это заявка. Стол считается забронированным, только когда ресторан подтвердит её.</p>'+nav("Отправить заявку");
+ else if(st==4)h='<h3>Заявка</h3><p class="mu">Шаг 5 из 5</p><div class="ln"><b>'+new Date(B.d+"T00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"long",weekday:"short"})+', '+B.t+'</b></div><div class="ln"><b>Гостей: '+B.g+(B.tb?' · стол '+B.tb:'')+'</b></div><div class="ln"><b>'+esc(B.n)+' · '+esc(B.p)+'</b></div><p class="mu">Это заявка. Стол считается забронированным, только когда ресторан подтвердит её.</p>'+nav("Отправить заявку");
  else h=B.code?'<h3>Заявка принята</h3><p class="mu">Ваш код: <b>'+B.code+'</b>. Сохраните его: по коду и телефону можно проверить статус на странице <a href="booking-status/">«Проверить бронь»</a>. Стол считается забронированным, когда ресторан подтвердит заявку.</p><button class="btn w" data-a="x">Закрыть</button>':'<h3>Не удалось отправить</h3><p class="mu">Заявка не ушла на сервер. Отправьте её в WhatsApp ресторана.</p><button class="btn w" data-a="wb">Отправить в WhatsApp</button><button class="btn g w" data-a="x">Закрыть</button>'}
-function waText(){return "Заявка на бронь TAUFIK\nИмя: "+B.n+"\nТелефон: "+B.p+"\nДата: "+B.d+"\nВремя: "+B.t+"\nГостей: "+B.g}
-async function bk(){try{const r=await fetch((CFG.SUPABASE_URL||"")+"/functions/v1/create-booking",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:B.n,phone:B.p,date:B.d,time:B.t,guests:B.g,comment:"",website:""})});const j=await r.json().catch(()=>({}));B.code=(r.ok&&j.code)?j.code:""}catch(e){B.code=""}B.busy=0;st=5;rd()}
 sh.innerHTML=(mode=="c"?"":'<button class="x" data-a="x" aria-label="Закрыть">×</button>')+h;if(an)sh.scrollTop=0;}
+function waText(){return "Заявка на бронь TAUFIK\nИмя: "+B.n+"\nТелефон: "+B.p+"\nДата: "+B.d+"\nВремя: "+B.t+"\nГостей: "+B.g+(B.tb?"\nСтол: "+B.tb:"")}
+async function bk(){try{const r=await fetch((CFG.SUPABASE_URL||"")+"/functions/v1/create-booking",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:B.n,phone:B.p,date:B.d,time:B.t,guests:B.g,comment:B.tb?("Стол "+B.tb):"",website:""})});const j=await r.json().catch(()=>({}));B.code=(r.ok&&j.code)?j.code:""}catch(e){B.code=""}B.busy=0;st=5;rd()}
 
 /* ===== КОРЗИНА И ОФОРМЛЕНИЕ: Заказ → Данные → Оплата Kaspi → отправка в WhatsApp ===== */
 const KASPI="https://pay.kaspi.kz/pay/mfz1vrbk";
@@ -1019,8 +1408,37 @@ C.push({n:"Китайская кухня",c:"Китайская кухня",t:"�
 const st=$("tf-st"),rg=$("tf-rg");let pix=-1,sv=0,els=[],pos=0,tgt=0,raf=0,t0=0,drag=0,down=0,sx=0,sy=0,sp=0,lx=0,lt=0,vel=0,cw=240,pid=0;
 const SK=115,SC=2*.82*Math.sqrt(SK);
 const pr=c=>c.p?money(c.p):c.from?"от "+money(c.from):"";
-function build(){rg.innerHTML=C.map((c,i)=>'<div class="tf-c" data-i="'+i+'"><div class="tf-ci"><img src="'+((window.__PH&&window.__PH[c.n])||c.im)+'"'+(window.__PH&&window.__PH[c.n]&&/^(https?:|img\/)/.test(c.im)?' data-f="'+c.im+'"':"")+' alt="'+esc(c.n)+'" decoding="async" draggable="false"><i class="tf-sh"></i><div class="tf-ct"><small>'+esc(c.c)+'</small><b>'+esc(c.n)+'</b><span>'+pr(c)+'</span></div></div></div>').join("");els=[...rg.children];pix=-1;els.forEach(e=>{e._sh=e.querySelector(".tf-sh");e._im=e.querySelector("img");e._v=-1});size()}
-function size(){cw=Math.round(Math.max(200,Math.min(innerWidth*.66,330)));st.style.setProperty("--cw",cw+"px");st.style.setProperty("--ch",Math.round(cw*1.32)+"px");paint()}
+function zz(){const z=$("tf-zz");if(!z)return;const cus=scCustom(),big=cus.length?cus:C.filter(c=>c.o<3),sm=C.filter(c=>c.o>=3&&c.o<10),src=c=>(window.__PH&&window.__PH[c.n])||c.im,W=["Лагман","Мангал","Вок"];
+z.innerHTML='<div class="sy" style="--n:'+big.length+'"><div class="sy-pin"><div class="sy-wd" aria-hidden="true">'+big.map((c,k)=>'<span>'+esc(c.w||W[c.o]||c.n)+'</span>').join("")+'</div>'
++'<div class="sy-pl" tabindex="0" role="group" aria-label="Тарелка: крутите, чтобы сменить блюдо"><i class="sy-ring"></i>'+big.map((c,k)=>'<div class="sy-im sy-o'+c.o+(k?"":" on")+'"><img src="'+src(c)+'" alt="" decoding="async"></div>').join("")+'</div>'
++'<div class="sy-tx">'+big.map((c,k)=>'<article class="sy-i'+(k?"":" on")+'" data-i="'+C.indexOf(c)+'"><span class="sy-n">'+pad(k+1)+' <u></u> '+pad(big.length)+'</span><small>'+esc(c.c)+'</small><h3>'+esc(c.n)+'</h3><p>'+esc(c.t||c.d||"")+'</p><div class="sy-f"><b>'+pr(c)+'</b><button class="sy-b" data-i="'+C.indexOf(c)+'">'+(c.cn?"Подробнее":"Смотреть в меню")+' <i>→</i></button></div></article>').join("")+'</div>'
++'<div class="sy-dt">'+big.map((c,k)=>'<i role="button" tabindex="0" aria-label="'+esc(c.n)+'" data-k="'+k+'"'+(k?"":' class="on"')+'></i>').join("")+'</div><div class="sy-hn"><button class="sy-ar" data-d="-1" aria-label="Предыдущее блюдо">←</button><span>Покрутите тарелку</span><button class="sy-ar" data-d="1" aria-label="Следующее блюдо">→</button></div></div></div>'
++(sm.length?'<div class="zz-more tf-r"><p class="tf-e">Ещё из кухни</p><div class="zz-g">'+sm.map(c=>'<button class="zz-t" data-i="'+C.indexOf(c)+'"><span class="zz-tp"><img src="'+src(c)+'" alt="" decoding="async" loading="lazy"></span><b>'+esc(c.n)+'</b><small>'+pr(c)+'</small></button>').join("")+'</div></div>':"");
+z.querySelectorAll(".tf-r").forEach(el=>zio.observe(el));syI=-1;syRun()}
+let syI=-1,syA=0,scC=null;
+/* блюда для сцены с тарелкой: из админки (Главная страница → Блюда на тарелке), если заданы и у них есть фото */
+function scCustom(){if(scC)return scC;const L=(window.__SC||[]);if(!L.length)return[];const out=[];
+ L.forEach((nm,k)=>{const it=flat.find(x=>x.n==nm);if(!it)return;const im=(window.__CP&&window.__CP[nm])||(window.__PH&&window.__PH[nm]);if(!im)return;
+  const o={cn:it.n,n:it.n,c:(K[it.ci]||{}).t||"",t:(window.__TG||{})[nm]||"",p:it.p,im:im,o:10+k,w:nm.split(/\s+/)[0]};C.push(o);out.push(o)});
+ scC=out;return out}
+/* сцена: блюда переключаются вращением тарелки внутри круга; прокрутку страницы не трогаем */
+function syRun(){const y=document.querySelector(".sy");if(!y)return;const N=y.querySelectorAll(".sy-i").length||1,st=360/N,k=((Math.round(syA/st)%N)+N)%N;
+y.style.setProperty("--a",syA.toFixed(2)+"deg");y.style.setProperty("--pg",N>1?(k/(N-1)).toFixed(4):0);
+if(k!==syI){syI=k;y.querySelectorAll(".sy-im,.sy-i,.sy-dt i").forEach(e=>e.classList.remove("on"));[".sy-im",".sy-i",".sy-dt i"].forEach(q=>{const e=y.querySelectorAll(q)[k];if(e)e.classList.add("on")})}}
+function syTo(k){const y=document.querySelector(".sy"),N=y.querySelectorAll(".sy-i").length,st=360/N,cur=Math.round(syA/st),c=((cur%N)+N)%N;let d=k-c;if(d>N/2)d-=N;if(d<-N/2)d+=N;y.classList.add("sy-an");syA=(cur+d)*st;syRun()}
+document.addEventListener("click",e=>{const d=e.target.closest(".sy-dt i");if(d)syTo(+d.dataset.k);const n=e.target.closest(".sy-ar");if(n){const y=document.querySelector(".sy"),N=y.querySelectorAll(".sy-i").length;syTo((syI+ +n.dataset.d+N)%N)}});
+(function(){let dn=0,a0=0,p0=0,cx=0,cy=0,mv=0;const ang=e=>Math.atan2(e.clientY-cy,e.clientX-cx)*180/Math.PI;
+document.addEventListener("pointerdown",e=>{const pl=e.target.closest(".sy-pl");if(!pl||e.button>0)return;const r=pl.getBoundingClientRect();cx=r.left+r.width/2;cy=r.top+r.height/2;
+if(Math.hypot(e.clientX-cx,e.clientY-cy)>r.width*.62)return;dn=1;mv=0;a0=syA;p0=ang(e);pl.closest(".sy").classList.remove("sy-an");pl.classList.add("sy-gr");try{pl.setPointerCapture(e.pointerId)}catch(_){}});
+document.addEventListener("pointermove",e=>{if(!dn)return;let d=ang(e)-p0;if(d>180)d-=360;if(d<-180)d+=360;if(Math.abs(d)>2)mv=1;syA=a0+d;p0=ang(e);a0=syA;syRun()});
+const up=()=>{if(!dn)return;dn=0;const y=document.querySelector(".sy");y.querySelector(".sy-pl").classList.remove("sy-gr");const N=y.querySelectorAll(".sy-i").length,st=360/N;y.classList.add("sy-an");syA=Math.round(syA/st)*st;syRun()};
+document.addEventListener("pointerup",up);document.addEventListener("pointercancel",up);
+document.addEventListener("keydown",e=>{if(!e.target.closest||!e.target.closest(".sy-pl"))return;const y=document.querySelector(".sy"),N=y.querySelectorAll(".sy-i").length;if(e.key=="ArrowRight")syTo((syI+1)%N);else if(e.key=="ArrowLeft")syTo((syI-1+N)%N)})})();
+const zio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");zio.unobserve(e.target)}}),{threshold:.12});
+$("tf-zz").addEventListener("click",e=>{const a=e.target.closest("[data-i]");if(a)openD(+a.dataset.i)});
+$("tf-zz").addEventListener("keydown",e=>{if(e.key=="Enter"){const a=e.target.closest("[data-i]");if(a)openD(+a.dataset.i)}});
+function build(){zz();rg.innerHTML=C.map((c,i)=>'<div class="tf-c" data-i="'+i+'"><div class="tf-ci"><img src="'+((window.__PH&&window.__PH[c.n])||c.im)+'"'+(window.__PH&&window.__PH[c.n]&&/^(https?:|img\/)/.test(c.im)?' data-f="'+c.im+'"':"")+' alt="'+esc(c.n)+'" decoding="async" draggable="false"><i class="tf-sh"></i><div class="tf-ct"><small>'+esc(c.c)+'</small><b>'+esc(c.n)+'</b><span>'+pr(c)+'</span></div></div></div>').join("");els=[...rg.children];pix=-1;els.forEach(e=>{e._sh=e.querySelector(".tf-sh");e._im=e.querySelector("img");e._v=-1});size()}
+function size(){cw=Math.round(Math.max(200,Math.min(innerWidth*.66,innerWidth>=900?400:330)));st.style.setProperty("--cw",cw+"px");st.style.setProperty("--ch",Math.round(cw*1.32)+"px");paint()}
 function paint(){const N=C.length;if(!N)return;
 els.forEach((e,k)=>{const d=k-pos,o=d-N*Math.round(d/N),a=Math.abs(o);
 if(a>2.7){if(e._v!==0){e.style.visibility="hidden";e._v=0}return}if(e._v!==1){e.style.visibility="visible";e._v=1}
@@ -1169,6 +1587,121 @@ document.addEventListener("visibilitychange",u)})();
 </script>
 <script>
 (function(){var go=function(){var s=document.querySelectorAll('script[type="text/boot"]');for(var i=0;i<s.length;i++){var e=document.createElement("script");e.text=s[i].text;document.body.appendChild(e)}};(window.__MP||Promise.resolve()).then(go,go)})();
+</script>
+<script>
+/* v6: шапка при прокрутке и видимость корзины */
+(function(){var tb=document.querySelector(".tb"),fc=document.getElementById("fc");
+function s(){tb.classList.toggle("tb-s",scrollY>40)}addEventListener("scroll",s,{passive:true});s();
+function c(){document.body.classList.toggle("hc",parseInt(fc.textContent,10)>0)}
+new MutationObserver(c).observe(fc,{childList:true,characterData:true,subtree:true});c();})();
+</script>
+<script>
+/* v8: счётчики цифр */
+(function(){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;io.unobserve(e.target);var b=e.target,n=+b.dataset.c,sf=b.dataset.s,t0=performance.now();
+(function f(t){var k=Math.min(1,(t-t0)/1400),v=Math.round(n*(1-Math.pow(1-k,3)));b.textContent=v+sf;if(k<1)requestAnimationFrame(f)})(t0)})},{threshold:.6});
+document.querySelectorAll(".tf-f b[data-c]").forEach(function(b){if(!matchMedia("(prefers-reduced-motion:reduce)").matches){b.textContent="0"+b.dataset.s;io.observe(b)}})})();
+</script>
+<script>
+/* v11: быстрая бронь — день и гости, затем шаг выбора времени */
+(function(){var off=0,g=2,dw=document.getElementById("bk2-d"),n=document.getElementById("bk2-n"),w=document.getElementById("bk2-w");
+var word=function(k){var a=k%10,b=k%100;return a==1&&b!=11?"гость":a>=2&&a<=4&&(b<12||b>14)?"гостя":"гостей"};
+dw.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;dw.querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x==b)});off=b.dataset.o});
+document.querySelector(".bk2-g").addEventListener("click",function(e){var b=e.target.closest("[data-g]");if(!b)return;g=Math.max(1,Math.min(12,g+ +b.dataset.g));n.textContent=g;w.textContent=word(g)});
+document.getElementById("bk2-go").addEventListener("click",function(){var pre={g:g};if(off!=="x"){var d=new Date();d.setDate(d.getDate()+ +off);pre.d=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+ if(window.openBQ)window.openBQ(pre);else document.getElementById("ob").click()});})();
+</script>
+<script type="text/boot">
+/* БРОНЬ v13: отдельный экран брони. Стол передаётся в create-booking полем comment («Стол N»). */
+(()=>{
+const TB0=[{n:"1",x:80,y:98,r:12,s:0},{n:"2",x:190,y:84,r:28,s:0},{n:"3",x:68,y:208,r:0,s:0},{n:"4",x:70,y:318,r:-6,s:0},{n:"5",x:236,y:236,r:22,s:0}];
+/* столы из админки (Столы): номер, места, положение на схеме в %, поворот */
+const TBs=()=>{const L=window.__TBL;return L&&L.length?L.map(t=>({n:String(t.number),x:+t.pos_x*3,y:+t.pos_y*4,r:+t.rotation||0,s:+t.seats||0})):TB0};
+const fits=t=>!t.s||t.s>=S.g;
+const DW=["вс","пн","вт","ср","чт","пт","сб"],MS=["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"];
+const p2=n=>String(n).padStart(2,"0"),iso=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());
+const E=s=>String(s).replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
+const gw=k=>{const a=k%10,b=k%100;return a==1&&b!=11?"гость":a>=2&&a<=4&&(b<12||b>14)?"гостя":"гостей"};
+const S={tb:"",d:iso(new Date()),t:"",g:2,n:"",p:"",c:"",busy:0};
+const el=document.createElement("div");el.className="bq";el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Бронь стола");document.body.appendChild(el);
+function plan(){
+ const chairs=n=>{n=Math.max(1,Math.min(12,n||6));const o=[];for(let k=0;k<n;k++){const a=2*Math.PI*k/n-Math.PI/2;o.push([29*Math.cos(a),45*Math.sin(a),a*180/Math.PI+90])}return o};
+ return '<svg viewBox="0 0 300 400" role="group" aria-label="Схема зала"><defs>'
+ +'<linearGradient id="bqWood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b88a5f"/><stop offset="1" stop-color="#7e5536"/></linearGradient>'
+ +'<linearGradient id="bqHot" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffa253"/><stop offset="1" stop-color="#e0621a"/></linearGradient>'
+ +'<pattern id="bqFl" width="300" height="16" patternUnits="userSpaceOnUse"><path d="M0 15.5H300" stroke="#e7dccb" stroke-width="1"/></pattern>'
+ +'<filter id="bqSh" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#5a3a20" flood-opacity=".28"/></filter></defs>'
+ +'<rect x="5" y="5" width="290" height="390" rx="16" fill="#fbf6ee"/><rect x="5" y="5" width="290" height="390" rx="16" fill="url(#bqFl)"/>'
+ +'<rect x="5" y="5" width="290" height="390" rx="16" fill="none" stroke="#2a2019" stroke-width="5"/>'
+ +'<text x="22" y="30" style="font:800 9px Manrope;letter-spacing:3px" fill="#b4a28d">ЗАЛ</text>'
+ +TBs().map(t=>'<g class="bq-tb'+(fits(t)?'':' sm')+'" data-t="'+E(t.n)+'" data-s="'+t.s+'" tabindex="0" role="button" aria-label="Стол '+E(t.n)+(t.s?', мест: '+t.s:'')+'" aria-pressed="false" transform="translate('+t.x+' '+t.y+') rotate('+t.r+')">'
+   +'<ellipse rx="34" ry="54" fill="transparent"/><ellipse class="ring" rx="22" ry="37"/><g class="tt" filter="url(#bqSh)">'
+   +chairs(t.s).map(c=>'<rect class="ch" x="-7" y="-4.5" width="14" height="9" rx="3.5" transform="translate('+c[0]+' '+c[1]+') rotate('+c[2]+')"/>').join("")
+   +'<ellipse class="top" rx="20" ry="34"/></g><text class="nm" transform="rotate('+(-t.r)+')">'+E(t.n)+'</text>'+(t.s?'<text class="st" y="60" transform="rotate('+(-t.r)+')">'+t.s+' '+(t.s%10==1&&t.s%100!=11?'место':t.s%10>=2&&t.s%10<=4&&(t.s%100<12||t.s%100>14)?'места':'мест')+'</text>':'')+'</g>').join("")
+ +'</svg>'}
+function dates(){let h="";const t=new Date();for(let i=0;i<30;i++){const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i),v=iso(d);
+ h+='<button type="button" class="bq-d'+(S.d==v?" on":"")+'" data-d="'+v+'"><small>'+DW[d.getDay()]+'</small><b>'+d.getDate()+'</b><span>'+(i==0?"сегодня":i==1?"завтра":MS[d.getMonth()])+'</span></button>'}return h}
+function times(){const now=new Date(),today=S.d==iso(now),lim=now.getHours()*60+now.getMinutes()+30;let a="",b="";
+ for(let H=11;H<=22;H++)for(const M of[0,30]){const v=p2(H)+":"+p2(M),off=today&&H*60+M<lim;const x='<button type="button" class="bq-t'+(S.t==v?" on":"")+'" data-tm="'+v+'"'+(off?" disabled":"")+'>'+v+'</button>';if(H<17)a+=x;else b+=x}
+ return '<div class="bq-tg"><p>День</p><div class="bq-ts">'+a+'</div><p>Вечер</p><div class="bq-ts">'+b+'</div></div>'}
+function form(){
+ el.innerHTML='<div class="bq-hd"><div><small>TAUFIK</small><h2>Бронь стола</h2></div><button class="bq-x" data-x aria-label="Закрыть">×</button></div>'
+ +'<div class="bq-bd"><div class="bq-in">'
+ +'<div class="bq-pl bq-sc"><div class="bq-lb">Выберите столик<em id="bq-tl"></em></div><div class="bq-map">'+plan()+'<div class="bq-tip"><span><i style="background:#9a6c47"></i>свободен для выбора</span><span><i style="background:#f2792a"></i>ваш выбор</span></div></div><p class="bq-nt">Можно не выбирать: тогда стол подберёт администратор.</p></div>'
+ +'<div class="bq-sc" style="gap:26px">'
+ +'<div class="bq-sc"><div class="bq-lb">Дата</div><div class="bq-dt" id="bq-dt">'+dates()+'</div></div>'
+ +'<div class="bq-sc"><div class="bq-lb">Время<em>пожелание, подтвердит администратор</em></div><div id="bq-tm">'+times()+'</div></div>'
+ +'<div class="bq-sc"><div class="bq-lb">Гости</div><div class="bq-gs"><b id="bq-g">'+S.g+'<small>'+gw(S.g)+'</small></b><div><button type="button" data-g="-1" aria-label="Меньше">−</button><button type="button" data-g="1" aria-label="Больше">+</button></div></div></div>'
+ +'<div class="bq-sc"><div class="bq-lb">Контакты</div><div class="bq-f"><input id="bq-n" placeholder="Имя" autocomplete="name" value="'+E(S.n)+'"><input id="bq-p" type="tel" placeholder="Телефон, например +7 700 123 45 67" autocomplete="tel" value="'+E(S.p)+'"><textarea id="bq-c" placeholder="Пожелания (необязательно)">'+E(S.c)+'</textarea><input class="bq-hp" id="bq-hp" tabindex="-1" autocomplete="off" aria-hidden="true"></div></div>'
+ +'</div></div></div>'
+ +'<div class="bq-ft"><div class="bq-fi"><div class="bq-sum" id="bq-sum"></div><button class="bq-go" id="bq-go" type="button">Забронировать <span>→</span></button></div><p class="bq-msg" id="bq-msg"></p></div>';
+ sync()}
+function sync(){if(!el.querySelector("#bq-sum"))return;
+ el.querySelectorAll(".bq-tb").forEach(g=>{const on=g.dataset.t==S.tb,sv=+g.dataset.s;g.classList.toggle("on",on);g.classList.toggle("sm",!!sv&&sv<S.g);g.setAttribute("aria-pressed",on)});
+ el.querySelector("#bq-tl").textContent=S.tb?"Стол "+S.tb:"";
+ const d=new Date(S.d+"T00:00");
+ el.querySelector("#bq-sum").innerHTML=DW[d.getDay()]+", "+d.getDate()+" "+MS[d.getMonth()]+(S.t?" · "+S.t:"")+" · "+S.g+" "+gw(S.g)+'<small>'+(S.tb?"Стол "+S.tb:"Стол подберёт администратор")+(S.t?"":" · выберите время")+'</small>';
+ el.querySelector("#bq-go").disabled=!S.t||S.busy}
+function msg(t){const m=el.querySelector("#bq-msg");if(m)m.innerHTML=t}
+function waTxt(){return "Заявка на бронь TAUFIK\nИмя: "+S.n+"\nТелефон: "+S.p+"\nДата: "+S.d+"\nВремя: "+S.t+"\nГостей: "+S.g+(S.tb?"\nСтол: "+S.tb:"")+(S.c?"\nПожелания: "+S.c:"")}
+function bad(id,t){const i=el.querySelector(id);i.classList.add("er");i.focus();msg(t);setTimeout(()=>i.classList.remove("er"),1800)}
+async function send(){if(S.busy)return;
+ if(!S.t)return msg("Выберите время");
+ if(!S.n.trim())return bad("#bq-n","Укажите имя");
+ const dg=S.p.replace(/\D/g,"");if(dg.length<10||dg.length>15)return bad("#bq-p","Укажите телефон полностью, с кодом");
+ S.busy=1;sync();msg("");el.querySelector("#bq-go").firstChild.textContent="Отправляем… ";
+ const cm=[S.tb?"Стол "+S.tb:"",S.c.trim()].filter(Boolean).join(". ").slice(0,500);
+ let code="",err="";
+ try{const r=await fetch((CFG.SUPABASE_URL||"")+"/functions/v1/create-booking",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:S.n.trim(),phone:S.p.trim(),date:S.d,time:S.t,guests:S.g,comment:cm,website:el.querySelector("#bq-hp").value})});
+  const j=await r.json().catch(()=>({}));if(r.ok&&j.code)code=j.code;else err=j.error||"fail"}catch(e){err="net"}
+ S.busy=0;
+ if(code)return done(code);
+ const M={too_many_requests:"Слишком много заявок с этого номера. Попробуйте позже или напишите нам в WhatsApp.",invalid_phone:"Проверьте номер телефона.",invalid_name:"Проверьте имя.",date_out_of_range:"На эту дату бронь пока недоступна.",invalid_time:"Выберите другое время."};
+ const b=el.querySelector("#bq-go");b.firstChild.textContent="Забронировать ";sync();
+ msg((M[err]||"Не удалось отправить заявку.")+(PHONE?' <a href="#" data-wa style="color:#f2792a">Отправить в WhatsApp</a>':""))}
+function done(code){const d=new Date(S.d+"T00:00");
+ el.querySelector(".bq-bd").innerHTML='<div class="bq-ok"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29"/><path d="M19 33l9 9 17-19"/></svg><h3>Заявка принята</h3><p>Администратор подтвердит бронь. Сохраните код: по нему и телефону можно проверить статус.</p><div class="bq-code">'+E(code)+'</div>'
+ +'<div class="bq-rc"><div><span>Дата</span><b>'+DW[d.getDay()]+', '+d.getDate()+' '+MS[d.getMonth()]+'</b></div><div><span>Время</span><b>'+S.t+'</b></div><div><span>Гости</span><b>'+S.g+'</b></div><div><span>Стол</span><b>'+(S.tb||"подберёт администратор")+'</b></div></div>'
+ +'<p><a href="booking-status/">Проверить статус брони</a></p><button class="bq-btn" data-x>Готово</button></div>';
+ el.querySelector(".bq-ft").remove();el.querySelector(".bq-bd").scrollTop=0}
+function open(pre){pre=pre||{};if(pre.d)S.d=pre.d;if(pre.g)S.g=pre.g;if(pre.tb!==undefined)S.tb=pre.tb;S.t="";
+ form();document.body.classList.add("bq-o");requestAnimationFrame(()=>el.classList.add("on"));
+ const on=el.querySelector(".bq-d.on"),dt=el.querySelector(".bq-dt");if(on&&dt)dt.scrollLeft=Math.max(0,on.offsetLeft-dt.clientWidth/2+on.clientWidth/2);el.querySelector(".bq-bd").scrollTop=0}
+function close(){el.classList.remove("on");document.body.classList.remove("bq-o")}
+window.openBQ=open;
+el.addEventListener("click",e=>{const t=e.target;
+ if(t.closest("[data-x]"))return close();
+ if(t.closest("[data-wa]")){e.preventDefault();try{wa(waTxt())}catch(_){}return}
+ const tb=t.closest(".bq-tb");if(tb){const sv=+tb.dataset.s;if(sv&&sv<S.g&&S.tb!=tb.dataset.t){msg("Стол "+E(tb.dataset.t)+" на "+sv+" мест. Для "+S.g+" "+gw(S.g)+" выберите стол побольше или уменьшите число гостей.");return}msg("");S.tb=S.tb==tb.dataset.t?"":tb.dataset.t;sync();try{tone(S.tb?660:330,.12,.03)}catch(_){}return}
+ const d=t.closest(".bq-d");if(d){S.d=d.dataset.d;el.querySelectorAll(".bq-d").forEach(x=>x.classList.toggle("on",x==d));const keep=S.t;el.querySelector("#bq-tm").innerHTML=times();const kb=el.querySelector('.bq-t[data-tm="'+keep+'"]');if(!kb||kb.disabled){S.t="";el.querySelectorAll(".bq-t.on").forEach(x=>x.classList.remove("on"))}sync();return}
+ const tm=t.closest(".bq-t");if(tm&&!tm.disabled){S.t=tm.dataset.tm;el.querySelectorAll(".bq-t").forEach(x=>x.classList.toggle("on",x==tm));msg("");sync();return}
+ const g=t.closest("[data-g]");if(g){S.g=Math.max(1,Math.min(50,S.g+ +g.dataset.g));el.querySelector("#bq-g").innerHTML=S.g+'<small>'+gw(S.g)+'</small>';if(S.tb){const g2=el.querySelector('.bq-tb[data-t="'+S.tb+'"]'),sv=g2?+g2.dataset.s:0;if(sv&&sv<S.g){S.tb="";msg("Выбранный стол рассчитан на "+sv+" мест, выбор снят.")}}sync();return}
+ if(t.closest("#bq-go"))send()});
+el.addEventListener("keydown",e=>{const tb=e.target.closest&&e.target.closest(".bq-tb");if(tb&&(e.key=="Enter"||e.key==" ")){e.preventDefault();tb.dispatchEvent(new MouseEvent("click",{bubbles:true}))}});
+el.addEventListener("input",e=>{const i=e.target;if(i.id=="bq-n")S.n=i.value;else if(i.id=="bq-p")S.p=i.value;else if(i.id=="bq-c")S.c=i.value});
+addEventListener("keydown",e=>{if(e.key=="Escape"&&el.classList.contains("on"))close()});
+/* все кнопки брони открывают новый экран */
+$("ob").onclick=()=>open();$("n2").onclick=()=>open();
+})();
 </script>
 </body>
 </html>

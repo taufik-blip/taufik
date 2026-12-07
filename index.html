@@ -792,6 +792,12 @@ html{scroll-snap-type:none}
  .sy-hn{grid-column:2;grid-row:2;margin-top:34px}
  .sy-wd{top:calc(40px + min(20vw,32svh))}
 }
+
+/* ===== v10: мягкие переходы тёмное ⇄ светлое (плавная кривая без полос) ===== */
+#ab.tf{--L:clamp(320px,38vw,460px);border-radius:0;padding-top:calc(var(--L) - 40px);padding-bottom:calc(var(--L) - 120px);
+background:linear-gradient(to bottom,#0a0a0a calc(var(--L)*0.000),#0b0a0a calc(var(--L)*0.071),#0e0c0b calc(var(--L)*0.143),#17110e calc(var(--L)*0.214),#241912 calc(var(--L)*0.286),#372417 calc(var(--L)*0.357),#4d311e calc(var(--L)*0.429),#6a4a33 calc(var(--L)*0.500),#8e7561 calc(var(--L)*0.571),#af9c8a calc(var(--L)*0.643),#cbbcad calc(var(--L)*0.714),#e0d5c7 calc(var(--L)*0.786),#ede4d7 calc(var(--L)*0.857),#f2eade calc(var(--L)*0.929),#f3ebdf calc(var(--L)*1.000),#f3ebdf calc(100% - var(--L)*1.000),#f2eade calc(100% - var(--L)*0.929),#ede4d7 calc(100% - var(--L)*0.857),#e0d5c7 calc(100% - var(--L)*0.786),#cbbcad calc(100% - var(--L)*0.714),#af9c8a calc(100% - var(--L)*0.643),#8e7561 calc(100% - var(--L)*0.571),#6a4a33 calc(100% - var(--L)*0.500),#4f331f calc(100% - var(--L)*0.429),#3d291b calc(100% - var(--L)*0.357),#2d2118 calc(100% - var(--L)*0.286),#221b15 calc(100% - var(--L)*0.214),#1b1714 calc(100% - var(--L)*0.143),#181513 calc(100% - var(--L)*0.071),#171513 calc(100% - var(--L)*0.000))}
+.tf-ob-w{border-radius:0;margin-top:0}
+.sy-pin{background:radial-gradient(60% 50% at 50% 42%,#fff8ee,#fff8ee00 70%)}
 </style>
 </head>
 <body>

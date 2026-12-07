@@ -798,6 +798,44 @@ html{scroll-snap-type:none}
 background:linear-gradient(to bottom,#0a0a0a calc(var(--L)*0.000),#0b0a0a calc(var(--L)*0.071),#0e0c0b calc(var(--L)*0.143),#17110e calc(var(--L)*0.214),#241912 calc(var(--L)*0.286),#372417 calc(var(--L)*0.357),#4d311e calc(var(--L)*0.429),#6a4a33 calc(var(--L)*0.500),#8e7561 calc(var(--L)*0.571),#af9c8a calc(var(--L)*0.643),#cbbcad calc(var(--L)*0.714),#e0d5c7 calc(var(--L)*0.786),#ede4d7 calc(var(--L)*0.857),#f2eade calc(var(--L)*0.929),#f3ebdf calc(var(--L)*1.000),#f3ebdf calc(100% - var(--L)*1.000),#f2eade calc(100% - var(--L)*0.929),#ede4d7 calc(100% - var(--L)*0.857),#e0d5c7 calc(100% - var(--L)*0.786),#cbbcad calc(100% - var(--L)*0.714),#af9c8a calc(100% - var(--L)*0.643),#8e7561 calc(100% - var(--L)*0.571),#6a4a33 calc(100% - var(--L)*0.500),#4f331f calc(100% - var(--L)*0.429),#3d291b calc(100% - var(--L)*0.357),#2d2118 calc(100% - var(--L)*0.286),#221b15 calc(100% - var(--L)*0.214),#1b1714 calc(100% - var(--L)*0.143),#181513 calc(100% - var(--L)*0.071),#171513 calc(100% - var(--L)*0.000))}
 .tf-ob-w{border-radius:0;margin-top:0}
 .sy-pin{background:radial-gradient(60% 50% at 50% 42%,#fff8ee,#fff8ee00 70%)}
+
+/* ===== v11: низ — быстрая бронь, полоса заказа, новый подвал ===== */
+.tf-ob.bk2{display:grid;gap:28px;max-width:1280px;margin:0 auto;padding:clamp(20px,4vw,50px) 22px clamp(70px,9vw,120px)}
+@media(min-width:900px){.tf-ob.bk2{grid-template-columns:1fr minmax(0,460px);gap:40px 70px;align-items:center}}
+.bk2-h{margin:14px 0 16px;font:800 clamp(46px,9vw,110px)/.95 Manrope,sans-serif;letter-spacing:-.05em;color:#fff}
+.bk2-h em{display:block;font:italic 500 1.05em/1 "Cormorant Garamond",Georgia,serif;color:var(--ac);letter-spacing:-.01em}
+.bk2-p{margin:0;max-width:26em;color:#b9ada1;font:500 16px/1.55 Manrope,sans-serif}
+.bk2-c{background:#f3ebdf;color:#1d1611;border-radius:28px;padding:26px 24px 24px;box-shadow:0 40px 80px -30px #000;display:grid;gap:12px}
+.bk2-lb{font:800 11px Manrope;letter-spacing:.24em;text-transform:uppercase;color:#7a6a5d;margin-top:4px}
+.bk2-ch{display:flex;flex-wrap:wrap;gap:8px}
+.bk2-ch button{flex:1 1 auto;padding:13px 14px;border-radius:40px;border:1px solid #1d161126;background:none;color:#1d1611;font:700 14px Manrope;cursor:pointer;transition:background-color .25s,color .25s,border-color .25s}
+.bk2-ch button.on{background:#1d1611;color:#f3ebdf;border-color:#1d1611}
+.bk2-g{display:flex;align-items:center;gap:16px}
+.bk2-g button{width:46px;height:46px;border-radius:50%;border:1px solid #1d161133;background:none;color:#1d1611;font:600 22px Manrope;cursor:pointer;transition:background-color .2s}
+.bk2-g button:active{background:#1d16111a}
+.bk2-g b{min-width:1.4em;text-align:center;font:800 40px/1 Manrope;letter-spacing:-.03em}
+.bk2-g small{font:600 14px Manrope;color:#7a6a5d}
+.bk2-go{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding:18px 22px;border:0;border-radius:40px;background:var(--ac);color:#140d07;font:800 13px Manrope;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:transform .3s,background-color .3s}
+.bk2-go i{font-style:normal;font-size:18px;transition:transform .3s}
+@media(hover:hover){.bk2-go:hover{transform:translateY(-2px)}.bk2-go:hover i{transform:translateX(5px)}.bk2-ch button:not(.on):hover{border-color:#1d161166}}
+.bk2-or{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;margin-top:clamp(10px,3vw,30px);padding:26px 0;border:0;border-top:1px solid #ffffff24;border-bottom:1px solid #ffffff24;background:none;color:#fff;text-align:left;cursor:pointer}
+.bk2-ot b{display:block;font:800 clamp(28px,5vw,56px)/1 Manrope;letter-spacing:-.04em}
+.bk2-ot em{font:italic 500 1.1em "Cormorant Garamond",Georgia,serif;color:var(--ac)}
+.bk2-ot small{display:block;margin-top:10px;font:600 14px Manrope;color:#9d9288}
+.bk2-oa{flex:none;width:clamp(52px,7vw,76px);height:clamp(52px,7vw,76px);border-radius:50%;display:grid;place-items:center;background:var(--ac);color:#140d07;font:600 clamp(20px,3vw,28px) Manrope;font-style:normal;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+@media(hover:hover){.bk2-or:hover .bk2-oa{transform:rotate(-45deg) scale(1.06)}}
+/* подвал */
+.ft2{border-top:0;background:linear-gradient(#171513,#100e0c)}
+.ft2 .tf-fg{gap:clamp(40px,6vw,64px)}
+.ft2-top{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding-bottom:clamp(30px,5vw,50px);border-bottom:1px solid #ffffff1a}
+.ft2-ph{margin-top:12px;font:800 clamp(32px,7vw,84px)/1 Manrope,sans-serif;letter-spacing:-.04em;color:#fff}
+.ft2-ph a{color:inherit;text-decoration:none;background:linear-gradient(var(--ac),var(--ac)) 0 100%/0 3px no-repeat;transition:background-size .5s cubic-bezier(.2,.8,.2,1),color .3s}
+@media(hover:hover){.ft2-ph a:hover{background-size:100% 3px;color:var(--ac)}}
+.ft2-up{flex:none;width:58px;height:58px;border-radius:50%;border:1px solid #ffffff33;background:none;color:#fff;font:600 22px Manrope;cursor:pointer;transition:background-color .3s,color .3s,border-color .3s}
+@media(hover:hover){.ft2-up:hover{background:var(--ac);border-color:var(--ac);color:#140d07}}
+.ft2 .tf-fc{order:0}.ft2 .tf-fl{order:0}.ft2 .tf-cr{order:0}
+.ft2 .tf-fl{font-size:clamp(60px,19.5vw,300px);line-height:.8;text-align:center;margin:0 -.02em;color:#0000;background:linear-gradient(100deg,#f2792a22 0,#f2792a22 40%,#f2792a88 50%,#f2792a22 60%,#f2792a22 100%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;animation:ft2-sh 7s ease-in-out infinite}
+@keyframes ft2-sh{0%{background-position:100% 0}60%,100%{background-position:-50% 0}}
 </style>
 </head>
 <body>
@@ -837,19 +875,34 @@ background:linear-gradient(to bottom,#0a0a0a calc(var(--L)*0.000),#0b0a0a calc(v
 
 <section class="tf-gl" id="tf-gl" aria-label="Атмосфера" hidden><div class="tf-gw"><p class="tf-e tf-r">Атмосфера</p><div class="tf-gg" id="tf-gg"></div></div></section>
 
-<div class="tf-ob-w"><section class="tf-ob" aria-label="Заказ и бронирование">
-<button class="tf-row tf-o1" data-a="order"><span class="tf-rn">01</span><span class="tf-rt">Заказать <em>блюда</em></span><span class="tf-rs" id="tf-os">Доставка или самовывоз · заявка в WhatsApp</span><span class="tf-ra">→</span></button>
-<button class="tf-row tf-o2" data-a="book"><span class="tf-rn">02</span><span class="tf-rt">Забронировать <em>стол</em></span><span class="tf-rs">Дата, время, гости · стол подтвердит администратор</span><span class="tf-ra">→</span></button>
+<div class="tf-ob-w"><section class="tf-ob bk2" aria-label="Заказ и бронирование">
+<div class="bk2-l">
+<p class="tf-e">Ждём в гости</p>
+<h2 class="bk2-h">Стол <em>на вечер?</em></h2>
+<p class="bk2-p">Выберите день и число гостей, время подберём на следующем шаге. Бронь подтвердит администратор.</p>
+</div>
+<div class="bk2-c" role="group" aria-label="Быстрая бронь">
+<span class="bk2-lb">Когда</span>
+<div class="bk2-ch" id="bk2-d"><button type="button" data-o="0" class="on">Сегодня</button><button type="button" data-o="1">Завтра</button><button type="button" data-o="x">Другой день</button></div>
+<span class="bk2-lb">Гостей</span>
+<div class="bk2-g"><button type="button" data-g="-1" aria-label="Меньше гостей">−</button><b id="bk2-n">2</b><button type="button" data-g="1" aria-label="Больше гостей">+</button><small id="bk2-w">гостя</small></div>
+<button type="button" class="bk2-go" id="bk2-go"><span>Выбрать время</span><i>→</i></button>
+</div>
+<button class="bk2-or" data-a="order"><span class="bk2-ot"><b>Заказать <em>с доставкой</em></b><small id="tf-os">Доставка или самовывоз · заявка в WhatsApp</small></span><i class="bk2-oa">→</i></button>
 </section></div>
 
-<footer class="tf-ft" id="tf-ft"><div class="tf-fg">
-<div class="tf-fl">TAUFIK</div>
+<footer class="tf-ft ft2" id="tf-ft"><div class="tf-fg">
+<div class="ft2-top">
+<div class="ft2-call"><p class="tf-e">Звоните и пишите</p><div class="ft2-ph" data-i="phone"></div></div>
+<button class="ft2-up" type="button" aria-label="Наверх" onclick="scrollTo({top:0,behavior:'smooth'})">↑</button>
+</div>
 <div class="tf-fc">
 <div><h4>Адрес</h4><p data-i="address"></p></div>
 <div><h4>Часы работы</h4><p data-i="hours"></p></div>
-<div><h4>Контакты</h4><p data-i="phone"></p><button class="tf-lk" data-a="book">Забронировать стол</button></div>
+<div><h4>Бронь</h4><button class="tf-lk" data-a="book">Забронировать стол</button></div>
 <div><h4>Соцсети</h4><p data-i="social"></p></div>
 </div>
+<div class="tf-fl" aria-hidden="true">TAUFIK</div>
 <p class="tf-cr">© TAUFIK · Вкус Востока. Искусство гостеприимства</p>
 </div></footer>
 
@@ -1424,6 +1477,15 @@ new MutationObserver(c).observe(fc,{childList:true,characterData:true,subtree:tr
 (function(){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;io.unobserve(e.target);var b=e.target,n=+b.dataset.c,sf=b.dataset.s,t0=performance.now();
 (function f(t){var k=Math.min(1,(t-t0)/1400),v=Math.round(n*(1-Math.pow(1-k,3)));b.textContent=v+sf;if(k<1)requestAnimationFrame(f)})(t0)})},{threshold:.6});
 document.querySelectorAll(".tf-f b[data-c]").forEach(function(b){if(!matchMedia("(prefers-reduced-motion:reduce)").matches){b.textContent="0"+b.dataset.s;io.observe(b)}})})();
+</script>
+<script>
+/* v11: быстрая бронь — день и гости, затем шаг выбора времени */
+(function(){var off=0,g=2,dw=document.getElementById("bk2-d"),n=document.getElementById("bk2-n"),w=document.getElementById("bk2-w");
+var word=function(k){var a=k%10,b=k%100;return a==1&&b!=11?"гость":a>=2&&a<=4&&(b<12||b>14)?"гостя":"гостей"};
+dw.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;dw.querySelectorAll("button").forEach(function(x){x.classList.toggle("on",x==b)});off=b.dataset.o});
+document.querySelector(".bk2-g").addEventListener("click",function(e){var b=e.target.closest("[data-g]");if(!b)return;g=Math.max(1,Math.min(12,g+ +b.dataset.g));n.textContent=g;w.textContent=word(g)});
+document.getElementById("bk2-go").addEventListener("click",function(){document.getElementById("ob").click();
+ try{B.g=g;if(off!=="x"){var d=new Date();d.setDate(d.getDate()+ +off);B.y=d.getFullYear();B.m=d.getMonth();B.d=B.y+"-"+String(B.m+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");st=1}rd()}catch(_){}});})();
 </script>
 </body>
 </html>

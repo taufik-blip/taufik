@@ -1,0 +1,50 @@
+# Выкладка сайта на хостинг по FTPS после каждого изменения в main.
+# Пока секрет FTP_SERVER не задан, шаг выкладки пропускается — GitHub Pages работает как раньше.
+# Настройка: Settings → Secrets and variables → Actions
+#   Secrets:   FTP_SERVER (например ftp.taufik.kz), FTP_USERNAME, FTP_PASSWORD
+#   Variables: FTP_DIR (папка сайта на хостинге, по умолчанию public_html/), FTP_PROTOCOL (ftps или ftp, по умолчанию ftps)
+name: Выкладка на хостинг
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-hosting
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      FTP_SERVER: ${{ secrets.FTP_SERVER }}
+    steps:
+      - name: Проверка настроек
+        if: env.FTP_SERVER == ''
+        run: echo "FTP_SERVER не задан — выкладка на хостинг пропущена."
+
+      - uses: actions/checkout@v4
+        if: env.FTP_SERVER != ''
+
+      - name: Выкладка по FTP
+        if: env.FTP_SERVER != ''
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
+          server-dir: ${{ vars.FTP_DIR || 'public_html/' }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .github/**
+            .claude/**
+            supabase/**
+            preview/**
+            docs/**
+            **/*.md

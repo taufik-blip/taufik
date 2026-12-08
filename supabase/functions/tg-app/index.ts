@@ -101,6 +101,7 @@ async function handle(sb: any, st: any, P: Set<string>, need: (p: string) => voi
       const { data } = await sb.rpc("tg_stats");
       const x = data ?? {};
       if (!P.has("analytics")) { delete x.revenue_today; }
+      else { const { data: au } = await sb.rpc("tg_audience"); x.audience = au ?? null; }
       if (!P.has("bookings.view")) { delete x.bookings_new; delete x.bookings_today; }
       if (!P.has("payments")) { delete x.pay_check; delete x.refunds; }
       const { data: recent } = await sb.from("orders").select("id,number,status,total,fulfillment,customer_name,created_at,payment_status")
@@ -260,8 +261,9 @@ async function handle(sb: any, st: any, P: Set<string>, need: (p: string) => voi
       need("analytics");
       const from = day(b.from), to = day(b.to);
       if (!from || !to) throw new Bad("dates");
-      const { data } = await sb.rpc("tg_analytics", { p_from: from + "T00:00:00+05:00", p_to: to + "T23:59:59.999+05:00" });
-      return { data };
+      const pf = from + "T00:00:00+05:00", pt = to + "T23:59:59.999+05:00";
+      const [{ data }, { data: au }] = await Promise.all([sb.rpc("tg_analytics", { p_from: pf, p_to: pt }), sb.rpc("tg_audience", { p_from: pf, p_to: pt })]);
+      return { data: data ? { ...data, audience: au ?? null } : data };
     }
     case "settings": {
       need("settings");

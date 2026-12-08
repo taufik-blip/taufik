@@ -1096,7 +1096,7 @@ body.bq-o{overflow:hidden}
 <script src="config.js"></script>
 <link rel="stylesheet" href="account.css">
 <script src="vendor/supabase.js" defer></script>
-<script src="account.js" defer></script><script src="push.js" defer></script>
+<script src="account.js" defer></script><script src="push.js" defer></script><script src="visit.js" defer></script>
 <script>
 /* меню из базы: грузим параллельно со страницей; при сбое останется встроенное меню */
 window.__MP=(function(){try{var c=window.TAUFIK_CONFIG,o={headers:{apikey:c.SUPABASE_KEY},cache:"no-store"},ac=new AbortController(),tm=setTimeout(function(){ac.abort()},3500),g=function(q){o.signal=ac.signal;return fetch(c.SUPABASE_URL+"/rest/v1/"+q,o).then(function(r){return r.ok?r.json():Promise.reject()})};

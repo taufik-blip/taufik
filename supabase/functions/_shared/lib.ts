@@ -8,7 +8,7 @@ export const SB_URL = Deno.env.get("SUPABASE_URL")!;
 export const db = () =>
   createClient(SB_URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 
-// ---------- клиенты сайта (Supabase Auth, вход по SMS) ----------
+// ---------- клиенты сайта (Supabase Auth, вход по коду из письма) ----------
 // Клиент определяется только по проверенному JWT из заголовка Authorization (не по полям запроса).
 export type Customer = { id: string; phone: string | null; first_name: string; last_name: string };
 export async function customerOf(sb: any, req: Request): Promise<Customer | null> {
@@ -16,10 +16,11 @@ export async function customerOf(sb: any, req: Request): Promise<Customer | null
   if (!m || m[1].split(".").length !== 3) return null; // publishable-ключ — не пользователь
   const { data, error } = await sb.auth.getUser(m[1]);
   const u = data?.user;
-  if (error || !u || !u.phone || !u.phone_confirmed_at) return null;
-  const { data: p } = await sb.from("customer_profiles").select("first_name,last_name").eq("user_id", u.id).maybeSingle();
+  // Вход подтверждён кодом из письма или SMS.
+  if (error || !u || !((u.email && u.email_confirmed_at) || (u.phone && u.phone_confirmed_at))) return null;
+  const { data: p } = await sb.from("customer_profiles").select("first_name,last_name,phone").eq("user_id", u.id).maybeSingle();
   if (!p) return null;
-  return { id: u.id, phone: u.phone, first_name: p.first_name, last_name: p.last_name };
+  return { id: u.id, phone: p.phone ?? u.phone ?? null, first_name: p.first_name, last_name: p.last_name };
 }
 // Обязательный вход для заказа и брони включается настройкой customer_auth_required = 1 (админка → «Клиенты»).
 export async function customerAuthRequired(sb: any): Promise<boolean> {

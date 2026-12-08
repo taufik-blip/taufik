@@ -284,11 +284,11 @@ async function cl(){
     api("settings?select=key,value&key=eq.customer_auth_required").then(L=>L.forEach(x=>m[x.key]=x.value)).catch(()=>{})])}
   catch(e){if(e&&/forbidden|42501|permission/i.test(String(e.message||e)))return page("cl",clTabs()+'<div class="card"><b>Нет доступа</b><p class="mu">Аккаунты клиентов видят владелец, администратор и менеджер.</p></div>');throw e}
   const on=m.customer_auth_required==="1";
-  const sw='<div class="card"><b>Обязательный вход по SMS: '+(on?"включён":"выключен")+'</b><p class="mu">'+(on?"Заказ и бронь на сайте можно оформить только после входа по номеру телефона.":"Гости могут заказывать без входа; вошедшие клиенты видят заказы в личном кабинете.")
+  const sw='<div class="card"><b>Обязательный вход по почте: '+(on?"включён":"выключен")+'</b><p class="mu">'+(on?"Заказ и бронь на сайте можно оформить только после входа по коду из письма.":"Гости могут заказывать без входа; вошедшие клиенты видят заказы в личном кабинете.")
     +'</p><div class="row"><button class="'+(on?"g":"ok")+'" data-cauth="'+(on?"0":"1")+'">'+(on?"Выключить обязательный вход":"Включить обязательный вход")+'</button></div><p class="mu" id="cam"></p></div>';
-  const srch='<div class="card"><label>Поиск по имени или телефону</label><div class="row"><input id="clq" value="'+esc(CL.q)+'" placeholder="Имя, фамилия или цифры номера" style="flex:1"><button class="g" data-clq="1">Найти</button></div></div>';
+  const srch='<div class="card"><label>Поиск по имени, телефону или почте</label><div class="row"><input id="clq" value="'+esc(CL.q)+'" placeholder="Имя, телефон или почта" style="flex:1"><button class="g" data-clq="1">Найти</button></div></div>';
   const rows=(r&&r.rows)||[];
-  page("cl",clTabs()+sw+srch+'<p class="mu">Найдено: '+((r&&r.total)||0)+'</p>'+(rows.length?rows.map(c=>'<div class="card"><b>'+esc(c.first_name+" "+c.last_name)+'</b><div><a href="tel:+'+esc(c.phone)+'">'+esc(ph7(c.phone))+'</a></div>'
+  page("cl",clTabs()+sw+srch+'<p class="mu">Найдено: '+((r&&r.total)||0)+'</p>'+(rows.length?rows.map(c=>'<div class="card"><b>'+esc(c.first_name+" "+c.last_name)+'</b><div><a href="tel:+'+esc(c.phone)+'">'+esc(ph7(c.phone))+'</a>'+(c.email?' · '+esc(c.email):'')+'</div>'
     +'<div class="mu">С нами с '+dd(c.created_at)+' · заказов: '+c.orders+' · сумма: '+rub(c.spent)+' · броней: '+c.bookings+'</div>'
     +'<div class="mu">Последний заказ: '+(c.last_order_at?dts(c.last_order_at):"—")+'</div><div class="row"><button class="g" data-cu="'+esc(c.user_id)+'">Открыть карточку</button></div></div>').join(""):'<p class="mu">'+(CL.q?"Никого не нашли.":"Клиенты появятся после первой регистрации на сайте.")+'</p>'));
   const q=$("clq");if(q)q.onkeydown=e=>{if(e.key=="Enter"){CL.q=q.value.trim();cl()}}}
@@ -299,7 +299,7 @@ async function clCard(id){
   const p=d.profile,O=d.orders||[],Bk=d.bookings||[];
   const it=o=>(o.items||[]).map(i=>'<div>'+esc(i.name)+' × '+i.qty+(i.price!=null?' — '+rub(i.price*i.qty):'')+'</div>').join("");
   page("cl",'<div class="row" style="margin:0 0 10px"><button class="g" data-clt="acc">‹ Все клиенты</button></div>'
-    +'<div class="card"><b style="font-size:20px">'+esc(p.first_name+" "+p.last_name)+'</b><div><a href="tel:+'+esc(p.phone)+'">'+esc(ph7(p.phone))+'</a></div>'
+    +'<div class="card"><b style="font-size:20px">'+esc(p.first_name+" "+p.last_name)+'</b><div><a href="tel:+'+esc(p.phone)+'">'+esc(ph7(p.phone))+'</a>'+(p.email?' · <a href="mailto:'+esc(p.email)+'">'+esc(p.email)+'</a>':'')+'</div>'
     +'<div class="mu">Регистрация: '+dts(p.created_at)+'<br>Последняя активность: '+dts(d.last_activity)+'</div>'
     +'<div style="margin-top:8px">Заказов: <b>'+O.length+'</b> · сумма: <b>'+rub(d.spent)+'</b> · броней: <b>'+Bk.length+'</b></div></div>'
     +'<h3>Заказы</h3>'+(O.length?O.map(o=>'<details class="card"><summary><b>№'+esc(o.number)+'</b> · '+dts(o.created_at)+' · '+rub(o.total)+' · <span class="badge">'+esc(OS[o.status]||o.status)+'</span></summary>'
@@ -315,8 +315,8 @@ async function clClick(b){
   if(b.dataset.clq){CL.q=($("clq")||{}).value.trim();await cl();return 1}
   if(b.dataset.cu){await clCard(b.dataset.cu);return 1}
   if(b.dataset.cauth){const on=b.dataset.cauth=="1";
-    if(on){let ok=false;try{const j=await (await fetch(U+"/auth/v1/settings",{headers:{apikey:K}})).json();ok=!!(j&&j.external&&j.external.phone)}catch(e){}
-      if(!ok){$("cam").textContent="Сначала включите вход по телефону в Supabase (Authentication → Sign In / Providers → Phone) и подключите SMS-провайдера. Иначе гости не смогут войти и оформить заказ.";return 1}
+    if(on){let ok=false;try{const j=await (await fetch(U+"/auth/v1/settings",{headers:{apikey:K}})).json();ok=!!(j&&j.external&&j.external.email)}catch(e){}
+      if(!ok){$("cam").textContent="Сначала включите вход по почте в Supabase (Authentication → Sign In / Providers → Email) и подключите свой SMTP. Иначе гости не смогут войти и оформить заказ.";return 1}
       if(!confirm("Включить обязательный вход? Заказы и брони без входа по SMS перестанут приниматься."))return 1}
     await api("settings",{method:"POST",headers:{Prefer:"resolution=merge-duplicates"},body:JSON.stringify([{key:"customer_auth_required",value:on?"1":"0"}])});
     await cl();return 1}

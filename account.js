@@ -1,4 +1,4 @@
-/* TAUFIK — вход по SMS (Supabase Auth, Phone OTP) и личный кабинет клиента.
+/* TAUFIK — вход по коду из письма (Supabase Auth, Email OTP / ссылка) и личный кабинет клиента.
    Только publishable-ключ из config.js; секретных ключей здесь нет. Все данные клиента читаются
    через функции my_* в базе (RLS + security definer), заказы и брони создают серверные функции.
    Сайт обращается к модулю через window.TA: auth() — заголовок с токеном, gate(cb) — обязательный вход,
@@ -13,11 +13,11 @@
     return;
   }
   var sb = window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_KEY, {
-    auth: { persistSession: true, autoRefreshToken: true, storageKey: "taufik-customer", detectSessionInUrl: false },
+    auth: { persistSession: true, autoRefreshToken: true, storageKey: "taufik-customer", detectSessionInUrl: true, flowType: "implicit" },
   });
   var TZ = "Asia/Almaty";
-  var S = { sess: null, acc: null, req: false, phoneOn: null, set: {}, addr: null, zones: null, ch: null, ready: false };
-  var A = { step: "phone", ph: "", until: 0, tries: 0, cb: null, must: false, busy: 0, np: "" };
+  var S = { sess: null, acc: null, req: false, mailOn: null, set: {}, addr: null, zones: null, ch: null, ready: false };
+  var A = { step: "mail", em: "", until: 0, tries: 0, cb: null, must: false, busy: 0, np: "" };
   var V = { open: false, mode: "auth", tab: "home", det: null, list: null, more: false, form: null };
 
   /* ---------- утилиты ---------- */
@@ -35,12 +35,13 @@
   function aerr(e) {
     var m = String((e && (e.message || e.msg || e.error_description)) || e || "").toLowerCase(), c = e && (e.status || e.code);
     if (c == 429 || /rate limit|too many|security purposes|only request this/.test(m)) return "Слишком много попыток. Подождите минуту и попробуйте снова.";
-    if (/provider|phone.*(disabled|not enabled)|unsupported phone|sms.*(disabled|not configured)|hook/.test(m)) return "Вход по SMS временно недоступен. Оформите заказ через WhatsApp или позвоните нам.";
-    if (/invalid phone|phone number/.test(m)) return "Проверьте номер телефона.";
-    if (/expired or is invalid|otp_expired/.test(m + " " + (e && e.code))) return "Неверный код или срок его действия истёк. Проверьте SMS или запросите новый код.";
+    if (/email rate limit|over_email_send_rate/.test(m + " " + (e && e.code))) return "Слишком много писем за короткое время. Попробуйте позже.";
+    if (/not authorized|provider|signups? not allowed|email.*(disabled|not enabled)|smtp|sending/.test(m)) return "Вход по почте временно недоступен. Оформите заказ через WhatsApp или позвоните нам.";
+    if (/invalid.*email|email.*invalid|validate email/.test(m)) return "Проверьте адрес почты.";
+    if (/expired or is invalid|otp_expired/.test(m + " " + (e && e.code))) return "Неверный код или срок его действия истёк. Проверьте письмо или запросите новый код.";
     if (/expired/.test(m)) return "Срок действия кода истёк. Запросите новый код.";
-    if (/already.*(registered|exists|used)/.test(m)) return "Этот номер уже привязан к другому аккаунту.";
-    if (/invalid|token|otp/.test(m)) return "Неверный код. Проверьте SMS и попробуйте ещё раз.";
+    if (/already.*(registered|exists|used)/.test(m)) return "Этот адрес уже привязан к другому аккаунту.";
+    if (/invalid|token|otp/.test(m)) return "Неверный код. Проверьте письмо и попробуйте ещё раз.";
     if (/fetch|network|failed to/.test(m)) return "Нет связи с сервером. Проверьте интернет.";
     return "Не получилось. Попробуйте ещё раз.";
   }
@@ -92,7 +93,7 @@
 
   function show() { if (!V.open) { V.open = true; el.classList.add("on"); document.documentElement.style.overflow = "hidden"; } }
   function close(force) {
-    if (!force && A.must && V.mode == "auth" && S.phoneOn !== false) return;
+    if (!force && A.must && V.mode == "auth" && S.mailOn !== false) return;
     V.open = false; el.classList.remove("on"); document.documentElement.style.overflow = "";
   }
   function top() { BD.scrollTop = 0; }
@@ -100,33 +101,34 @@
   /* ---------- вход ---------- */
   function login(cb, must) {
     A.cb = cb || null; A.must = !!must; V.mode = "auth";
-    if (S.sess && !hasProfile()) A.step = "name"; else if (A.step != "code") A.step = "phone";
+    if (S.sess && !hasProfile()) A.step = "name"; else if (A.step != "code") A.step = "mail";
     render(); show();
   }
   function authView() {
-    var off = S.phoneOn === false, h = "";
+    var off = S.mailOn === false, h = "";
     X.style.visibility = A.must && !off ? "hidden" : "visible";
-    if (A.step == "phone") {
-      h = '<p class="ta-ey">Вход и регистрация</p><h1 class="ta-h">Войдите <em>по номеру телефона</em></h1>'
-        + '<p class="ta-p">Пришлём SMS с кодом. Пароль не нужен: если вы у нас впервые, аккаунт создастся автоматически.'
+    if (A.step == "mail") {
+      h = '<p class="ta-ey">Вход и регистрация</p><h1 class="ta-h">Войдите <em>по почте</em></h1>'
+        + '<p class="ta-p">Пришлём письмо с кодом. Пароль не нужен: если вы у нас впервые, аккаунт создастся автоматически.'
         + (A.must ? " Вход нужен, чтобы оформлять заказы и брони и видеть их статус." : "") + "</p>"
-        + (off ? '<div class="ta-nt">Вход по SMS временно недоступен. Оформить заказ можно через WhatsApp или по телефону ресторана.</div>' : "")
-        + '<label class="ta-f"><span>Телефон</span><input class="ta-in" id="ta-ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 700 123 45 67" value="' + E(A.ph ? fmt(A.ph) : "") + '"' + (off ? " disabled" : "") + "></label>"
+        + (off ? '<div class="ta-nt">Вход временно недоступен. Оформить заказ можно через WhatsApp или по телефону ресторана.</div>' : "")
+        + '<label class="ta-f"><span>Электронная почта</span><input class="ta-in" id="ta-em" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="name@mail.kz" value="' + E(A.em) + '"' + (off ? " disabled" : "") + "></label>"
         + '<div class="ta-er" id="ta-er" role="alert"></div>'
         + '<button class="ta-go" data-a="send"' + (off ? " disabled" : "") + ">Получить код</button>"
-        + '<p class="ta-sm" style="margin-top:14px">Нажимая «Получить код», вы соглашаетесь на обработку номера телефона для входа и связи по заказам.</p>';
+        + '<p class="ta-sm" style="margin-top:14px">Нажимая «Получить код», вы соглашаетесь на обработку почты и телефона для входа и связи по заказам.</p>';
     } else if (A.step == "code") {
-      h = '<p class="ta-ey">Подтверждение</p><h1 class="ta-h">Введите <em>код из SMS</em></h1>'
-        + '<p class="ta-p">Код отправлен на ' + E(fmt(A.ph)) + ".</p>"
-        + '<label class="ta-f"><span>Код</span><input class="ta-in ta-otp" id="ta-otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" placeholder="••••••"' + (A.tries >= 5 ? " disabled" : "") + "></label>"
+      h = '<p class="ta-ey">Подтверждение</p><h1 class="ta-h">Проверьте <em>почту</em></h1>'
+        + '<p class="ta-p">Письмо отправлено на ' + E(A.em) + '. Введите код из письма или просто нажмите ссылку в нём. Если письма нет — загляните в «Спам».</p>'
+        + '<label class="ta-f"><span>Код из письма</span><input class="ta-in ta-otp" id="ta-otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" placeholder="••••••"' + (A.tries >= 5 ? " disabled" : "") + "></label>"
         + '<div class="ta-er" id="ta-er" role="alert">' + (A.tries >= 5 ? "Слишком много неверных попыток. Запросите новый код." : "") + "</div>"
         + '<button class="ta-go" data-a="verify"' + (A.tries >= 5 ? " disabled" : "") + ">Войти</button>"
-        + '<div class="ta-row" style="justify-content:space-between"><button class="ta-lk" data-a="resend" id="ta-rs"></button><button class="ta-lk" data-a="chg" style="text-align:right">Изменить номер</button></div>';
+        + '<div class="ta-row" style="justify-content:space-between"><button class="ta-lk" data-a="resend" id="ta-rs"></button><button class="ta-lk" data-a="chg" style="text-align:right">Другая почта</button></div>';
     } else if (A.step == "name") {
       h = '<p class="ta-ey">Почти готово</p><h1 class="ta-h">Как вас <em>зовут?</em></h1>'
-        + '<p class="ta-p">Имя и фамилия нужны ресторану для заказов и броней. Номер ' + E(fmt(S.acc && S.acc.phone || (S.sess && S.sess.user && S.sess.user.phone) || "")) + " подтверждён.</p>"
+        + '<p class="ta-p">Имя и телефон нужны ресторану для заказов и броней: по телефону с вами свяжутся курьер и администратор.</p>'
         + '<label class="ta-f"><span>Имя</span><input class="ta-in" id="ta-fn" autocomplete="given-name" maxlength="60"></label>'
         + '<label class="ta-f"><span>Фамилия</span><input class="ta-in" id="ta-ln" autocomplete="family-name" maxlength="60"></label>'
+        + '<label class="ta-f"><span>Телефон</span><input class="ta-in" id="ta-ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 700 123 45 67"></label>'
         + '<div class="ta-er" id="ta-er" role="alert"></div><button class="ta-go" data-a="name">Сохранить</button>'
         + '<button class="ta-lk" data-a="out">Выйти</button>';
     } else if (A.step == "link") {
@@ -139,7 +141,7 @@
         + '<button class="ta-go alt" style="margin-top:10px" data-a="skip">Не сейчас</button>';
     }
     TB.hidden = true; W.innerHTML = h; top(); timer();
-    var f = W.querySelector("#ta-ph,#ta-otp,#ta-fn");
+    var f = W.querySelector("#ta-em,#ta-otp,#ta-fn");
     if (f && !("ontouchstart" in window)) setTimeout(function () { try { f.focus(); } catch (e) {} }, 80);
   }
   var tmr;
@@ -155,12 +157,15 @@
   function err(t, ok) { var e = W.querySelector("#ta-er"); if (e) { e.textContent = t || ""; e.classList.toggle("ta-ok", !!ok); } }
   function busy(b, on, txt) { if (!b) return; if (on) { b.dataset.t = b.textContent; b.disabled = true; b.textContent = txt || "Подождите…"; } else { b.disabled = false; if (b.dataset.t) b.textContent = b.dataset.t; } }
 
+  var mailOk = function (v) { return /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/.test(v); };
+  var redirect = function () { return location.origin + location.pathname; };
+  function otp(em) { return sb.auth.signInWithOtp({ email: em, options: { shouldCreateUser: true, emailRedirectTo: redirect() } }); }
   function sendCode(b) {
-    var i = W.querySelector("#ta-ph"), d = norm(i ? i.value : A.ph);
-    if (!valid(d)) { if (i) i.classList.add("er"); return err("Введите номер полностью: +7 и 10 цифр."); }
-    if (Date.now() < A.until && d == A.ph) { A.step = "code"; return render(); }
-    A.ph = d; busy(b, true, "Отправляем…"); err("");
-    sb.auth.signInWithOtp({ phone: "+" + d }).then(function (r) {
+    var i = W.querySelector("#ta-em"), v = String(i ? i.value : A.em).trim().toLowerCase();
+    if (!mailOk(v)) { if (i) i.classList.add("er"); return err("Проверьте адрес почты, например name@mail.kz."); }
+    if (Date.now() < A.until && v == A.em) { A.step = "code"; return render(); }
+    A.em = v; busy(b, true, "Отправляем…"); err("");
+    otp(v).then(function (r) {
       busy(b, false);
       if (r.error) return err(aerr(r.error));
       A.step = "code"; A.tries = 0; A.until = Date.now() + 60000; render();
@@ -169,17 +174,17 @@
   function resend(b) {
     if (Date.now() < A.until) return;
     busy(b, true, "Отправляем…");
-    sb.auth.signInWithOtp({ phone: "+" + A.ph }).then(function (r) {
+    otp(A.em).then(function (r) {
       if (r.error) { busy(b, false); return err(aerr(r.error)); }
-      A.tries = 0; A.until = Date.now() + 60000; render(); err("Новый код отправлен.", true);
+      A.tries = 0; A.until = Date.now() + 60000; render(); err("Новое письмо отправлено.", true);
     }, function (e) { busy(b, false); err(aerr(e)); });
   }
   function verify(b) {
     var i = W.querySelector("#ta-otp"), c = (i ? i.value : "").replace(/\D/g, "");
-    if (c.length != 6) { if (i) i.classList.add("er"); return err("Введите 6 цифр из SMS."); }
+    if (c.length != 6) { if (i) i.classList.add("er"); return err("Введите 6 цифр из письма."); }
     if (A.busy || A.tries >= 5) return;
     A.busy = 1; busy(b, true, "Проверяем…"); err("");
-    sb.auth.verifyOtp({ phone: "+" + A.ph, token: c, type: "sms" }).then(function (r) {
+    sb.auth.verifyOtp({ email: A.em, token: c, type: "email" }).then(function (r) {
       A.busy = 0;
       if (r.error) {
         busy(b, false); A.tries++;
@@ -187,7 +192,7 @@
         if (A.tries >= 5) return render();
         return err(aerr(r.error) + (A.tries >= 3 ? " Осталось попыток: " + (5 - A.tries) + "." : ""));
       }
-      S.sess = r.data.session; A.step = "phone"; A.tries = 0; A.until = 0;
+      S.sess = r.data.session; A.step = "mail"; A.tries = 0; A.until = 0;
       afterLogin();
     }, function (e) { A.busy = 0; busy(b, false); err(aerr(e)); });
   }
@@ -201,14 +206,15 @@
     }, function () { W.innerHTML = '<div class="ta-em">Не удалось загрузить аккаунт. <button class="ta-lk" data-a="retry">Повторить</button></div>'; });
   }
   function saveName(b) {
-    var f = W.querySelector("#ta-fn"), l = W.querySelector("#ta-ln"), fv = (f.value || "").trim(), lv = (l.value || "").trim(), bad = /[<>{}\\]/;
+    var f = W.querySelector("#ta-fn"), l = W.querySelector("#ta-ln"), ph = W.querySelector("#ta-ph"), fv = (f.value || "").trim(), lv = (l.value || "").trim(), pv = norm(ph ? ph.value : ""), bad = /[<>{}\\]/;
     f.classList.toggle("er", !fv || bad.test(fv)); l.classList.toggle("er", !lv || bad.test(lv));
     if (!fv || !lv) return err("Укажите имя и фамилию.");
     if (bad.test(fv + lv)) return err("Уберите из имени спецсимволы.");
+    if (!valid(pv)) { if (ph) ph.classList.add("er"); return err("Укажите телефон полностью: +7 и 10 цифр."); }
     busy(b, true, "Сохраняем…");
-    sb.rpc("customer_save_profile", { p_first: fv, p_last: lv }).then(function (r) {
+    sb.rpc("customer_save_profile", { p_first: fv, p_last: lv, p_phone: pv }).then(function (r) {
       busy(b, false);
-      if (r.error || !r.data || !r.data.ok) return err(r.data && r.data.error == "name" ? "Проверьте имя и фамилию." : r.data && r.data.error == "phone" ? "Номер не подтверждён. Войдите заново." : "Не удалось сохранить. Попробуйте ещё раз.");
+      if (r.error || !r.data || !r.data.ok) return err(r.data && r.data.error == "name" ? "Проверьте имя и фамилию." : r.data && r.data.error == "phone_format" ? "Проверьте номер телефона." : r.data && r.data.error == "auth" ? "Вход не подтверждён. Войдите заново." : "Не удалось сохранить. Попробуйте ещё раз.");
       afterLogin();
     }, function () { busy(b, false); err("Нет связи с сервером."); });
   }
@@ -225,7 +231,7 @@
   }
   function done() {
     navLabel(); fill();
-    var cb = A.cb, must = A.must; A.cb = null; A.must = false; A.step = "phone";
+    var cb = A.cb, must = A.must; A.cb = null; A.must = false; A.step = "mail";
     if (cb) { close(true); try { cb(); } catch (e) {} return; }
     if (must && V.mode == "auth") { close(true); toast("Добро пожаловать, " + S.acc.profile.first_name + "!"); return; }
     V.mode = "acc"; V.tab = "home"; V.det = null; render();
@@ -233,8 +239,8 @@
   function logout() {
     if (S.ch) { try { sb.removeChannel(S.ch); } catch (e) {} S.ch = null; }
     sb.auth.signOut().catch(noop).then(function () {
-      S.sess = null; S.acc = null; S.addr = null; navLabel(); A.step = "phone"; A.ph = "";
-      if (S.req && S.phoneOn) { login(null, true); } else { close(true); toast("Вы вышли из аккаунта"); }
+      S.sess = null; S.acc = null; S.addr = null; navLabel(); A.step = "mail"; A.em = "";
+      if (S.req && S.mailOn) { login(null, true); } else { close(true); toast("Вы вышли из аккаунта"); }
     });
   }
 
@@ -520,60 +526,31 @@
   function profView() {
     var p = S.acc.profile, f = V.form;
     if (f && f.kind == "name") {
-      W.innerHTML = '<button class="ta-bk" data-a="fcancel">← Назад</button><p class="ta-ey">Личные данные</p><h1 class="ta-h">Имя и <em>фамилия</em></h1>'
+      W.innerHTML = '<button class="ta-bk" data-a="fcancel">← Назад</button><p class="ta-ey">Личные данные</p><h1 class="ta-h">Изменить <em>данные</em></h1>'
         + '<label class="ta-f"><span>Имя</span><input class="ta-in" id="ta-fn" maxlength="60" autocomplete="given-name" value="' + E(p.first_name) + '"></label>'
         + '<label class="ta-f"><span>Фамилия</span><input class="ta-in" id="ta-ln" maxlength="60" autocomplete="family-name" value="' + E(p.last_name) + '"></label>'
+        + '<label class="ta-f"><span>Телефон для связи</span><input class="ta-in" id="ta-ph" type="tel" inputmode="tel" autocomplete="tel" value="' + E(fmt(p.phone)) + '"></label>'
         + '<div class="ta-er" id="ta-er" role="alert"></div><button class="ta-go" data-a="pname">Сохранить</button>';
-      return;
-    }
-    if (f && f.kind == "phone") {
-      W.innerHTML = '<button class="ta-bk" data-a="fcancel">← Назад</button><p class="ta-ey">Личные данные</p><h1 class="ta-h">Новый <em>номер</em></h1>'
-        + '<p class="ta-p">Номер меняется только после подтверждения: пришлём SMS с кодом на новый номер.</p>'
-        + (f.sent ? '<label class="ta-f"><span>Код из SMS на ' + E(fmt(f.ph)) + '</span><input class="ta-in ta-otp" id="ta-otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>'
-          + '<div class="ta-er" id="ta-er" role="alert"></div><button class="ta-go" data-a="pverify">Подтвердить</button>'
-          : '<label class="ta-f"><span>Новый телефон</span><input class="ta-in" id="ta-ph" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 700 123 45 67"></label>'
-          + '<div class="ta-er" id="ta-er" role="alert"></div><button class="ta-go" data-a="psend">Получить код</button>');
       return;
     }
     W.innerHTML = '<p class="ta-ey">Личные данные</p><h1 class="ta-h">' + E(p.first_name) + " <em>" + E(p.last_name) + "</em></h1>"
       + '<ul class="ta-kv"><li><span>Имя</span><b>' + E(p.first_name) + "</b></li><li><span>Фамилия</span><b>" + E(p.last_name) + "</b></li>"
-      + "<li><span>Телефон</span><b>" + E(fmt(p.phone)) + "</b></li><li><span>В TAUFIK с</span><b>" + E(dd(p.created_at)) + "</b></li></ul>"
-      + '<div class="ta-row" style="margin-top:18px"><button class="ta-go alt" data-a="ename">Изменить имя</button><button class="ta-go alt" data-a="ephone">Сменить номер</button></div>'
+      + "<li><span>Почта</span><b>" + E(p.email || "—") + "</b></li>"
+      + "<li><span>Телефон</span><b>" + E(fmt(p.phone) || "—") + "</b></li><li><span>В TAUFIK с</span><b>" + E(dd(p.created_at)) + "</b></li></ul>"
+      + '<button class="ta-go alt" style="margin-top:18px" data-a="ename">Изменить имя или телефон</button>'
       + '<button class="ta-go alt" style="margin-top:22px;color:#ff8a7e!important" data-a="out">Выйти из аккаунта</button>';
   }
   function nameSave(b) {
-    var fv = W.querySelector("#ta-fn").value.trim(), lv = W.querySelector("#ta-ln").value.trim();
+    var fv = W.querySelector("#ta-fn").value.trim(), lv = W.querySelector("#ta-ln").value.trim(), pv = norm(W.querySelector("#ta-ph").value);
     if (!fv || !lv) return err("Укажите имя и фамилию.");
     if (/[<>{}\\]/.test(fv + lv)) return err("Уберите из имени спецсимволы.");
+    if (!valid(pv)) return err("Укажите телефон полностью: +7 и 10 цифр.");
     busy(b, true, "Сохраняем…");
-    sb.rpc("customer_save_profile", { p_first: fv, p_last: lv }).then(function (r) {
+    sb.rpc("customer_save_profile", { p_first: fv, p_last: lv, p_phone: pv }).then(function (r) {
       busy(b, false);
-      if (r.error || !r.data || !r.data.ok) return err("Не удалось сохранить.");
+      if (r.error || !r.data || !r.data.ok) return err(r.data && r.data.error == "phone_format" ? "Проверьте номер телефона." : "Не удалось сохранить.");
       V.form = null; loadAcc().then(function () { render(); fill(true); toast("Сохранено"); });
     });
-  }
-  function phoneSend(b) {
-    var d = norm((W.querySelector("#ta-ph") || {}).value);
-    if (!valid(d)) return err("Введите номер полностью: +7 и 10 цифр.");
-    if (S.acc && norm(S.acc.profile.phone) == d) return err("Это ваш текущий номер.");
-    busy(b, true, "Отправляем…");
-    sb.auth.updateUser({ phone: "+" + d }).then(function (r) {
-      busy(b, false);
-      if (r.error) return err(aerr(r.error));
-      V.form = { kind: "phone", ph: d, sent: 1, tries: 0 }; render();
-    }, function (e) { busy(b, false); err(aerr(e)); });
-  }
-  function phoneVerify(b) {
-    var f = V.form, c = ((W.querySelector("#ta-otp") || {}).value || "").replace(/\D/g, "");
-    if (c.length != 6) return err("Введите 6 цифр из SMS.");
-    if (f.tries >= 5) return err("Слишком много неверных попыток. Запросите код заново.");
-    busy(b, true, "Проверяем…");
-    sb.auth.verifyOtp({ phone: "+" + f.ph, token: c, type: "phone_change" }).then(function (r) {
-      busy(b, false);
-      if (r.error) { f.tries++; return err(aerr(r.error)); }
-      if (r.data && r.data.session) S.sess = r.data.session;
-      V.form = null; loadAcc().then(function () { render(); fill(true); toast("Номер изменён"); });
-    }, function (e) { busy(b, false); err(aerr(e)); });
   }
 
   /* ---------- события ---------- */
@@ -588,7 +565,7 @@
     if (a == "send") return sendCode(t);
     if (a == "verify") return verify(t);
     if (a == "resend") return resend(t);
-    if (a == "chg") { A.step = "phone"; A.tries = 0; return render(); }
+    if (a == "chg") { A.step = "mail"; A.tries = 0; return render(); }
     if (a == "name") return saveName(t);
     if (a == "link") return link(t);
     if (a == "link2") { A.cb = null; V.mode = "auth"; A.step = "link"; return render(); }
@@ -605,10 +582,7 @@
     if (a == "asave") return addrSave(t);
     if (a == "fcancel") { V.form = null; return render(); }
     if (a == "ename") { V.form = { kind: "name" }; return render(); }
-    if (a == "ephone") { V.form = { kind: "phone" }; return render(); }
     if (a == "pname") return nameSave(t);
-    if (a == "psend") return phoneSend(t);
-    if (a == "pverify") return phoneVerify(t);
   });
   el.addEventListener("input", function (e) {
     var t = e.target; t.classList.remove("er");
@@ -642,7 +616,7 @@
   }
   /* обязательный вход: true — можно продолжать; false — показано окно входа, после входа вызовется cb */
   function gate(cb) {
-    if (!S.req || S.phoneOn === false) return true;
+    if (!S.req || S.mailOn === false) return true;
     if (S.sess && hasProfile()) return true;
     login(cb, false); return false;
   }
@@ -660,14 +634,17 @@
   Promise.all([
     sb.auth.getSession().then(function (r) { S.sess = r.data && r.data.session || null; }, noop),
     rest("/rest/v1/settings?select=key,value").then(function (a) { a.forEach(function (x) { S.set[x.key] = x.value; }); S.req = S.set.customer_auth_required === "1"; }, noop),
-    rest("/auth/v1/settings").then(function (j) { S.phoneOn = !!(j && j.external && j.external.phone); }, function () { S.phoneOn = null; }),
+    rest("/auth/v1/settings").then(function (j) { S.mailOn = !!(j && j.external && j.external.email); }, function () { S.mailOn = null; }),
   ]).then(function () {
     if (!S.sess) return;
     return loadAcc().then(function () { if (hasProfile()) return loadAddr().catch(noop); }, function () {});
   }).then(function () {
     S.ready = true; navLabel(); fill();
     if (V.pend) { var t = V.pend; V.pend = null; return open(t); }
+    /* вошли по ссылке из письма, но профиль ещё не заполнен — дозаполняем */
+    if (S.sess && !hasProfile()) return login(null, S.req);
+    if (S.sess && hasProfile() && /access_token|type=(magiclink|signup)/.test(document.referrer + location.hash)) toast("Вы вошли как " + S.acc.profile.first_name);
     /* обязательная регистрация: при первом входе на сайт сразу предлагаем войти */
-    if (S.req && S.phoneOn && !(S.sess && hasProfile())) login(null, true);
+    if (S.req && S.mailOn && !(S.sess && hasProfile())) login(null, true);
   });
 })();

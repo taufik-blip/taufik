@@ -35,7 +35,7 @@ begin
     ph := public.phone_norm(u.phone); ver := true;
   else
     ph := public.phone_norm(p_phone); ver := false;
-    if ph !~ '^7\d{10}$' then
+    if ph is null or ph !~ '^7\d{10}$' then
       ph := (select phone from public.customer_profiles where user_id = uid);
       if ph is null or p_phone is not null then return json_build_object('ok', false, 'error', 'phone_format'); end if;
     end if;
@@ -122,3 +122,15 @@ begin
     'last_activity', greatest(p.last_seen_at, u.last_sign_in_at, (select max(created_at) from public.orders where user_id = p_user),
       (select max(created_at) from public.bookings where user_id = p_user)));
 end $$;
+
+-- Пустой телефон → null (иначе coalesce(phone_norm(u.phone), p.phone) терял телефон из профиля у клиентов, вошедших по почте).
+create or replace function public.phone_norm(p text)
+returns text language sql immutable set search_path to '' as $$
+  select case
+    when d = '' then null
+    when d ~ '^8\d{10}$' then '7' || substr(d, 2)
+    when d ~ '^7\d{9}$' then '7' || d
+    else d end
+  from (select regexp_replace(coalesce(p, ''), '\D', '', 'g') d) x;
+$$;
+revoke all on function public.phone_norm(text) from public, anon, authenticated;

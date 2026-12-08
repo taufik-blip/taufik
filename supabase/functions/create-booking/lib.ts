@@ -94,6 +94,13 @@ export async function permsOf(sb: any, chat: number): Promise<Set<string>> {
   return new Set((data ?? []) as string[]);
 }
 export const miniUrl = (s: Record<string, string>) => s.miniapp_url || "https://taufik-blip.github.io/taufik/tg.html";
+// Бот только уведомляет: у каждого сообщения одна кнопка «Открыть» — Mini App сразу на этом заказе или брони.
+export function openKb(s: Record<string, string>, group: boolean, kind: "o" | "b", id: string) {
+  const text = kind === "o" ? "📱 Открыть заказ" : "📱 Открыть бронь";
+  const u = miniUrl(s), url = u + (u.includes("?") ? "&" : "?") + kind + "=" + id;
+  if (!group) return { inline_keyboard: [[{ text, web_app: { url } }]] };
+  return s.bot_username ? { inline_keyboard: [[{ text, url: `https://t.me/${s.bot_username}?start=${kind}_${id}` }]] } : { inline_keyboard: [] };
+}
 
 // ---------- данные ----------
 export async function loadOrder(sb: any, id: string) {
@@ -215,7 +222,7 @@ export async function refreshOrder(sb: any, id: string) {
   for (const m of ms ?? []) {
     const chat = Number(m.chat_id);
     const pii = chat === gid ? s.group_pii !== "0" : (await permsOf(sb, chat)).has("pii");
-    await edit(chat, Number(m.message_id), orderText(o, items, pii), orderKb(o));
+    await edit(chat, Number(m.message_id), orderText(o, items, pii), openKb(s, chat === gid, "o", o.id));
   }
 }
 export async function refreshBooking(sb: any, id: string) {
@@ -227,7 +234,7 @@ export async function refreshBooking(sb: any, id: string) {
   for (const m of ms ?? []) {
     const chat = Number(m.chat_id);
     const pii = chat === gid ? s.group_pii !== "0" : (await permsOf(sb, chat)).has("pii");
-    await edit(chat, Number(m.message_id), bookingText(b, items, pii), bookingKb(b, { open: true }));
+    await edit(chat, Number(m.message_id), bookingText(b, items, pii), openKb(s, chat === gid, "b", b.id));
   }
 }
 
@@ -269,10 +276,11 @@ async function render(sb: any, row: any, s: Record<string, string>) {
   if (row.order_id) {
     const { o, items } = await loadOrder(sb, row.order_id);
     if (!o) return null;
-    if (row.kind === "order_new") return { text: orderText(o, items, pii), kb: orderKb(o), track: "order" };
+    const ok = openKb(s, row.target === "group", "o", o.id);
+    if (row.kind === "order_new") return { text: orderText(o, items, pii), kb: ok, track: "order" };
     const a = await lastActor(sb, o.id);
     const who = a?.actor_name ? `\n<i>${a.actor_type === "admin" ? "Админ-панель" : "Сотрудник"}: ${h(a.actor_name)}</i>` : "";
-    const open = { inline_keyboard: [[{ text: "📋 Открыть заказ", callback_data: `o|${o.id}|i` }]] };
+    const open = ok;
     if (row.kind === "order_cancel")
       return { text: `❌ <b>Заказ #${o.number} отменён</b>${o.rejected_reason ? "\nПричина: " + h(o.rejected_reason) : ""}\n${money(o.total)} · ${h(o.customer_name)}${who}`, kb: open };
     if (row.kind === "payment")
@@ -283,7 +291,8 @@ async function render(sb: any, row: any, s: Record<string, string>) {
   if (row.booking_id) {
     const { b, items } = await loadBooking(sb, row.booking_id);
     if (!b) return null;
-    if (row.kind === "booking_new") return { text: bookingText(b, items, pii), kb: bookingKb(b, { open: true }), track: "booking" };
+    const bk = openKb(s, row.target === "group", "b", b.id);
+    if (row.kind === "booking_new") return { text: bookingText(b, items, pii), kb: bk, track: "booking" };
     const head = row.kind === "booking_payment"
       ? `💳 <b>Бронь ${h(b.code)}</b>: ${PAY[p.to] ?? p.to}${p.to === "paid" ? ` · получено ${money(p.received ?? p.amount)}` : p.to === "refund_pending" || p.to === "refunded" ? ` · ${money(p.refund ?? 0)}` : ` · ${money(p.amount)}`}${pii && b.payer_name ? `\nПлательщик: ${h(b.payer_name)}` : ""}`
       : row.kind === "booking_prep" ? `🍳 <b>Предзаказ ${h(b.code)} готов</b> · гостей ${b.guests}, стол к ${String(b.booking_time).slice(0, 5)}`
@@ -291,7 +300,7 @@ async function render(sb: any, row: any, s: Record<string, string>) {
       : `📅 <b>Бронь ${h(b.code)}</b>: ${BS[p.to] ?? p.to}${p.by === "guest" ? " (гостем)" : ""}`;
     return {
       text: `${head}\n${h(b.guest_name)} · ${String(b.booking_time).slice(0, 5)}, ${new Date(b.booking_date + "T00:00:00").toLocaleDateString("ru-RU", { day: "numeric", month: "long" })} · 👥 ${b.guests}`,
-      kb: { inline_keyboard: [[{ text: "📋 Открыть бронирование", callback_data: `K|${b.id}` }]] },
+      kb: bk,
     };
   }
   void gid;
@@ -401,10 +410,7 @@ export async function ensureSetup(sb: any, force = false) {
     set = await tg("setWebhook", { url, secret_token: SECRET, allowed_updates: want });
   }
   await tg("setMyCommands", { commands: [
-    { command: "menu", description: "Панель управления" },
-    { command: "new", description: "Новые заказы" },
-    { command: "work", description: "Заказы в работе" },
-    { command: "bookings", description: "Бронирования" },
+    { command: "app", description: "Открыть панель TAUFIK" },
     { command: "id", description: "Мой Telegram ID" },
   ] });
   await tg("setChatMenuButton", { menu_button: { type: "web_app", text: "TAUFIK", web_app: { url: miniUrl(s) } } });

@@ -101,12 +101,40 @@ async function handle(sb: any, st: any, P: Set<string>, need: (p: string) => voi
       const { data } = await sb.rpc("tg_stats");
       const x = data ?? {};
       if (!P.has("analytics")) { delete x.revenue_today; }
-      else { const { data: au } = await sb.rpc("tg_audience"); x.audience = au ?? null; }
+      else {
+        // Для карточки «Аналитика» на главной: аудитория сайта и выручка по дням за последние 7 дней.
+        // 14 дней: текущая неделя для графика и предыдущая — для динамики.
+        const wk = new Date(Date.now() + 5 * 3600e3 - 13 * 864e5).toISOString().slice(0, 10) + "T00:00:00+05:00";
+        const [{ data: au }, { data: an }] = await Promise.all([sb.rpc("tg_audience"), sb.rpc("tg_analytics", { p_from: wk, p_to: new Date(Date.now() + 60_000).toISOString() })]);
+        x.audience = au ?? null; x.week = an?.days ?? [];
+      }
       if (!P.has("bookings.view")) { delete x.bookings_new; delete x.bookings_today; }
       if (!P.has("payments")) { delete x.pay_check; delete x.refunds; }
       const { data: recent } = await sb.from("orders").select("id,number,status,total,fulfillment,customer_name,created_at,payment_status")
         .in("status", ACTIVE).order("created_at", { ascending: true }).limit(8);
-      return { stats: x, recent: recent ?? [] };
+      // Новые события для подсветки карточек: ключи реальных записей. Панель помнит, какие уже просмотрены.
+      // Ключ доставки включает статус: каждый новый этап доставки — отдельное событие.
+      const k8 = (id: string) => String(id).slice(0, 8);
+      const canBk = P.has("bookings.view"), canKt = P.has("orders.kitchen") || canBk;
+      const tday = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Almaty" });
+      const tmr = new Date(Date.parse(tday + "T12:00:00Z") + 864e5).toISOString().slice(0, 10);
+      const none = Promise.resolve({ data: [] as any[] });
+      const [eo, ed, eb, ep, ek] = await Promise.all([
+        sb.from("orders").select("id").eq("status", "new").order("created_at", { ascending: false }).limit(40),
+        sb.from("orders").select("id,status").in("status", ["courier_assigned", "picked_up", "delivering", "delivered"]).order("updated_at", { ascending: false }).limit(40),
+        canBk ? sb.from("bookings").select("id").eq("status", "new").order("created_at", { ascending: false }).limit(40) : none,
+        P.has("payments") ? sb.from("bookings").select("id").eq("payment_status", "payment_processing").limit(40) : none,
+        canKt ? sb.from("bookings").select("id,booking_items!inner(booking_id)").in("status", ["new", "confirmed"]).eq("prep_status", "waiting")
+          .gte("booking_date", tday).lte("booking_date", tmr).limit(40) : none,
+      ]);
+      const ev: Record<string, string[]> = {
+        or: (eo.data ?? []).map((r: any) => k8(r.id)),
+        dl: (ed.data ?? []).map((r: any) => k8(r.id) + ":" + r.status.slice(0, 3)),
+      };
+      if (canBk) ev.bk = (eb.data ?? []).map((r: any) => k8(r.id));
+      if (P.has("payments")) ev.pay = (ep.data ?? []).map((r: any) => k8(r.id));
+      if (canKt) ev.kt = [...new Set<string>((ek.data ?? []).map((r: any) => k8(r.id)))];
+      return { stats: x, recent: recent ?? [], ev };
     }
     case "orders": {
       need("orders.view");

@@ -1414,12 +1414,16 @@ function ckView(k,an){const pc=an?(cdir<0?" bw":""):" st",N=cnt(),T=money(tot())
    +(q&&q.delivery_pending?'<p class="ck-nt">Стоимость доставки ресторан сообщит после подтверждения заказа — её оплачивают отдельно.</p>':"")
    +'<button class="ck-lk" data-a="nopay">Отправить заказ без онлайн-оплаты</button>';
   bar='<div class="ck-bar col"><button class="ck-go ck-pd'+(F.k?" hot":"")+'" data-a="paid"><span>Я оплатил</span>'+CKI.cc+'</button><p class="ck-fn">Оплату проверит администратор вручную: Kaspi не сообщает сайту о платеже.</p></div>'}
- else{const p=F.pd;
-  body='<div class="ck-ok2"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29"/><path d="M19 33l9 9 17-19"/></svg></div><h3 class="ck-h ctr">'+(p?"Заказ отправлен на проверку":"Заказ подготовлен")+'</h3>'+(p?'<span class="ck-chip">Ожидает проверки оплаты</span>':"")
-   +'<p class="ck-tx">Мы открыли WhatsApp с готовым сообщением для ресторана.'+(PHONE?"":" Номер ресторана пока не задан в коде (PHONE), поэтому выберите контакт вручную.")+'</p>'
-   +'<div class="ck-tl"><div class="dn"><i>'+CKI.cc+'</i><span><b>Заказ сформирован</b><small>'+N+' '+plr(N)+' · '+T+'</small></span></div><div class="cu"><i></i><span><b>Сообщение в WhatsApp</b><small>Нажмите «Отправить» в открывшемся чате</small></span></div><div><i></i><span><b>'+(p?"Проверка оплаты":"Подтверждение заказа")+'</b><small>'+(p?"Администратор сверит платёж Kaspi вручную и подтвердит заказ — до этого он не считается оплаченным":"Ресторан уточнит способ оплаты")+'</small></span></div></div>'
+ else{const p=F.pd,ss=F.sent||"wait";
+  if(ss=="wait")body='<div class="ck-ok2"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29"/></svg></div><h3 class="ck-h ctr">Отправляем заказ…</h3><p class="ck-tx">Это займёт пару секунд.</p>';
+  else if(ss!="ok")body='<h3 class="ck-h ctr">Заказ не отправлен</h3><p class="ck-tx">'+(ss=="auth"?"Войдите в аккаунт — после входа нажмите «Отправить ещё раз».":F.er=="unavailable"?"Некоторых блюд сейчас нет в меню. Вернитесь к заказу и уберите их.":F.er=="net"?"Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.":"Не удалось отправить заказ. Попробуйте ещё раз.")+'</p>'
+   +'<div class="ck-ac"><button class="ck-go" data-a="resend"><span>Отправить ещё раз</span></button></div><button class="ck-lk big" data-a="b0">Вернуться к заказу</button>'
+   +(PHONE&&ss!="auth"?'<button class="ck-lk" data-a="wa2">Не получается? Отправить через WhatsApp</button>':'');
+  else body='<div class="ck-ok2"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="29"/><path d="M19 33l9 9 17-19"/></svg></div><h3 class="ck-h ctr">'+(p?"Заказ отправлен на проверку оплаты":"Заказ принят")+'</h3>'+(p?'<span class="ck-chip">Ожидает проверки оплаты</span>':"")
+   +'<p class="ck-tx">Заказ №'+esc(ORD?ORD.n:"")+' получил ресторан. Статус обновляется на странице заказа'+(window.TP&&TP.supported?' — включите уведомления, чтобы узнать о нём сразу':'')+'.</p>'
+   +'<div class="ck-tl"><div class="dn"><i>'+CKI.cc+'</i><span><b>Заказ оформлен</b><small>'+N+' '+plr(N)+' · '+T+'</small></span></div><div class="cu"><i></i><span><b>'+(p?"Проверка оплаты":"Подтверждение заказа")+'</b><small>'+(p?"Администратор сверит платёж Kaspi и подтвердит заказ":"Ресторан подтвердит заказ и уточнит способ оплаты")+'</small></span></div><div><i></i><span><b>Готовим'+(F.m=="d"?" и доставляем":"")+'</b><small>Статусы — на странице заказа</small></span></div></div>'
    +'<a class="ck-go" id="cktr" target="_blank" rel="noopener" style="text-decoration:none;margin-bottom:10px;display:'+(ORD?'flex" href="order.html?t='+ORD.t+'"':'none"')+'><span>'+(ORD?"Следить за заказом №"+ORD.n:"")+'</span></a><div id="ckpush"></div>'
-   +'<div class="ck-ac"><button class="ck-go" data-a="wa2"><span>Открыть WhatsApp</span></button><button class="ck-go alt" data-a="clr"><span>Готово, очистить корзину</span></button></div><button class="ck-lk big" data-a="b0">Вернуться к заказу</button>'}
+   +'<div class="ck-ac"><button class="ck-go alt" data-a="clr"><span>Готово, очистить корзину</span></button></div>'}
  return ckHead()+'<div class="ck-in"><div class="ck-pane'+pc+'">'+body+'</div></div>'+bar}
 const PMSG={not_found:"Промокод не найден",inactive:"Промокод отключён",not_started:"Промокод ещё не действует",expired:"Срок действия промокода закончился",limit:"Лимит использований исчерпан",min_order:"Сумма заказа меньше минимальной для этого промокода",zero:"Скидка не применима",bad_subtotal:"Скидка не применима"};
 const OAPI=b=>fetch(CFG.SUPABASE_URL+"/functions/v1/create-order",{method:"POST",headers:Object.assign({"Content-Type":"application/json",apikey:CFG.SUPABASE_KEY},window.TA?TA.auth():{}),body:JSON.stringify(b)}).then(r=>r.json());
@@ -1445,8 +1449,9 @@ function ckSend(paid){const k=Object.keys(cart);if(!k.length)return;ORD=null;
  if(q){m.push("","Блюда: "+money(q.subtotal));if(q.pack_fee)m.push("Упаковка и одноразовая посуда: "+money(q.pack_fee));if(F.m=="d")m.push("Доставка: "+(q.delivery_fee==null?"уточняется":money(q.delivery_fee)));if(q.discount)m.push("Скидка: −"+money(q.discount))}
  else if(due()<tot())m.push("","Промокод: "+PRM.c.toUpperCase()+" (−"+money(tot()-due())+")");m.push("","Итого: "+money(pay())+(q&&q.delivery_pending?" (без доставки)":""));if(F.c.trim())m.push("Комментарий: "+F.c.trim());
  m.push("","Статус: "+(paid?"Клиент сообщил об оплате Kaspi — требуется проверка":"Онлайн-оплата не выполнялась — уточнить способ оплаты"));
- OAPI({name:F.n.trim(),phone:F.p.trim(),fulfillment:F.m=="d"?"delivery":"pickup",address:F.a.trim(),comment:F.c.trim(),payment_method:paid?"kaspi":null,promo:prm(),zone_id:F.m=="d"&&F.z||null,client_request_id:F.rid||null,items:ITM()}).then(d=>{if(d&&d.ok&&d.tracking_token){ORD={n:d.number,t:d.tracking_token};try{localStorage.setItem("taufik_last_order",JSON.stringify(ORD))}catch(e){}ckTrk()}else if(d&&d.error=="auth"&&window.TA){toast("Войдите по номеру телефона, чтобы заказ появился в аккаунте");TA.login()}}).catch(()=>{});
- ckLast=m.join("\n").replace(/[\u00a0\u202f]/g," ");wa(ckLast);F.pd=paid;cdir=1;ckGo(()=>{cani=1;st=3;rd()})}
+ OAPI({name:F.n.trim(),phone:F.p.trim(),fulfillment:F.m=="d"?"delivery":"pickup",address:F.a.trim(),comment:F.c.trim(),payment_method:paid?"kaspi":null,promo:prm(),zone_id:F.m=="d"&&F.z||null,client_request_id:F.rid||null,items:ITM()}).then(d=>{if(d&&d.ok&&d.tracking_token){ORD={n:d.number,t:d.tracking_token};F.sent="ok";try{localStorage.setItem("taufik_last_order",JSON.stringify(ORD))}catch(e){}ckTrk()}else if(d&&d.error=="auth"&&window.TA){F.sent="auth";toast("Войдите в аккаунт, чтобы оформить заказ");TA.login()}else{F.sent="err";F.er=d&&d.error||""}if(mode=="c"&&st==3)rd()}).catch(()=>{F.sent="err";F.er="net";if(mode=="c"&&st==3)rd()});
+ // Заказ уходит напрямую в систему (Supabase → Telegram персоналу). WhatsApp — только запасной путь при ошибке.
+ F.sent="wait";ckLast=m.join("\n").replace(/[\u00a0\u202f]/g," ");F.pd=paid;cdir=1;ckGo(()=>{cani=1;st=3;rd()})}
 sh.onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,v=b.dataset.v;
 if(a=="x")return closeSh();
 if(mode=="c"){const k=Object.keys(cart);
@@ -1461,6 +1466,7 @@ if(mode=="c"){const k=Object.keys(cart);
  else if(a=="kp"){F.k=1;const p=sh.querySelector(".ck-pd");if(p)p.classList.add("hot");b.classList.add("again");const sp=b.querySelector("span");if(sp)sp.textContent="Открыть Kaspi снова"}
  else if(a=="cp"){const t=String(pay()),ok=()=>toast("Сумма "+pay().toLocaleString("ru-RU")+" ₸ скопирована");try{navigator.clipboard.writeText(t).then(ok,()=>cpFb(t,ok))}catch(_){cpFb(t,ok)}}
  else if(a=="wa2"){if(ckLast)wa(ckLast)}
+ else if(a=="resend"){ckSend(F.pd)}
  else if(a=="pr")promoApply();else if(a=="paid")ckSend(1)
  else if(a=="nopay")ckSend(0)
  else if(a=="n"){

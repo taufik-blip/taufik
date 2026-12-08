@@ -290,8 +290,9 @@ async function handle(sb: any, st: any, P: Set<string>, need: (p: string) => voi
       const from = day(b.from), to = day(b.to);
       if (!from || !to) throw new Bad("dates");
       const pf = from + "T00:00:00+05:00", pt = to + "T23:59:59.999+05:00";
-      const [{ data }, { data: au }] = await Promise.all([sb.rpc("tg_analytics", { p_from: pf, p_to: pt }), sb.rpc("tg_audience", { p_from: pf, p_to: pt })]);
-      return { data: data ? { ...data, audience: au ?? null } : data };
+      const [{ data }, { data: au }, { data: mo }] = await Promise.all([sb.rpc("tg_analytics", { p_from: pf, p_to: pt }),
+        sb.rpc("tg_audience", { p_from: pf, p_to: pt }), sb.rpc("tg_analytics_more", { p_from: pf, p_to: pt })]);
+      return { data: data ? { ...data, audience: au ?? null, more: mo ?? null } : data };
     }
     case "settings": {
       need("settings");

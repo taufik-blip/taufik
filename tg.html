@@ -116,6 +116,20 @@ a{color:var(--a2);text-decoration:none}
 .seg{display:flex;background:var(--c1);border:1px solid var(--ln);border-radius:12px;padding:3px;margin-bottom:12px}
 .seg button{flex:1;padding:8px;border-radius:9px;font-weight:700;font-size:13px;color:var(--m)}
 .seg button.on{background:var(--c3);color:var(--t)}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sc{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px;border-radius:16px;background:var(--c1);border:1px solid var(--ln);text-align:left;min-height:112px}
+.sc:active{background:var(--c2)}
+.sc-t{display:flex;align-items:center;gap:6px;width:100%;color:#cfcfcf;font-size:13.5px;font-weight:700}
+.sc-d{width:7px;height:7px;border-radius:50%;background:var(--a)}
+.sc-a{margin-left:auto;color:var(--m);font-size:18px;line-height:1}
+.sc-n{margin-top:auto;font:700 26px/1.15 var(--h);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc.hot .sc-n{color:var(--a)}
+.sc-s{color:var(--m);font-size:12px;font-weight:600}
+.sl{margin-top:10px;background:var(--c1);border:1px solid var(--ln);border-radius:16px;overflow:hidden}
+.sl button{display:flex;align-items:center;gap:10px;width:100%;padding:13px 14px;text-align:left;font-size:14px;font-weight:600;border-top:1px solid var(--ln)}
+.sl button:first-child{border-top:0}
+.sl button span{flex:1}.sl b{font-weight:800}.sl b.hot{color:var(--a)}.sl i{font-style:normal;color:var(--m);font-size:18px;line-height:1}
+.sl button:active{background:var(--c2)}
 </style>
 </head>
 <body>
@@ -234,29 +248,28 @@ const empty = (t, s = "") => `<div class="empty"><b>${esc(t)}</b>${esc(s)}</div>
 
 // ---------- Главная ----------
 const VIEWS = {};
+// Главная: простые плоские карточки разделов + короткий список «ещё».
 VIEWS.home = async (v) => {
   const { stats: x, recent } = await api("stats");
   setDots(x);
-  const k = (key, t, n, hot, go) => `<button class="kpi${hot && n ? " hot" : ""}" data-go="${go || ""}" data-g="${key}"><span>${t}</span><b>${n ?? 0}</b></button>`;
-  v.innerHTML = `<div class="grid">
-    ${k("new", "Новые заказы", x.new, true, "orders")}
-    ${k("confirmed", "Принятые", x.confirmed, false, "orders")}
-    ${k("cooking", "Готовятся", x.cooking, false, "orders")}
-    ${k("ready", "Готовы", x.ready, false, "orders")}
-    ${k("delivery", "В доставке", x.delivery, false, "delivery")}
-    ${k("done", "Завершено сегодня", x.completed_today, false, can("history") ? "history" : "")}
-    ${x.bookings_new != null ? k("bk", "Новые брони", x.bookings_new, true, "bookings") : ""}
-    ${x.bookings_today != null ? k("bkt", "Брони на сегодня", x.bookings_today, false, "bookings") : ""}
-    ${x.pay_check != null ? k("pay", "Оплаты броней на проверке", x.pay_check, true, "bookings") : ""}
-    ${x.refunds != null && x.refunds ? k("rf", "Ожидают возврата", x.refunds, true, "bookings") : ""}
-    ${x.prep_upcoming != null && (can("orders.kitchen") || can("bookings.view")) ? k("prep", "Предстоящие приготовления", x.prep_upcoming, false, "kitchen") : ""}
-  </div>
-  ${x.revenue_today != null ? `<div class="card" style="margin-top:10px"><div class="row"><span class="mut">Сегодня</span><span class="mut">${x.orders_today} заказ(ов) · отмен ${x.cancelled_today}</span></div><div style="font:700 26px var(--h);margin-top:4px">${money(x.revenue_today)}</div></div>` : ""}
-  ${x.audience ? `<div class="card" style="margin-top:10px"><div class="row"><span class="mut">Сайт</span><span class="mut">всего клиентов ${x.audience.customers_total ?? 0}</span></div><div class="grid" style="margin-top:8px">
-    <div class="kpi"><span>Сейчас на сайте</span><b>${x.audience.online ?? 0}</b></div><div class="kpi"><span>Посетителей сегодня</span><b>${x.audience.visitors_today ?? 0}</b></div>
-    <div class="kpi"><span>Зарегистрировано</span><b>${x.audience.customers_total ?? 0}</b></div><div class="kpi"><span>Новых сегодня</span><b>${x.audience.customers_today ?? 0}</b></div></div></div>` : ""}
-  <div class="sec"><h2>Активные заказы</h2><small>обновлено ${ftm(new Date().toISOString())}</small></div>
-  <div id="rc">${recent.length ? recent.map(orderCard).join("") : empty("Активных заказов нет", "Новые заказы появятся здесь и придут в Telegram")}</div>`;
+  const work = (x.confirmed || 0) + (x.cooking || 0) + (x.ready || 0), au = x.audience;
+  const C = (go, g, title, n, sub, hot) => `<button class="sc${hot ? " hot" : ""}" data-go="${go}" data-g="${g}">
+    <span class="sc-t">${title}${hot ? '<i class="sc-d"></i>' : ""}<span class="sc-a">›</span></span><b class="sc-n">${n}</b><span class="sc-s">${sub}</span></button>`;
+  const cards = [C("orders", x.new ? "new" : "wrk", "Заказы", x.new || 0, `новых · в работе ${work}`, !!x.new)];
+  if (x.bookings_new != null) cards.push(C("bookings", x.bookings_new ? "bk" : "bkt", "Брони", x.bookings_new || 0, `новых · сегодня ${x.bookings_today ?? 0}`, !!x.bookings_new));
+  cards.push(C("delivery", "dl", "Доставка", x.delivery || 0, "в пути", false));
+  if (can("analytics")) cards.push(C("analytics", "an", "Аналитика", x.revenue_today != null ? money(x.revenue_today) : "—", `сегодня · заказов ${x.orders_today ?? 0}`, false));
+  const rows = [];
+  if (x.pay_check) rows.push(["bookings", "pay", "Оплаты броней на проверке", x.pay_check, true]);
+  if (x.refunds) rows.push(["bookings", "rf", "Ожидают возврата", x.refunds, true]);
+  if (x.prep_upcoming != null && (can("orders.kitchen") || can("bookings.view"))) rows.push(["kitchen", "prep", "Кухня · предзаказы", x.prep_upcoming || 0, false]);
+  if (au) rows.push(["analytics", "site", "Сайт · сейчас / сегодня", `${au.online ?? 0} / ${au.visitors_today ?? 0}`, false]);
+  if (au) rows.push(["analytics", "cust", "Клиентов зарегистрировано", au.customers_total ?? 0, false]);
+  if (can("history")) rows.push(["history", "hist", "История", "", false]);
+  v.innerHTML = `<div class="sg">${cards.join("")}</div>
+    <div class="sl">${rows.map(([go, g, t, n, hot]) => `<button data-go="${go}" data-g="${g}"><span>${t}</span><b class="${hot ? "hot" : ""}">${n}</b><i>›</i></button>`).join("")}</div>
+    <div class="sec"><h2>Активные заказы</h2><small>обновлено ${ftm(new Date().toISOString())}</small></div>
+    <div id="rc">${recent.length ? recent.map(orderCard).join("") : empty("Активных заказов нет", "Новые заказы появятся здесь и придут в Telegram")}</div>`;
   bindOrders(v);
   v.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => {
     const g = b.dataset.go; if (!g) return; tap();

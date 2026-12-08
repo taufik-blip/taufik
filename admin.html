@@ -45,6 +45,14 @@ a{color:var(--ac)}#msg{color:var(--no);min-height:20px}.err{color:var(--no)}
 .bar button.on{color:var(--ac);background:var(--card2)}
 .bar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .bar i{position:absolute;top:2px;right:calc(50% - 26px);min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--ac);color:#1a1510;font-size:11px;font-style:normal;font-weight:800;display:flex;align-items:center;justify-content:center}
+.an-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}.an-g .card{margin:0}.an-k b{display:block;font-family:var(--serif);font-size:24px;font-weight:600;margin:2px 0}.an-dl{font-size:13px}
+.an-ch{position:relative;margin-top:10px}.an-ch svg{display:block;width:100%;height:150px;overflow:visible}.an-gr{stroke:#ffffff12;stroke-width:1;vector-effect:non-scaling-stroke}
+.an-bar{fill:#e0782a}.an-c.on .an-bar{fill:#f29a55}.an-ax{fill:var(--mu);font-size:11px;text-anchor:middle}
+.an-tip{position:absolute;top:-6px;padding:5px 9px;border-radius:8px;background:#f5ecdf;color:#1a1510;font-size:12px;font-weight:700;white-space:nowrap;pointer-events:none;transform:translateY(-100%)}
+.an-tb{margin-top:8px}.an-tb summary{color:var(--mu);font-size:13px;cursor:pointer}
+.an-seg{display:flex;gap:2px;height:14px;margin:10px 0 6px}.an-seg i{display:block;min-width:4px;border-radius:4px}.s1{background:#e0782a}.s2{background:#6f9cf0}
+.an-lg{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;vertical-align:0}
+.an-li{margin:4px 0}.an-tr{height:6px;border-radius:4px;background:#ffffff0d;overflow:hidden}.an-tr i{display:block;height:100%;background:#e0782a;border-radius:4px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* ===== Оранжевое жидкое стекло ===== */
@@ -217,18 +225,19 @@ rv:"M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3l-5.5 2.9 1-6.2L3 9.6l6.2-.9z",nt:"
 pa:"M3 6h18v12H3zM3 10h18",dl:"M2 7h11v9H2zM13 10h4l4 3v3h-8M6 19a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM17 19a1.5 1.5 0 100-3 1.5 1.5 0 000 3z",
 hr:"M12 21a9 9 0 100-18 9 9 0 000 18zM12 7v5l3 2",si:"M12 21a9 9 0 100-18 9 9 0 000 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",
 se:"M4 7h10M18 7h2M4 17h2M10 17h10M16 4v6M8 14v6",hp:"M3 11l9-7 9 7M5 9.5V20h14V9.5M10 20v-6h4v6",
-kt:"M6 13h12v6a2 2 0 01-2 2H8a2 2 0 01-2-2v-6zM4 13h16M9 9c0-2 2-2 2-4M14 9c0-2 2-2 2-4",bs:"M3 6h18v12H3zM3 10h18M7 15h4"};
+jr:"M5 4h14v16H5zM9 8h6M9 12h6M9 16h4",kt:"M6 13h12v6a2 2 0 01-2 2H8a2 2 0 01-2-2v-6zM4 13h16M9 9c0-2 2-2 2-4M14 9c0-2 2-2 2-4",bs:"M3 6h18v12H3zM3 10h18M7 15h4"};
 const ico=k=>'<svg viewBox="0 0 24 24"><path d="'+IC[k]+'"/></svg>';
 // id, название, описание, иконка, подключён ли к базе
 const SEC=[["bk","Бронирования","Заявки гостей и статусы",1],["or","Заказы","Доставка и самовывоз",1],
 ["mn","Меню","Категории, блюда, цены",1],["cl","Клиенты","Аккаунты, заказы и брони",1],["st","Персонал","Кто получает заявки",1],
-["an","Аналитика","Выручка и чеки",1],["tb","Столы","Схема зала и места",1],["pr","Акции","Скидки и промокоды",1],
+["an","Аналитика","Выручка, заказы, блюда",1],["tb","Столы","Схема зала и места",1],["pr","Акции","Скидки и промокоды",1],
 ["rv","Отзывы","Оценки гостей",1],["nt","Уведомления","История событий",1],["pa","Оплата","Способы и статусы",1],
-["dl","Доставка","Зоны и стоимость",1],["hr","График работы","Часы и выходные",1],["si","Сайт","Тексты и фото",1],["hp","Главная страница","Тексты, цифры, блюда",1],["se","Настройки","Контакты ресторана",1],["kt","Кухня","Предстоящие приготовления",1],["bs","Бронь и оплата","Предоплата, условия, упаковка",1]];
+["dl","Доставка","Зоны и стоимость",1],["hr","График работы","Часы и выходные",1],["si","Сайт","Тексты и фото",1],["hp","Главная страница","Тексты, цифры, блюда",1],["se","Настройки","Контакты ресторана",1],["kt","Кухня","Предстоящие приготовления",1],["bs","Бронь и оплата","Предоплата, условия, упаковка",1],["jr","Журнал","Действия персонала и изменения",1]];
 const sec=id=>SEC.find(s=>s[0]==id);
 let cur=null,tab="new",B=[],newCount=null;
 
-const GR=[["Сегодня","bk",["bk","or","kt","cl","nt","rv"],""],["Ресторан","mn",["mn","tb","pr","dl","pa"],"Что вы предлагаете гостям"],["Управление","se",["an","bs","hp","st","hr","si","se"],"Команда, цифры и настройки"]];
+// Админ-панель управляет сайтом. Заказы и брони (приём, статусы, оплата) ведутся в Telegram-боте.
+const GR=[["Обзор","an",["an","cl","rv","jr"],""],["Сайт","mn",["mn","pr","hp","si","tb"],"Меню, акции и контент"],["Настройки","se",["se","dl","bs","hr","st"],"Ресторан, доставка, команда"]];
 let gt=0;
 const tile=(id,big)=>{const s=sec(id);return '<button class="tile'+(big?" big":"")+(s[3]?"":" off")+'" data-sec="'+id+'">'+ico(id)+(id=="bk"?'<i class="n" id="nb" hidden></i>':'')+'<b>'+s[1]+'</b><span>'+(s[3]?s[2]:"Не настроен")+'</span></button>'};
 function badge(){[["nb"],["bb"]].forEach(a=>{const e=$(a[0]);if(e&&newCount!=null){e.textContent=newCount;e.hidden=!newCount}})}
@@ -238,9 +247,10 @@ async function home(){cur=null;const g=GR[gt];
   $("view").innerHTML=(gt==0?'<div class="top"><div><h1 class="hello">Добро пожаловать<br>в TAUFIK</h1><div class="date">'+dt+'</div></div><div class="me">'+esc(S&&S.m||"Администратор")+'</div></div>'
     :'<div class="top"><div><h1 class="hello">'+g[0]+'</h1><div class="date">'+g[3]+'</div></div></div>')
   +'<div class="grid">'+g[2].map((id,i)=>tile(id,i==0)).join("")+'</div>'
+  +(gt==0?'<div class="card" style="margin-top:12px"><b>Заказы и брони — в Telegram</b><p class="mu" style="margin:4px 0 0">Приём заказов, статусы приготовления и доставки, подтверждение броней и оплаты ведутся в боте <a href="https://t.me/TaufikAgentBot" target="_blank" rel="noopener">@TaufikAgentBot</a> и его Mini App. Здесь — управление сайтом, аналитика и журнал.</p></div>':'')
   +(gt==2?'<p><button class="g" id="out" style="width:100%;margin-top:16px">Выйти из админки</button></p>':'');
   bar();badge();
-  try{const r=await api("bookings?select=status&status=eq.new");newCount=r.length;if(!cur)badge();else{const e=$("bb");if(e){e.textContent=newCount;e.hidden=!newCount}}}catch(e){}}
+}
 
 function page(id,body){cur=id;const s=sec(id);
   $("view").innerHTML='<div class="head"><button class="g" data-home="1">‹ Назад</button></div><h2 style="font-size:28px">'+s[1]+'</h2><p class="sub">'+s[2]+'</p>'+body;scrollTo(0,0)}
@@ -250,7 +260,7 @@ const fail='<p class="err">Не удалось загрузить. Провер�
 async function open(id){
   if(!sec(id)[3]){page(id,'<div class="card"><b>Раздел ещё не настроен</b><p class="mu">Для него пока нет таблиц в базе. Он появится на следующих этапах.</p></div>');return}
   page(id,wait);
-  try{if(id=="tb")return tbPlan();if(id=="hp")return hp();if(id=="kt")return kt();if(id=="bs")return bs();if(id=="bk")return bk();if(id=="cl")return cl();if(id=="st")return staff();if(id=="se")return sets();if(id=="mn")return mn();if(id=="or")return orders();if(id=="pr")return promos();if(CR[id])return crud(id);if(id=="nt")return notes();if(id=="an")return stats();if(id=="pa")return pay();if(id=="hr")return hrs();if(id=="si")return sitec()}
+  try{if(id=="tb")return tbPlan();if(id=="hp")return hp();if(id=="kt")return kt();if(id=="bs")return bs();if(id=="bk")return bk();if(id=="cl")return cl();if(id=="st")return staff();if(id=="se")return sets();if(id=="mn")return mn();if(id=="or")return orders();if(id=="pr")return promos();if(CR[id])return crud(id);if(id=="nt")return notes();if(id=="an")return stats();if(id=="jr")return journal();if(id=="pa")return pay();if(id=="hr")return hrs();if(id=="si")return sitec()}
   catch(e){if(e&&cur==id)$("view").lastElementChild.outerHTML=fail}}
 
 const bkTabs=[["new","Новые"],["pay","Оплата"],["confirmed","Подтверждённые"],["all","Все"]];
@@ -309,7 +319,7 @@ async function clCard(id){
     +'<h3>Бронирования</h3>'+(Bk.length?Bk.map(b=>'<div class="card"><span class="badge b-'+esc(b.status)+'">'+esc(ST[b.status]||b.status)+'</span> <span class="mu">'+esc(b.code)+'</span>'
       +'<div><b>'+new Date(b.booking_date+"T00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"short",year:"numeric"})+', '+esc(b.booking_time)+'</b> · '+b.guests+' гост.</div>'
       +(b.subtotal>0?'<div class="mu">Предзаказ '+rub(b.subtotal)+(b.prepay_amount>0?' · предоплата '+rub(b.prepay_amount)+' — '+esc(BPS[b.payment_status]||b.payment_status):'')+'</div>':'')
-      +(b.wishes?'<div class="mu">'+esc(b.wishes)+'</div>':'')+'<div class="row"><button class="g" data-bo="'+esc(b.id)+'">Открыть бронь</button></div></div>').join(""):'<p class="mu">Броней нет.</p>'))}
+      +(b.wishes?'<div class="mu">'+esc(b.wishes)+'</div>':'')+'</div>').join(""):'<p class="mu">Броней нет.</p>'))}
 async function clClick(b){
   if(b.dataset.clt){CL.t=b.dataset.clt;page("cl",wait);await cl();return 1}
   if(b.dataset.clq){CL.q=($("clq")||{}).value.trim();await cl();return 1}
@@ -541,12 +551,87 @@ async function crud(id){const c=CR[id],L=await api(c.t+"?select=*&order="+c.o);
 async function notes(){const L=await api("notifications_outbox?select=*&order=created_at.desc&limit=50"),SN={pending:"Ждёт отправки",sent:"Отправлено",failed:"Ошибка"};
   page("nt",L.map(n=>'<div class="card"><span class="badge'+(n.status=="failed"?' b-declined':'')+'">'+esc(SN[n.status]||n.status)+'</span> <span class="mu">'+D(n.created_at)+'</span><div style="white-space:pre-wrap">'+esc(n.message)+'</div>'+(n.last_error?'<div class="mu">'+esc(n.last_error)+'</div>':'')+'</div>').join("")||'<p class="mu">Уведомлений пока нет.</p>')}
 let ad=30;
-async function stats(){const f=new Date(Date.now()-ad*864e5).toISOString();
+// ===== Аналитика (rpc admin_analytics): только завершённые продажи, цены из заказов. Выручка ≠ прибыль. =====
+const AN={p:"30",f:"",t:""};
+const anDay=o=>new Date(Date.now()+5*3600e3+(o||0)*864e5).toISOString().slice(0,10);
+function anRange(p){const t=anDay(),y=+t.slice(0,4),mo=+t.slice(5,7),z=n=>String(n).padStart(2,"0");
+  if(p=="today")return[t,t];if(p=="yday"){const d=anDay(-1);return[d,d]}if(p=="7")return[anDay(-6),t];if(p=="30")return[anDay(-29),t];
+  if(p=="mon")return[y+"-"+z(mo)+"-01",t];
+  if(p=="pmon"){const py=mo==1?y-1:y,pm=mo==1?12:mo-1,last=new Date(Date.UTC(py,pm,0)).getUTCDate();return[py+"-"+z(pm)+"-01",py+"-"+z(pm)+"-"+z(last)]}
+  return[AN.f||anDay(-29),AN.t||t]}
+const anM=v=>Math.round(Number(v)||0).toLocaleString("ru-RU")+" ₸",anN=v=>Math.round(Number(v)||0).toLocaleString("ru-RU");
+const anD=s=>new Date(s+"T00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"short"});
+function anDelta(c,p){if(!p)return c?'<span class="mu">нет данных за прошлый период</span>':"";const d=Math.round((c-p)/p*100);
+  return '<span class="an-dl">'+(d>0?"▲ +":d<0?"▼ ":"")+d+'% <span class="mu">к прошлому периоду</span></span>'}
+// Столбцы: одна серия, тонкие столбцы со скруглённым концом, подсказка при наведении/нажатии, таблица под графиком.
+function anCols(rows,lab,val,fmt,name){const W=560,H=150,pl=4,pb=22,n=rows.length,mx=Math.max(1,...rows.map(val)),bw=(W-pl)/n,w=Math.min(24,Math.max(3,bw-2));
+  let g="";for(let i=0;i<=3;i++){const y=8+(H-pb-8)*i/3;g+='<line x1="0" x2="'+W+'" y1="'+y+'" y2="'+y+'" class="an-gr"/>'}
+  const step=Math.ceil(n/8);
+  rows.forEach((r,i)=>{const v=val(r),h=v?Math.max(3,(H-pb-8)*v/mx):0,x=pl+i*bw+(bw-w)/2,y=H-pb-h,tip=lab(r,1)+": "+fmt(v);
+    g+='<g class="an-c" data-tip="'+esc(tip)+'"><rect x="'+(pl+i*bw)+'" y="0" width="'+bw+'" height="'+(H-pb)+'" fill="transparent"/>'
+      +(h?'<path class="an-bar" d="M'+x+','+(H-pb)+'V'+(y+Math.min(4,h))+'q0,-4 4,-4h'+(w-8)+'q4,0 4,4V'+(H-pb)+'z"/>':'')
+      +((i%step==0||n<=8)?'<text x="'+(pl+i*bw+bw/2)+'" y="'+(H-6)+'" class="an-ax">'+esc(lab(r,0))+'</text>':'')+'</g>'});
+  return '<div class="an-ch"><svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="'+esc(name)+'">'+g+'</svg><div class="an-tip" hidden></div></div>'
+    +'<details class="an-tb"><summary>Таблица</summary>'+rows.filter(val).map(r=>'<div class="kv"><span>'+esc(lab(r,1))+'</span><b>'+fmt(val(r))+'</b></div>').join("")+(rows.some(val)?"":'<p class="mu">Нет продаж.</p>')+'</details>'}
+function anList(L,emptyText){const mx=Math.max(1,...L.map(x=>x.qty));return L.length?L.map(x=>'<div class="an-li"><div class="kv" style="border:0;padding:4px 0 2px"><span>'+esc(x.name)+'</span><b>'+anN(x.qty)+' шт · '+anM(x.revenue)+'</b></div><div class="an-tr"><i style="width:'+(x.qty/mx*100)+'%"></i></div></div>').join(""):'<p class="mu">'+emptyText+'</p>'}
+const AN_W=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
+async function stats(){const[f,t]=anRange(AN.p);AN.f=f;AN.t=t;
+  const P=[["today","Сегодня"],["yday","Вчера"],["7","7 дней"],["30","30 дней"],["mon","Этот месяц"],["pmon","Прошлый месяц"],["c","Период…"]];
+  const head='<div class="tabs">'+P.map(x=>'<button data-anp="'+x[0]+'" class="'+(AN.p==x[0]?"on":"")+'">'+x[1]+'</button>').join("")+'</div>'
+    +(AN.p=="c"?'<div class="card"><div class="row" style="margin:0"><label style="flex:1">С<input type="date" id="anf" value="'+f+'" max="'+anDay()+'"></label><label style="flex:1">По<input type="date" id="ant" value="'+t+'" max="'+anDay()+'"></label></div><button data-anr="1" style="width:100%">Показать</button></div>':'');
+  let a;try{a=await rpc("admin_analytics",{p_from:f,p_to:t})}catch(e){page("an",head+'<p class="err">'+(String(e).includes("forbidden")||String(e).includes("42501")?"Нет доступа к аналитике — нужна роль владельца, администратора или менеджера.":"Не удалось загрузить аналитику.")+'</p>');return}
+  if(cur!="an"&&cur!=null)return;
+  const s=a.summary,pv=a.prev,c=a.customers,b=a.bookings,fl=a.fulfillment||{},dv=fl.delivery||{orders:0,revenue:0},pk=fl.pickup||{orders:0,revenue:0},tot=dv.orders+pk.orders;
+  const one=f==t,long=a.period.days>62;
+  const tile=(l,v,d)=>'<div class="card an-k"><div class="mu">'+l+'</div><b>'+v+'</b>'+(d||"")+'</div>';
+  const series=one?{rows:a.hours,lab:(r,full)=>full?String(r.hour).padStart(2,"0")+":00–"+String(r.hour).padStart(2,"0")+":59":String(r.hour),title:"Выручка по часам"}
+    :long?{rows:a.months,lab:(r,full)=>new Date(r.month+"-01T00:00").toLocaleDateString("ru-RU",full?{month:"long",year:"numeric"}:{month:"short"}),title:"Выручка по месяцам"}
+    :{rows:a.days,lab:(r,full)=>full?new Date(r.day+"T00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"long",weekday:"short"}):String(+r.day.slice(8)),title:"Выручка по дням"};
+  page("an",head+'<p class="mu" style="margin:-4px 0 12px">'+(one?anD(f):anD(f)+" — "+anD(t))+' · сравнение с '+(a.period.days==1?anD(a.period.prev_from):anD(a.period.prev_from)+" — "+anD(a.period.prev_to))+'</p>'
+    +'<div class="an-g">'+tile("Выручка",anM(s.revenue),anDelta(s.revenue,pv.revenue))+tile("Заказов",anN(s.orders),anDelta(s.orders,pv.orders))
+    +tile("Средний чек",s.orders?anM(s.avg):"—",s.orders?anDelta(s.avg,pv.avg):"")+tile("Продано блюд",anN(s.items_sold)+' шт')+'</div>'
+    +'<div class="card"><b>'+series.title+'</b>'+anCols(series.rows,series.lab,r=>r.revenue,anM,series.title)+'</div>'
+    +'<div class="card"><b>Доставка и самовывоз</b>'+(tot?'<div class="an-seg"><i style="flex:'+dv.orders+'" class="s1"></i><i style="flex:'+pk.orders+'" class="s2"></i></div>'
+      +'<div class="kv"><span><i class="an-lg s1"></i>Доставка</span><b>'+dv.orders+' · '+Math.round(dv.orders/tot*100)+'% · '+anM(dv.revenue)+'</b></div>'
+      +'<div class="kv" style="border:0"><span><i class="an-lg s2"></i>Самовывоз</span><b>'+pk.orders+' · '+Math.round(pk.orders/tot*100)+'% · '+anM(pk.revenue)+'</b></div>':'<p class="mu">Нет продаж за период.</p>')+'</div>'
+    +'<div class="card"><b>Популярные часы</b><p class="mu" style="margin:2px 0 0">Число заказов по времени оформления</p>'+anCols(a.hours,(r,full)=>full?String(r.hour).padStart(2,"0")+":00":String(r.hour),r=>r.orders,v=>anN(v)+" заказ.","Заказы по часам")+'</div>'
+    +'<div class="card"><b>Дни недели</b>'+anCols(a.weekdays,(r)=>AN_W[r.dow-1],r=>r.revenue,anM,"Выручка по дням недели")+'</div>'
+    +'<div class="card"><b>Топ блюд</b>'+anList(a.top,"Нет продаж за период.")+'</div>'
+    +'<div class="card"><b>Наименее популярные</b><p class="mu" style="margin:2px 0 6px">Блюда, которые сейчас в меню, — в том числе ни разу не заказанные за период</p>'+anList(a.bottom,"Меню пусто.")+'</div>'
+    +'<div class="card"><b>Клиенты</b><div class="kv"><span>Покупали за период</span><b>'+c.total+'</b></div><div class="kv"><span>Новые (первая покупка)</span><b>'+c.new+'</b></div><div class="kv"><span>Повторные (больше одной покупки)</span><b>'+c.repeat+'</b></div><div class="kv" style="border:0"><span>Новых аккаунтов на сайте</span><b>'+c.accounts+'</b></div></div>'
+    +'<div class="card"><b>Бронирования</b><p class="mu" style="margin:2px 0 6px">На даты периода</p><div class="kv"><span>Всего заявок</span><b>'+b.total+'</b></div><div class="kv"><span>Подтверждено</span><b>'+b.confirmed+' · гостей '+b.guests+'</b></div><div class="kv"><span>Ожидают ответа</span><b>'+b.new+'</b></div><div class="kv"><span>Отклонено / отменено</span><b>'+b.declined+' / '+b.cancelled+'</b></div><div class="kv"><span>Пришли / неявка</span><b>'+b.came+' / '+b.no_show+'</b></div><div class="kv" style="border:0"><span>Получено предоплат</span><b>'+anM(b.prepaid)+'</b></div></div>'
+    +'<div class="card"><b>Из чего выручка</b><div class="kv"><span>Блюда (по ценам в заказах)</span><b>'+anM(s.items_revenue)+'</b></div><div class="kv"><span>Упаковка</span><b>'+anM(s.pack_fees)+'</b></div><div class="kv"><span>Доставка</span><b>'+anM(s.delivery_fees)+'</b></div><div class="kv"><span>Скидки</span><b>−'+anM(s.discounts)+'</b></div>'
+      +'<div class="kv"><span>Не вошли: отменено / в работе</span><b>'+s.cancelled+' / '+s.in_progress+'</b></div><div class="kv" style="border:0"><span>Возвраты (исключены)</span><b>'+s.refunded+'</b></div>'
+      +'<p class="mu" style="margin:8px 0 0">Учитываются только завершённые продажи (доставлен или выдан, без возвратов). Это выручка, а не прибыль: себестоимость и расходы не вычитаются.</p></div>');
+  anHover()}
+function anHover(){document.querySelectorAll(".an-ch").forEach(ch=>{const tip=ch.querySelector(".an-tip");
+  const show=e=>{const g=e.target.closest(".an-c");if(!g){tip.hidden=true;return}ch.querySelectorAll(".an-c.on").forEach(x=>x.classList.remove("on"));g.classList.add("on");
+    tip.textContent=g.dataset.tip;tip.hidden=false;const r=ch.getBoundingClientRect(),gr=g.getBoundingClientRect();tip.style.left=Math.max(0,Math.min(r.width-tip.offsetWidth,gr.left-r.left+gr.width/2-tip.offsetWidth/2))+"px"};
+  ch.addEventListener("pointermove",show);ch.addEventListener("pointerdown",show);ch.addEventListener("pointerleave",()=>{tip.hidden=true;ch.querySelectorAll(".an-c.on").forEach(x=>x.classList.remove("on"))})})}
+async function anClick(b){const d=b.dataset;
+  if(d.anp){AN.p=d.anp;if(d.anp=="c"&&!AN.f)[AN.f,AN.t]=anRange("30");await stats();return 1}
+  if(d.anr){const f=$("anf").value,t=$("ant").value;if(!f||!t||f>t){alert("Проверьте даты периода");return 1}if((new Date(t)-new Date(f))/864e5>731){alert("Период — не больше двух лет");return 1}AN.f=f;AN.t=t;await stats();return 1}
+  return 0}
+const rpc=(n,b)=>api("rpc/"+n,{method:"POST",body:JSON.stringify(b)});
+// ===== Журнал действий: персонал (бот, Mini App), изменения в админ-панели, история уведомлений =====
+const JR={t:"st"},JRS={bot:"Telegram-бот",miniapp:"Mini App",admin:"Админ-панель",web:"Сайт",system:"Система"};
+function jrAct(a){const[k,v]=String(a||"").split(":");if(v&&k=="status")return "Статус → "+(OS[v]||ST[v]||v);if(v&&k=="payment")return "Оплата → "+(PS[v]||v);return a}
+async function journal(){const T=[["st","Персонал"],["ad","Админ-панель"],["nt","Уведомления"]];let body="";
+  if(JR.t=="st"){const L=await api("staff_actions?select=at,actor_name,actor_role,source,action,entity,entity_id,details&order=at.desc&limit=100");
+    body=L.map(x=>'<div class="card"><span class="badge">'+esc(JRS[x.source]||x.source||"")+'</span> <span class="mu">'+D(x.at)+'</span><div><b>'+esc(x.actor_name||"—")+'</b>'+(x.actor_role?' <span class="mu">· '+esc(x.actor_role)+'</span>':'')+'</div><div>'+esc(jrAct(x.action))+(x.entity?' <span class="mu">· '+esc(x.entity=="order"?"заказ":x.entity=="booking"?"бронь":x.entity)+'</span>':'')+'</div>'+(x.details&&x.details.reason?'<div class="mu">'+esc(x.details.reason)+'</div>':'')+'</div>').join("")||'<p class="mu">Действий пока нет.</p>'}
+  else if(JR.t=="ad"){const L=await api("audit_log?select=at,actor_email,actor_role,action,entity,entity_id,summary&order=at.desc&limit=100");
+    const AC={INSERT:"Создано",UPDATE:"Изменено",DELETE:"Удалено",insert:"Создано",update:"Изменено",delete:"Удалено"};
+    body=L.map(x=>'<div class="card"><span class="badge">'+esc(AC[x.action]||x.action)+'</span> <span class="mu">'+D(x.at)+'</span><div><b>'+esc(x.actor_email||"система")+'</b>'+(x.actor_role?' <span class="mu">· '+esc(x.actor_role)+'</span>':'')+'</div><div>'+esc(x.summary||x.entity||"")+'</div></div>').join("")||'<p class="mu">Изменений пока нет.</p>'}
+  else{const L=await api("notifications_outbox?select=*&parent_id=not.is.null&order=created_at.desc&limit=60"),SN={pending:"Ждёт отправки",sent:"Отправлено",failed:"Ошибка",skipped:"Пропущено"};
+    body='<p class="mu">Доставка уведомлений персоналу в Telegram. Повторы — автоматически.</p>'+(L.map(n=>'<div class="card"><span class="badge'+(n.status=="failed"?' b-declined':'')+'">'+esc(SN[n.status]||n.status)+'</span> <span class="mu">'+D(n.created_at)+' · '+(n.target=="group"?"группа":"лично")+(n.attempts>1?' · попыток: '+n.attempts:'')+'</span><div style="white-space:pre-wrap">'+esc(String(n.message||"").replace(/<[^>]+>/g,""))+'</div>'+(n.last_error?'<div class="mu">'+esc(n.last_error)+'</div>':'')+'</div>').join("")||'<p class="mu">Уведомлений пока нет.</p>')}
+  page("jr",'<div class="tabs">'+T.map(x=>'<button data-jr="'+x[0]+'" class="'+(JR.t==x[0]?"on":"")+'">'+x[1]+'</button>').join("")+'</div>'+body)}
+async function jrClick(b){if(b.dataset.jr){JR.t=b.dataset.jr;await journal();return 1}return 0}
+async function statsOld(){const f=new Date(Date.now()-ad*864e5).toISOString();
   const[O,K]=await Promise.all([api("orders?select=total,status,payment_status,order_items(item_name,qty)&created_at=gte."+f+"&limit=1000"),api("bookings?select=status&created_at=gte."+f+"&limit=1000")]);
   const A=O.filter(o=>o.status!="cancelled"),rev=A.reduce((s,o)=>s+o.total,0),pd=A.filter(o=>o.payment_status=="paid").reduce((s,o)=>s+o.total,0),T={},m=v=>Number(v).toLocaleString("ru-RU")+" ₸",big=v=>'<b style="font-size:24px">'+v+'</b>';
   A.forEach(o=>(o.order_items||[]).forEach(i=>T[i.item_name]=(T[i.item_name]||0)+i.qty));
   const top=Object.entries(T).sort((a,b)=>b[1]-a[1]).slice(0,5);
-  page("an",'<div class="tabs">'+[7,30,90].map(d=>'<button data-ad="'+d+'" class="'+(ad==d?"on":"")+'">'+d+' дн.</button>').join("")+'</div>'
+  page("an_old",'<div class="tabs">'+[7,30,90].map(d=>'<button data-ad="'+d+'" class="'+(ad==d?"on":"")+'">'+d+' дн.</button>').join("")+'</div>'
   +'<div class="card"><div class="mu">Заказов (без отменённых)</div>'+big(A.length)+'</div>'
   +'<div class="card"><div class="mu">Сумма заказов</div>'+big(m(rev))+'<div class="mu">Из них оплачено: '+m(pd)+'</div></div>'
   +'<div class="card"><div class="mu">Средний чек</div>'+big(A.length?m(Math.round(rev/A.length)):"—")+'</div>'
@@ -601,7 +686,7 @@ $("view").addEventListener("change",async e=>{const i=e.target;if(!i.dataset||!i
   try{await api("menu_categories?id=eq."+i.dataset.pkc,{method:"PATCH",...MIN,body:JSON.stringify({pack_counts:i.checked})})}catch(er){i.checked=!i.checked;alert("Не удалось сохранить")}i.disabled=false});
 $("view").onclick=async e=>{const b=e.target.closest("button");if(!b)return;
   try{
-    if(await clClick(b)||await tpClick(b)||await hpClick(b)||await mnClick(b)||await bxClick(b)||await xClick(b))return;
+    if(await anClick(b)||await jrClick(b)||await clClick(b)||await tpClick(b)||await hpClick(b)||await mnClick(b)||await bxClick(b)||await xClick(b))return;
     if(b.id=="out"){save(null);return start()}
     if(b.dataset.home)return home();
     if(b.dataset.sec)return open(b.dataset.sec);

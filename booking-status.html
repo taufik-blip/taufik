@@ -3,6 +3,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#14110f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TAUFIK">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Моя бронь — TAUFIK</title>
 <style>
 :root{--bg:#14110f;--card:#1d1916;--ln:#ffffff14;--tx:#f3ebdf;--mu:#9d9288;--ac:#f2792a;--ok:#3ecf8e;--bad:#e5484d;--wr:#f5b83d}
@@ -38,8 +45,10 @@ input{width:100%;padding:14px;border-radius:14px;border:1px solid #ffffff24;back
 </style></head><body><main>
 <div class="hd"><span class="lg">TAUFIK</span><a href="index.html">← На сайт</a></div>
 <div id="app"><div class="cd"><p class="nt">Загружаем бронь…</p></div></div>
+<div id="push"></div>
 </main>
 <script src="config.js"></script>
+<script src="push.js"></script>
 <script>
 /* Страница брони гостя по личной ссылке (?t=токен) или по коду и телефону.
    Оплата — по ссылке Kaspi ИП TAUFIK. «Я оплатил» только передаёт платёж на проверку: бронь станет оплаченной,
@@ -90,7 +99,7 @@ function render(){const b=D.booking,ps=b.payment_status,pay=D.payment,act=b.stat
  if(act&&future){h+='<div class="cd"><h2>Отмена</h2><p class="nt">'+(ps=="paid"?(new Date()<freeTill?"Бесплатная отмена до "+tm(freeTill.toISOString())+": предоплату вернём.":"Срок бесплатной отмены прошёл — решение о возврате примет администратор по условиям предоплаты."):"Если планы изменились, отмените бронь — стол освободится для других гостей.")+'</p>'
   +'<button class="btn d" data-a="cancel" style="margin-top:12px">Отменить бронь</button></div>'}
  h+='<p class="msg" id="msg"></p>'+(D.phone?'<a class="btn g" href="tel:'+E(String(D.phone).replace(/[^\d+]/g,""))+'">Позвонить в ресторан</a>':"");
- app.innerHTML=h}
+ app.innerHTML=h;if(window.TP&&!window.TPM&&T){window.TPM=1;TP.mount(document.getElementById("push"),{booking:T})}}
 app.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
  if(a=="cancel"&&!confirm("Отменить бронь?"))return;b.disabled=true;load(a)});
 if(T)load();else lookup();

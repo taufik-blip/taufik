@@ -238,7 +238,7 @@
   }
   function logout() {
     if (S.ch) { try { sb.removeChannel(S.ch); } catch (e) {} S.ch = null; }
-    sb.auth.signOut().catch(noop).then(function () {
+    (window.TP ? TP.detach() : Promise.resolve()).then(function () { return sb.auth.signOut(); }).catch(noop).then(function () {
       S.sess = null; S.acc = null; S.addr = null; navLabel(); A.step = "mail"; A.em = "";
       if (S.req && S.mailOn) { login(null, true); } else { close(true); toast("Вы вышли из аккаунта"); }
     });
@@ -248,7 +248,9 @@
   function loadAcc() {
     return sb.rpc("my_account").then(function (r) {
       if (r.error) return Promise.reject(r.error);
-      S.acc = r.data && r.data.ok ? r.data : null; navLabel(); live(); return S.acc;
+      S.acc = r.data && r.data.ok ? r.data : null; navLabel(); live();
+      if (window.TP && hasProfile()) TP.link({}); // уже включённые уведомления начинают приходить и по заказам аккаунта
+      return S.acc;
     });
   }
   function loadAddr() {
@@ -538,7 +540,10 @@
       + "<li><span>Почта</span><b>" + E(p.email || "—") + "</b></li>"
       + "<li><span>Телефон</span><b>" + E(fmt(p.phone) || "—") + "</b></li><li><span>В TAUFIK с</span><b>" + E(dd(p.created_at)) + "</b></li></ul>"
       + '<button class="ta-go alt" style="margin-top:18px" data-a="ename">Изменить имя или телефон</button>'
+      + '<div id="ta-push"></div>'
       + '<button class="ta-go alt" style="margin-top:22px;color:#ff8a7e!important" data-a="out">Выйти из аккаунта</button>';
+    // Push-уведомления о статусах всех заказов и броней аккаунта на этом устройстве.
+    if (window.TP) TP.mount(W.querySelector("#ta-push"), {});
   }
   function nameSave(b) {
     var fv = W.querySelector("#ta-fn").value.trim(), lv = W.querySelector("#ta-ln").value.trim(), pv = norm(W.querySelector("#ta-ph").value);

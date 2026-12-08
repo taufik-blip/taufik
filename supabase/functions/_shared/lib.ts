@@ -317,16 +317,23 @@ export async function dispatch(sb: any, only: { orderId?: string; bookingId?: st
       await sb.from("notifications_outbox").update({ next_attempt_at: later(5), last_error: "no recipients yet" }).eq("id", ev.id).eq("status", "pending");
       continue;
     }
-    const { data: claimed } = await sb.from("notifications_outbox").update({ status: out.length ? "expanded" : "skipped", sent_at: now })
-      .eq("id", ev.id).eq("status", "pending").select("id");
-    if (!claimed?.length) continue;
-    expanded++;
+    // Сначала создаём доставки (повторный вызов не задвоит: уникальность parent_id + chat_id),
+    // и только потом помечаем событие разобранным. Если запись доставок не удалась — событие остаётся в очереди.
     if (out.length) {
-      await sb.from("notifications_outbox").upsert(out.map((r) => ({
+      const { error: upErr } = await sb.from("notifications_outbox").upsert(out.map((r) => ({
         parent_id: ev.id, chat_id: r.chat, target: r.target, kind: ev.kind, order_id: ev.order_id, booking_id: ev.booking_id,
         payload: ev.payload, message: "",
       })), { onConflict: "parent_id,chat_id", ignoreDuplicates: true });
+      if (upErr) {
+        console.error("outbox expand", upErr.message);
+        await sb.from("notifications_outbox").update({ next_attempt_at: later(1), last_error: ("expand: " + upErr.message).slice(0, 300) }).eq("id", ev.id).eq("status", "pending");
+        continue;
+      }
     }
+    const { data: claimed } = await sb.from("notifications_outbox").update({ status: out.length ? "expanded" : "skipped", sent_at: now, last_error: null })
+      .eq("id", ev.id).eq("status", "pending").select("id");
+    if (!claimed?.length) continue;
+    expanded++;
     // Карточки, уже отправленные в Telegram, показывают актуальный статус.
     if (ev.order_id && ev.kind !== "order_new") await refreshOrder(sb, ev.order_id);
     if (ev.booking_id && ev.kind !== "booking_new") await refreshBooking(sb, ev.booking_id);
@@ -336,7 +343,7 @@ export async function dispatch(sb: any, only: { orderId?: string; bookingId?: st
   let d = sb.from("notifications_outbox").select("*").eq("status", "pending").not("chat_id", "is", null).order("id").limit(40);
   if (only.orderId) d = d.eq("order_id", only.orderId);
   else if (only.bookingId) d = d.eq("booking_id", only.bookingId);
-  else d = d.lte("next_attempt_at", now);
+  else d = d.lte("next_attempt_at", new Date().toISOString()); // свежие доставки из шага 1 уходят в этом же проходе
   const { data: rows } = await d;
   for (const row of rows ?? []) {
     const { data: claimed } = await sb.from("notifications_outbox").update({ next_attempt_at: later(2) })

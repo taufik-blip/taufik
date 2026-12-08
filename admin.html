@@ -424,11 +424,21 @@ async function bs(){const[L,C]=await Promise.all([api("settings?select=key,value
   +'<label>Условия предоплаты, отмены и возврата (видит гость перед согласием)</label><textarea id="bz_booking_terms" rows="9" maxlength="4000">'+esc(m.booking_terms||"")+'</textarea>'
   +'<p class="mu">Текущая версия условий: '+esc(m.booking_terms_version||"—")+'. При изменении текста создаётся новая версия; у каждой брони хранится версия, с которой согласился гость. Перед публикацией условий о невозврате предоплаты проверьте их с юристом (законодательство РК).</p>'
   +'<button id="bzs">Сохранить</button> <span id="bzm" class="mu"></span></div>'
+  +'<div class="card"><b style="display:block">Реквизиты для страницы «Документы»</b><p class="mu">Показываются гостям на странице legal.html (политика конфиденциальности, согласие, условия). Пустые поля выводятся как «Уточняется».</p>'
+  +LGF.map(x=>'<label>'+x[1]+'</label><input id="lg_'+x[0]+'" maxlength="200" value="'+esc(m[x[0]]||"")+'">').join("")
+  +'<button id="lgs">Сохранить реквизиты</button> <span id="lgm" class="mu"></span></div>'
   +'<div class="card"><b style="display:block">Упаковка и одноразовая посуда</b><p class="mu">Только для доставки. Считается по количеству блюд (единиц) из категорий ниже. Сумма для 1, 2, 3… блюд; после последнего уровня сетка продолжается — каждый следующий шаг на 50 ₸ больше предыдущего.</p>'
   +'<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px">'+Array.from({length:Math.max(10,tiers.length)},(_,i)=>'<label style="margin:0">'+(i+1)+' шт.<input class="bzt" type="number" inputmode="numeric" min="0" value="'+esc(tiers[i]??"")+'"></label>').join("")+'</div>'
   +'<button id="bzt">Сохранить уровни</button> <span id="bztm" class="mu"></span>'
   +'<b style="display:block;margin-top:16px">Какие категории считаются</b>'+C.map(c=>'<label style="display:flex;gap:10px;align-items:center"><input type="checkbox" style="width:auto;margin:0" data-pkc="'+esc(c.id)+'"'+(c.pack_counts!==false?" checked":"")+'> '+esc(c.title)+'</label>').join("")
   +'<p class="mu">Отдельное блюдо можно исключить в его карточке в разделе «Меню» (например, напитки в банке).</p></div>')}
+const LGF=[["legal_name","Наименование (например: ИП Иванов И. И.)"],["legal_bin","БИН / ИИН (12 цифр)"],["legal_address","Юридический адрес"],["legal_email","Почта для обращений по данным"]];
+async function lgSave(){const rows=[],er=[];
+  LGF.forEach(x=>{const v=$("lg_"+x[0]).value.trim();
+    if(x[0]=="legal_bin"&&v&&!/^\d{12}$/.test(v))er.push(x[1]);else if(x[0]=="legal_email"&&v&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v))er.push(x[1]);else rows.push({key:x[0],value:v})});
+  if(er.length)return alert("Проверьте: "+er.join("; "));
+  rows.push({key:"legal_updated",value:new Date().toLocaleDateString("ru-RU",{day:"numeric",month:"long",year:"numeric"})});
+  await api("settings",{method:"POST",headers:{Prefer:"resolution=merge-duplicates"},body:JSON.stringify(rows)});$("lgm").textContent="Сохранено"}
 async function bsSave(){const rows=[],er=[];
   BZ.forEach(x=>{const v=$("bz_"+x[0]).value.trim(),n=+v;if(v===""||!Number.isInteger(n)||n<x[2]||n>x[3])er.push(x[1]);else rows.push({key:x[0],value:String(n)})});
   const u=$("bz_kaspi_pay_url").value.trim();if(!/^https:\/\/(pay\.)?kaspi\.kz\/\S+$/.test(u))er.push("Ссылка Kaspi");else rows.push({key:"kaspi_pay_url",value:u});
@@ -449,6 +459,7 @@ async function bxClick(b){const d=b.dataset;
   if(d.ktf){ktf=d.ktf;await kt();return 1}
   if(b.id=="bzs"){b.disabled=true;try{await bsSave()}finally{b.disabled=false}return 1}
   if(b.id=="bzt"){await bsTiers();return 1}
+  if(b.id=="lgs"){b.disabled=true;try{await lgSave()}finally{b.disabled=false}return 1}
   if(d.dfee){const s=prompt("Стоимость доставки, ₸ (0 — бесплатно):",d.cur||"");if(s===null)return 1;const fee=parseInt(String(s).replace(/\D/g,""),10);if(!(fee>=0))return alert("Введите сумму"),1;
     const r=await api("rpc/admin_set_delivery_fee",{method:"POST",body:JSON.stringify({p_order:d.dfee,p_fee:fee})}),x=r&&r[0];if(!x||!x.ok)alert("Не удалось"+(x&&x.code?": "+x.code:""));await orders();return 1}
   return 0}

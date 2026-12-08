@@ -191,6 +191,7 @@ button.g,button.no{background:transparent;border:1px solid rgba(255,255,255,.22)
 .bar i{box-shadow:none}
 .code{color:#fff}
 select{width:100%;padding:13px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:#0e0e0e;color:#fff;font-size:16px;margin:4px 0 12px}
+.hpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-top:10px}.hpf{display:flex;flex-direction:column;gap:6px;min-width:0}.hpf-i{aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--card2);border:1px dashed var(--ln);display:grid;place-items:center}.hpf-i img{width:100%;height:100%;object-fit:cover}.hpf-i span{color:var(--mu);font-size:13px}.hpf small{font-weight:700}.hpf-b{display:block;text-align:center;padding:10px;border-radius:12px;background:var(--ac);color:#14110f;font-weight:800;cursor:pointer}.hpf button{margin:0;width:100%}.hpf p{margin:0;font-size:12px}
 </style></head><body><div class="bgfx"><i></i><i></i><i></i><b></b></div><main>
 <div id="login" hidden class="login">
   <h1>TAUFIK</h1>
@@ -232,7 +233,7 @@ const SEC=[["bk","Бронирования","Заявки гостей и ста
 ["mn","Меню","Категории, блюда, цены",1],["cl","Клиенты","Аккаунты, заказы и брони",1],["st","Персонал","Кто получает заявки",1],
 ["an","Аналитика","Выручка, заказы, блюда",1],["tb","Столы","Схема зала и места",1],["pr","Акции","Скидки и промокоды",1],
 ["rv","Отзывы","Оценки гостей",1],["nt","Уведомления","История событий",1],["pa","Оплата","Способы и статусы",1],
-["dl","Доставка","Зоны и стоимость",1],["hr","График работы","Часы и выходные",1],["si","Сайт","Тексты и фото",1],["hp","Главная страница","Тексты, цифры, блюда",1],["se","Настройки","Контакты ресторана",1],["kt","Кухня","Предстоящие приготовления",1],["bs","Бронь и оплата","Предоплата, условия, упаковка",1],["jr","Журнал","Действия персонала и изменения",1]];
+["dl","Доставка","Зоны и стоимость",1],["hr","График работы","Часы и выходные",1],["si","Сайт","Тексты и фото",1],["hp","Главная страница","Тексты, фото, цифры",1],["se","Настройки","Контакты ресторана",1],["kt","Кухня","Предстоящие приготовления",1],["bs","Бронь и оплата","Предоплата, условия, упаковка",1],["jr","Журнал","Действия персонала и изменения",1]];
 const sec=id=>SEC.find(s=>s[0]==id);
 let cur=null,tab="new",B=[],newCount=null;
 
@@ -485,7 +486,7 @@ async function setPhoto(id,url,field="image_url"){const r=await api("menu_items?
   if(!Array.isArray(u)||!u.length||u[0][field]!==url)throw new Error("DB: запись блюда не обновилась (нет прав или блюдо не найдено)");
   if(old&&old!=url&&old.startsWith(PUB+"dishes/")){let used=[];const q=encodeURIComponent('"'+old+'"');try{used=await api("menu_items?select=id&or=(image_url.eq."+q+",card_image_url.eq."+q+")")||[]}catch(e){used=[1]}
     if(!used.length)await delFile(old)}}
-$("view").onchange=async e=>{const t=e.target;if(t.id!="fpc"&&t.id!="fpd")return;if(!t.files[0])return;const k=t.id.slice(2),field=k=="c"?"card_image_url":"image_url",id=t.closest(".card").querySelector("[data-ds]").dataset.ds,m=$("pm"+k);let url=null,saved=0;
+$("view").onchange=async e=>{const t=e.target;if(t.dataset&&t.dataset.hpf){await hpUp(t);return}if(t.id!="fpc"&&t.id!="fpd")return;if(!t.files[0])return;const k=t.id.slice(2),field=k=="c"?"card_image_url":"image_url",id=t.closest(".card").querySelector("[data-ds]").dataset.ds,m=$("pm"+k);let url=null,saved=0;
   try{m.textContent="Загружаем…";
     let blob;try{blob=await shrink(t.files[0])}catch(x){throw new Error("Не удалось прочитать изображение")}
     url=await upl("dishes/"+id+"/"+(k=="c"?"card-":"")+Date.now()+".jpg",blob);
@@ -761,6 +762,8 @@ async function hp(){const[L,M]=await Promise.all([api("site_content?select=key,v
   page("hp",'<p class="mu" style="margin-top:-8px">Всё, что вы здесь сохраните, появится на главной странице сайта сразу — гостю достаточно открыть или обновить страницу.</p>'
   +'<div class="card"><b style="display:block">Первый экран</b><label>Подпись над названием</label><input id="hp_hs" maxlength="80" value="'+esc(m.hero_subtitle)+'">'
   +'<label>Бегущая строка — каждая фраза с новой строки</label><textarea id="hp_mq" rows="5" maxlength="1000">'+esc(m.home_marquee)+'</textarea></div>'
+  +'<div class="card"><b style="display:block">Фото первого экрана</b><p class="mu">Три слайда. Лучше всего — квадратное фото тарелки сверху, блюдо по центру: на сайте оно вписывается в круг. Если фото нет — берётся фото блюда из этой категории меню.</p>'+hpSlots("hero_photo_",["Лагманы","Мангал","Китайская кухня"],m)+'</div>'
+  +'<div class="card"><b style="display:block">Фото зала — галерея «Атмосфера»</b><p class="mu">До шести фото интерьера. Галерея появится на сайте, когда загружено хотя бы одно фото.</p>'+hpSlots("atmo_photo_",["Фото 1","Фото 2","Фото 3","Фото 4","Фото 5","Фото 6"],m)+'</div>'
   +'<div class="card"><b style="display:block">Цифры о ресторане</b><p class="mu">Если первое поле — число (например «12» или «40+»), на сайте оно красиво «досчитывается».</p>'
   +st.map((r,i)=>{const a=r.split("|").map(x=>x.trim());return '<div style="display:grid;grid-template-columns:90px 1fr;gap:8px;margin-top:8px"><input data-hs="'+i+'" data-p="0" maxlength="12" placeholder="30" value="'+esc(a[0]||"")+'" style="margin:0"><input data-hs="'+i+'" data-p="1" maxlength="40" placeholder="Подпись" value="'+esc(a[1]||"")+'" style="margin:0"></div><input data-hs="'+i+'" data-p="2" maxlength="80" placeholder="Пояснение (можно пусто)" value="'+esc(a[2]||"")+'" style="margin:6px 0 4px">'}).join("")+'</div>'
   +'<div class="card"><b style="display:block">Блюда на вращающейся тарелке</b><p class="mu">Выберите до трёх блюд с фото. Если ничего не выбрано — показываются блюда по умолчанию.</p>'
@@ -768,7 +771,23 @@ async function hp(){const[L,M]=await Promise.all([api("site_content?select=key,v
   +'<div class="card"><b style="display:block">Блок бронирования внизу</b><label>Заголовок (первое слово обычным, остальное — оранжевым курсивом)</label><input id="hp_bt" maxlength="60" value="'+esc(m.booking_title)+'">'
   +'<label>Текст</label><textarea id="hp_bx" rows="3" maxlength="400">'+esc(m.booking_text)+'</textarea><p class="mu">Сами столы и их расположение — в разделе «Столы».</p></div>'
   +'<button data-hps="1" style="width:100%">Сохранить</button> <p id="hpm" class="mu"></p>')}
-async function hpClick(b){if(!b.dataset.hps)return 0;const v=$("view"),q=s=>v.querySelector(s);
+// Фото главной: каждый слот сохраняется сразу после загрузки (site_content: hero_photo_N, atmo_photo_N).
+function hpSlot(key,title,url){return '<div class="hpf" data-slot="'+key+'"><div class="hpf-i">'+(url?'<img src="'+esc(url)+'" alt="">':'<span>Нет фото</span>')+'</div><small>'+esc(title)+'</small>'
+  +'<label class="hpf-b">'+(url?"Заменить":"Загрузить")+'<input type="file" accept="image/*" data-hpf="'+key+'" hidden></label>'+(url?'<button class="g" data-hpr="'+key+'">Убрать</button>':'')+'<p class="mu" data-hpm="'+key+'"></p></div>'}
+function hpSlots(pre,titles,m){return '<div class="hpg">'+titles.map((t,i)=>hpSlot(pre+(i+1),t,m[pre+(i+1)])).join("")+'</div>'}
+async function hpSet(key,url){const r=await api("site_content?key=eq."+key+"&select=value"),old=r&&r[0]&&r[0].value;
+  await api("site_content",{method:"POST",headers:{Prefer:"resolution=merge-duplicates,return=minimal"},body:JSON.stringify([{key,value:url}])});
+  if(old&&old!=url&&old.startsWith(PUB+"home/"))await delFile(old)}
+async function hpUp(t){const key=t.dataset.hpf,f=t.files[0],m=$("view").querySelector('[data-hpm="'+key+'"]');if(!f)return;let url=null,saved=0;
+  try{m.textContent="Загружаем…";let blob;try{blob=await shrink(f,1600)}catch(x){throw new Error("Не удалось прочитать изображение")}
+    url=await upl("home/"+key+"-"+Date.now()+".jpg",blob);await hpSet(key,url);saved=1;
+    const w=t.closest(".hpf");w.outerHTML=hpSlot(key,w.querySelector("small").textContent,url);
+    $("view").querySelector('[data-hpm="'+key+'"]').textContent="Сохранено — на сайте уже обновилось"}
+  catch(er){if(url&&!saved)delFile(url);m.textContent="Фото НЕ сохранено: "+(er&&er.message?String(er.message).slice(0,160):"ошибка загрузки");t.value=""}}
+async function hpClick(b){
+  if(b.dataset.hpr){const key=b.dataset.hpr;if(!confirm("Убрать это фото с сайта?"))return 1;b.disabled=true;
+    try{await hpSet(key,"");const w=b.closest(".hpf");w.outerHTML=hpSlot(key,w.querySelector("small").textContent,"")}catch(e){b.disabled=false;alert("Не удалось убрать фото")}return 1}
+  if(!b.dataset.hps)return 0;const v=$("view"),q=s=>v.querySelector(s);
   const stats=[0,1,2].map(i=>[0,1,2].map(p=>q('[data-hs="'+i+'"][data-p="'+p+'"]').value.replace(/\|/g,"/").trim())).filter(a=>a[0]||a[1]).map(a=>a.join(" | ")).join("\n");
   const dishes=[...new Set([0,1,2].map(i=>q('[data-hd="'+i+'"]').value).filter(Boolean))].join("\n");
   const rows=[["hero_subtitle",$("hp_hs").value.trim()],["home_marquee",$("hp_mq").value.split("\n").map(x=>x.trim()).filter(Boolean).join("\n")],["home_stats",stats],["home_scene_dishes",dishes],["booking_title",$("hp_bt").value.trim()],["booking_text",$("hp_bx").value.trim()]].map(r=>({key:r[0],value:r[1]}));

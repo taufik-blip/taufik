@@ -8,6 +8,25 @@ export const SB_URL = Deno.env.get("SUPABASE_URL")!;
 export const db = () =>
   createClient(SB_URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 
+// ---------- клиенты сайта (Supabase Auth, вход по SMS) ----------
+// Клиент определяется только по проверенному JWT из заголовка Authorization (не по полям запроса).
+export type Customer = { id: string; phone: string | null; first_name: string; last_name: string };
+export async function customerOf(sb: any, req: Request): Promise<Customer | null> {
+  const m = /^Bearer\s+(.+)$/i.exec(req.headers.get("authorization") ?? "");
+  if (!m || m[1].split(".").length !== 3) return null; // publishable-ключ — не пользователь
+  const { data, error } = await sb.auth.getUser(m[1]);
+  const u = data?.user;
+  if (error || !u || !u.phone || !u.phone_confirmed_at) return null;
+  const { data: p } = await sb.from("customer_profiles").select("first_name,last_name").eq("user_id", u.id).maybeSingle();
+  if (!p) return null;
+  return { id: u.id, phone: u.phone, first_name: p.first_name, last_name: p.last_name };
+}
+// Обязательный вход для заказа и брони включается настройкой customer_auth_required = 1 (админка → «Клиенты»).
+export async function customerAuthRequired(sb: any): Promise<boolean> {
+  const { data } = await sb.from("settings").select("value").eq("key", "customer_auth_required").maybeSingle();
+  return data?.value === "1";
+}
+
 export const h = (s: unknown) =>
   String(s ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" } as Record<string, string>)[c]);
 export const money = (n: number) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " ₸";

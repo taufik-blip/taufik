@@ -1,7 +1,9 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { db, dispatch } from "./lib.ts";
+import { customerAuthRequired, customerOf, db, dispatch } from "./lib.ts";
 
-// Публичная точка: гость создаёт бронь (с предзаказом блюд) без входа.
+// Публичная точка: гость создаёт бронь (с предзаказом блюд).
+// Если гость вошёл в аккаунт (JWT в Authorization), бронь привязывается к его user_id;
+// при customer_auth_required = 1 бронировать без входа нельзя.
 // Цены, сумма предзаказа и предоплата считаются в базе (create_booking_preorder), суммам из браузера не доверяем.
 // Повтор запроса с тем же client_request_id возвращает ту же бронь, а не создаёт вторую.
 const ALLOWED_ORIGIN = Deno.env.get("ALLOWED_ORIGIN") ?? "*";
@@ -29,6 +31,8 @@ Deno.serve(async (req: Request) => {
   const req_id = typeof b.client_request_id === "string" && /^[A-Za-z0-9-]{8,64}$/.test(b.client_request_id) ? b.client_request_id : null;
 
   const sb = db();
+  const me = await customerOf(sb, req);
+  if (!me && await customerAuthRequired(sb)) return reply(401, { error: "auth" });
   // Антиспам по самой таблице броней (повтор того же запроса лимитом не считается).
   if (!req_id || !(await sb.from("bookings").select("id").eq("client_request_id", req_id).maybeSingle()).data) {
     const hourAgo = new Date(Date.now() - 3600_000).toISOString(), minAgo = new Date(Date.now() - 60_000).toISOString();
@@ -49,6 +53,7 @@ Deno.serve(async (req: Request) => {
   if (error || !data) { console.error("create_booking_preorder", error?.message); return reply(500, { error: "save_failed" }); }
   if (!data.ok) return reply(400, { error: data.error, item: data.item ?? undefined });
 
+  if (me && data.token) await sb.from("bookings").update({ user_id: me.id }).eq("tracking_token", data.token).is("user_id", null);
   // Уведомление поставлено в очередь триггером; отправляем сразу, при сбое Telegram повторит минутная задача.
   if (!data.repeat) {
     const { data: bk } = await sb.from("bookings").select("id").eq("tracking_token", data.token).maybeSingle();

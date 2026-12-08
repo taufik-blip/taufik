@@ -221,7 +221,7 @@ kt:"M6 13h12v6a2 2 0 01-2 2H8a2 2 0 01-2-2v-6zM4 13h16M9 9c0-2 2-2 2-4M14 9c0-2 
 const ico=k=>'<svg viewBox="0 0 24 24"><path d="'+IC[k]+'"/></svg>';
 // id, название, описание, иконка, подключён ли к базе
 const SEC=[["bk","Бронирования","Заявки гостей и статусы",1],["or","Заказы","Доставка и самовывоз",1],
-["mn","Меню","Категории, блюда, цены",1],["cl","Клиенты","Гости из бронирований",1],["st","Персонал","Кто получает заявки",1],
+["mn","Меню","Категории, блюда, цены",1],["cl","Клиенты","Аккаунты, заказы и брони",1],["st","Персонал","Кто получает заявки",1],
 ["an","Аналитика","Выручка и чеки",1],["tb","Столы","Схема зала и места",1],["pr","Акции","Скидки и промокоды",1],
 ["rv","Отзывы","Оценки гостей",1],["nt","Уведомления","История событий",1],["pa","Оплата","Способы и статусы",1],
 ["dl","Доставка","Зоны и стоимость",1],["hr","График работы","Часы и выходные",1],["si","Сайт","Тексты и фото",1],["hp","Главная страница","Тексты, цифры, блюда",1],["se","Настройки","Контакты ресторана",1],["kt","Кухня","Предстоящие приготовления",1],["bs","Бронь и оплата","Предоплата, условия, упаковка",1]];
@@ -270,11 +270,62 @@ async function bk(){
     +(b.status=="confirmed"?'<button class="g" data-s="cancelled" data-id="'+esc(b.id)+'">Отменить</button>':'')+'<button class="g" data-bo="'+esc(b.id)+'">Открыть</button></div></div>'}).join(""):'<p class="mu">Здесь пока пусто.</p>';
   page("bk",t+list)}
 
+/* Клиенты: аккаунты сайта (вход по SMS) — через admin_customers/admin_customer (владелец, администратор, менеджер);
+   вкладка «Гости из броней» — прежний список по телефонам из заявок. */
+let CL={t:"acc",q:""};
+const clTabs=()=>'<div class="tabs">'+[["acc","Аккаунты"],["old","Гости из броней"]].map(x=>'<button data-clt="'+x[0]+'" class="'+(CL.t==x[0]?"on":"")+'">'+x[1]+'</button>').join("")+'</div>';
+const ph7=p=>{const d=String(p||"").replace(/\D/g,"");return /^7\d{10}$/.test(d)?"+7 "+d.slice(1,4)+" "+d.slice(4,7)+" "+d.slice(7,9)+" "+d.slice(9):(p||"")};
+const dts=s=>s?new Date(s).toLocaleString("ru-RU",{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):"—";
+const dd=s=>s?new Date(s).toLocaleDateString("ru-RU",{day:"numeric",month:"short",year:"numeric"}):"—";
 async function cl(){
+  if(CL.t=="old")return clOld();
+  let r,m={};
+  try{[r]=await Promise.all([api("rpc/admin_customers",{method:"POST",body:JSON.stringify({p_q:CL.q,p_limit:200,p_offset:0})}),
+    api("settings?select=key,value&key=eq.customer_auth_required").then(L=>L.forEach(x=>m[x.key]=x.value)).catch(()=>{})])}
+  catch(e){if(e&&/forbidden|42501|permission/i.test(String(e.message||e)))return page("cl",clTabs()+'<div class="card"><b>Нет доступа</b><p class="mu">Аккаунты клиентов видят владелец, администратор и менеджер.</p></div>');throw e}
+  const on=m.customer_auth_required==="1";
+  const sw='<div class="card"><b>Обязательный вход по SMS: '+(on?"включён":"выключен")+'</b><p class="mu">'+(on?"Заказ и бронь на сайте можно оформить только после входа по номеру телефона.":"Гости могут заказывать без входа; вошедшие клиенты видят заказы в личном кабинете.")
+    +'</p><div class="row"><button class="'+(on?"g":"ok")+'" data-cauth="'+(on?"0":"1")+'">'+(on?"Выключить обязательный вход":"Включить обязательный вход")+'</button></div><p class="mu" id="cam"></p></div>';
+  const srch='<div class="card"><label>Поиск по имени или телефону</label><div class="row"><input id="clq" value="'+esc(CL.q)+'" placeholder="Имя, фамилия или цифры номера" style="flex:1"><button class="g" data-clq="1">Найти</button></div></div>';
+  const rows=(r&&r.rows)||[];
+  page("cl",clTabs()+sw+srch+'<p class="mu">Найдено: '+((r&&r.total)||0)+'</p>'+(rows.length?rows.map(c=>'<div class="card"><b>'+esc(c.first_name+" "+c.last_name)+'</b><div><a href="tel:+'+esc(c.phone)+'">'+esc(ph7(c.phone))+'</a></div>'
+    +'<div class="mu">С нами с '+dd(c.created_at)+' · заказов: '+c.orders+' · сумма: '+rub(c.spent)+' · броней: '+c.bookings+'</div>'
+    +'<div class="mu">Последний заказ: '+(c.last_order_at?dts(c.last_order_at):"—")+'</div><div class="row"><button class="g" data-cu="'+esc(c.user_id)+'">Открыть карточку</button></div></div>').join(""):'<p class="mu">'+(CL.q?"Никого не нашли.":"Клиенты появятся после первой регистрации на сайте.")+'</p>'));
+  const q=$("clq");if(q)q.onkeydown=e=>{if(e.key=="Enter"){CL.q=q.value.trim();cl()}}}
+async function clCard(id){
+  page("cl",wait);
+  const d=await api("rpc/admin_customer",{method:"POST",body:JSON.stringify({p_user:id})});
+  if(!d)return page("cl",'<p class="mu">Клиент не найден.</p>');
+  const p=d.profile,O=d.orders||[],Bk=d.bookings||[];
+  const it=o=>(o.items||[]).map(i=>'<div>'+esc(i.name)+' × '+i.qty+(i.price!=null?' — '+rub(i.price*i.qty):'')+'</div>').join("");
+  page("cl",'<div class="row" style="margin:0 0 10px"><button class="g" data-clt="acc">‹ Все клиенты</button></div>'
+    +'<div class="card"><b style="font-size:20px">'+esc(p.first_name+" "+p.last_name)+'</b><div><a href="tel:+'+esc(p.phone)+'">'+esc(ph7(p.phone))+'</a></div>'
+    +'<div class="mu">Регистрация: '+dts(p.created_at)+'<br>Последняя активность: '+dts(d.last_activity)+'</div>'
+    +'<div style="margin-top:8px">Заказов: <b>'+O.length+'</b> · сумма: <b>'+rub(d.spent)+'</b> · броней: <b>'+Bk.length+'</b></div></div>'
+    +'<h3>Заказы</h3>'+(O.length?O.map(o=>'<details class="card"><summary><b>№'+esc(o.number)+'</b> · '+dts(o.created_at)+' · '+rub(o.total)+' · <span class="badge">'+esc(OS[o.status]||o.status)+'</span></summary>'
+      +'<div class="mu" style="margin-top:8px">'+(o.fulfillment=="delivery"?"Доставка"+(o.address?": "+esc(o.address):""):"Самовывоз")+' · '+(o.payment_method=="kaspi"?"Kaspi":"при получении")+' · '+esc(o.payment_status||"")+'</div>'
+      +'<div style="margin-top:6px">'+it(o)+'</div><div class="mu" style="margin-top:6px">Блюда '+rub(o.subtotal)+(o.pack_fee>0?' · упаковка '+rub(o.pack_fee):'')+(o.fulfillment=="delivery"?' · доставка '+(o.delivery_fee!=null?rub(o.delivery_fee):"не указана"):'')+(o.discount>0?' · скидка −'+rub(o.discount)+(o.promo_code?" ("+esc(o.promo_code)+")":""):'')+'</div>'
+      +(o.comment?'<div class="mu">Комментарий: '+esc(o.comment)+'</div>':'')+(o.admin_note?'<div class="mu">Заметка: '+esc(o.admin_note)+'</div>':'')+'</details>').join(""):'<p class="mu">Заказов нет.</p>')
+    +'<h3>Бронирования</h3>'+(Bk.length?Bk.map(b=>'<div class="card"><span class="badge b-'+esc(b.status)+'">'+esc(ST[b.status]||b.status)+'</span> <span class="mu">'+esc(b.code)+'</span>'
+      +'<div><b>'+new Date(b.booking_date+"T00:00").toLocaleDateString("ru-RU",{day:"numeric",month:"short",year:"numeric"})+', '+esc(b.booking_time)+'</b> · '+b.guests+' гост.</div>'
+      +(b.subtotal>0?'<div class="mu">Предзаказ '+rub(b.subtotal)+(b.prepay_amount>0?' · предоплата '+rub(b.prepay_amount)+' — '+esc(BPS[b.payment_status]||b.payment_status):'')+'</div>':'')
+      +(b.wishes?'<div class="mu">'+esc(b.wishes)+'</div>':'')+'<div class="row"><button class="g" data-bo="'+esc(b.id)+'">Открыть бронь</button></div></div>').join(""):'<p class="mu">Броней нет.</p>'))}
+async function clClick(b){
+  if(b.dataset.clt){CL.t=b.dataset.clt;page("cl",wait);await cl();return 1}
+  if(b.dataset.clq){CL.q=($("clq")||{}).value.trim();await cl();return 1}
+  if(b.dataset.cu){await clCard(b.dataset.cu);return 1}
+  if(b.dataset.cauth){const on=b.dataset.cauth=="1";
+    if(on){let ok=false;try{const j=await (await fetch(U+"/auth/v1/settings",{headers:{apikey:K}})).json();ok=!!(j&&j.external&&j.external.phone)}catch(e){}
+      if(!ok){$("cam").textContent="Сначала включите вход по телефону в Supabase (Authentication → Sign In / Providers → Phone) и подключите SMS-провайдера. Иначе гости не смогут войти и оформить заказ.";return 1}
+      if(!confirm("Включить обязательный вход? Заказы и брони без входа по SMS перестанут приниматься."))return 1}
+    await api("settings",{method:"POST",headers:{Prefer:"resolution=merge-duplicates"},body:JSON.stringify([{key:"customer_auth_required",value:on?"1":"0"}])});
+    await cl();return 1}
+  return 0}
+async function clOld(){
   const L=await api("bookings?select=guest_name,guest_phone,status,booking_date&order=booking_date.desc"),M={};
   L.forEach(b=>{const k=String(b.guest_phone).replace(/\D/g,"")||b.guest_name;const c=M[k]||(M[k]={n:b.guest_name,p:b.guest_phone,all:0,ok:0,last:b.booking_date});c.all++;if(b.status=="confirmed")c.ok++});
   const A=Object.values(M);
-  page("cl",A.length?A.map(c=>'<div class="card"><b>'+esc(c.n)+'</b><div><a href="tel:'+esc(c.p)+'">'+esc(c.p)+'</a></div><div class="mu">Заявок: '+c.all+' · подтверждено: '+c.ok+' · последняя: '+esc(c.last)+'</div></div>').join(""):'<p class="mu">Клиентов пока нет.</p>')}
+  page("cl",clTabs()+(A.length?A.map(c=>'<div class="card"><b>'+esc(c.n)+'</b><div><a href="tel:'+esc(c.p)+'">'+esc(c.p)+'</a></div><div class="mu">Заявок: '+c.all+' · подтверждено: '+c.ok+' · последняя: '+esc(c.last)+'</div></div>').join(""):'<p class="mu">Клиентов пока нет.</p>'))}
 
 async function staff(){const L=await api("staff_telegram?select=*&order=created_at.asc");
   page("st",'<div class="card"><b>Подключить сотрудника</b><p class="mu">Создайте код и отправьте его боту <b>@TaufikAgentBot</b> с телефона сотрудника.</p><label>Роль в Telegram</label><select id="mkr"><option value="owner">Владелец — всё, включая сотрудников</option><option value="admin" selected>Администратор — всё, кроме сотрудников</option><option value="manager">Менеджер — заказы, доставка, оплата</option><option value="staff">Сотрудник — видит заказы, кухня</option></select><button id="mk">Создать код</button><div id="kc"></div></div>'
@@ -550,7 +601,7 @@ $("view").addEventListener("change",async e=>{const i=e.target;if(!i.dataset||!i
   try{await api("menu_categories?id=eq."+i.dataset.pkc,{method:"PATCH",...MIN,body:JSON.stringify({pack_counts:i.checked})})}catch(er){i.checked=!i.checked;alert("Не удалось сохранить")}i.disabled=false});
 $("view").onclick=async e=>{const b=e.target.closest("button");if(!b)return;
   try{
-    if(await tpClick(b)||await hpClick(b)||await mnClick(b)||await bxClick(b)||await xClick(b))return;
+    if(await clClick(b)||await tpClick(b)||await hpClick(b)||await mnClick(b)||await bxClick(b)||await xClick(b))return;
     if(b.id=="out"){save(null);return start()}
     if(b.dataset.home)return home();
     if(b.dataset.sec)return open(b.dataset.sec);

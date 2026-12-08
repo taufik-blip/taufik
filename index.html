@@ -1087,6 +1087,9 @@ body.bq-o{overflow:hidden}
 <div class="toast" id="toast"></div>
 
 <script src="config.js"></script>
+<link rel="stylesheet" href="account.css">
+<script src="vendor/supabase.js" defer></script>
+<script src="account.js" defer></script>
 <script>
 /* меню из базы: грузим параллельно со страницей; при сбое останется встроенное меню */
 window.__MP=(function(){try{var c=window.TAUFIK_CONFIG,o={headers:{apikey:c.SUPABASE_KEY},cache:"no-store"},ac=new AbortController(),tm=setTimeout(function(){ac.abort()},3500),g=function(q){o.signal=ac.signal;return fetch(c.SUPABASE_URL+"/rest/v1/"+q,o).then(function(r){return r.ok?r.json():Promise.reject()})};
@@ -1316,7 +1319,7 @@ function add(n,p,d,pop){const x=cart[n]||(cart[n]={p,q:0});x.q+=d;if(d>0)lastAdd
 function fab(pop){$("fc").textContent=cnt();$("fs").textContent=money(tot());if(pop){const b=$("fab");b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}if(mode=="c"&&st==0&&!noRd)rd()}
 $("fab").onclick=()=>openSh("c");
 const sh=$("sh"),bd=$("bd");
-function openSh(m){mode=m;st=0;cani=1;cdir=1;prevTot=null;bd.classList.add("on");sh.classList.add("on");rd();tone(262,.5,.04)}
+function openSh(m){if(window.TA)TA.fill();mode=m;st=0;cani=1;cdir=1;prevTot=null;bd.classList.add("on");sh.classList.add("on");rd();tone(262,.5,.04)}
 function closeSh(){mode=null;bd.classList.remove("on");sh.classList.remove("on")}
 bd.onclick=closeSh;
 /* свайп вниз за ручку закрывает панель оплаты (только на телефоне) */
@@ -1344,7 +1347,7 @@ else{
  else h=B.code?'<h3>Заявка принята</h3><p class="mu">Ваш код: <b>'+B.code+'</b>. Сохраните его: по коду и телефону можно проверить статус на странице <a href="booking-status.html">«Проверить бронь»</a>. Стол считается забронированным, когда ресторан подтвердит заявку.</p><button class="btn w" data-a="x">Закрыть</button>':'<h3>Не удалось отправить</h3><p class="mu">Заявка не ушла на сервер. Отправьте её в WhatsApp ресторана.</p><button class="btn w" data-a="wb">Отправить в WhatsApp</button><button class="btn g w" data-a="x">Закрыть</button>'}
 sh.innerHTML=(mode=="c"?"":'<button class="x" data-a="x" aria-label="Закрыть">×</button>')+h;if(an)sh.scrollTop=0;}
 function waText(){return "Заявка на бронь TAUFIK\nИмя: "+B.n+"\nТелефон: "+B.p+"\nДата: "+B.d+"\nВремя: "+B.t+"\nГостей: "+B.g+(B.tb?"\nСтол: "+B.tb:"")}
-async function bk(){try{const r=await fetch((CFG.SUPABASE_URL||"")+"/functions/v1/create-booking",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:B.n,phone:B.p,date:B.d,time:B.t,guests:B.g,comment:B.tb?("Стол "+B.tb):"",website:""})});const j=await r.json().catch(()=>({}));B.code=(r.ok&&j.code)?j.code:""}catch(e){B.code=""}B.busy=0;st=5;rd()}
+async function bk(){try{const r=await fetch((CFG.SUPABASE_URL||"")+"/functions/v1/create-booking",{method:"POST",headers:Object.assign({"Content-Type":"application/json"},window.TA?TA.auth():{}),body:JSON.stringify({name:B.n,phone:B.p,date:B.d,time:B.t,guests:B.g,comment:B.tb?("Стол "+B.tb):"",website:""})});const j=await r.json().catch(()=>({}));B.code=(r.ok&&j.code)?j.code:""}catch(e){B.code=""}B.busy=0;st=5;rd()}
 
 /* ===== КОРЗИНА И ОФОРМЛЕНИЕ: Заказ → Данные → Оплата Kaspi → отправка в WhatsApp ===== */
 const KASPI="https://pay.kaspi.kz/pay/mfz1vrbk";
@@ -1385,7 +1388,7 @@ function ckView(k,an){const pc=an?(cdir<0?" bw":""):" st",N=cnt(),T=money(tot())
    +ckFd("Имя",'<input value="'+esc(F.n)+'" oninput="F.n=this.value;this.parentNode.classList.remove(\'er\')" autocomplete="name" enterkeyhint="next" placeholder="Как к вам обращаться">',"f-n")
    +ckFd("Телефон",'<input type="tel" inputmode="tel" value="'+esc(F.p)+'" oninput="F.p=this.value;this.parentNode.classList.remove(\'er\')" autocomplete="tel" enterkeyhint="next" placeholder="+7 ___ ___ __ __">',"f-p")
    +'<div class="ck-gp"><span class="ck-lb">Способ получения</span><div class="ck-sg2" role="group" aria-label="Способ получения" data-m="'+F.m+'"><button type="button" class="'+(F.m=="d"?"on":"")+'" data-a="m" data-v="d"><i class="ic">'+CKI.dl+'</i><span><b>Доставка</b><small>По адресу</small></span></button><button type="button" class="'+(F.m=="s"?"on":"")+'" data-a="m" data-v="s"><i class="ic">'+CKI.pk+'</i><span><b>Самовывоз</b><small>В ресторане</small></span></button></div></div>'
-   +'<div class="ck-ad'+(F.m=="d"?" open":"")+'"><div>'+(ZN.l.length?ckFd("Зона доставки",'<select onchange="F.z=this.value;this.parentNode.classList.remove(\'er\')"><option value="">Выберите район</option>'+ZN.l.map(z=>'<option value="'+z.id+'"'+(F.z==z.id?" selected":"")+'>'+esc(z.name)+' — '+(z.fee?money(z.fee):"бесплатно")+(z.min_order?", от "+money(z.min_order):"")+'</option>').join("")+'</select>',"f-z"):"")+ckFd("Адрес доставки",'<input value="'+esc(F.a)+'" oninput="F.a=this.value;this.parentNode.classList.remove(\'er\')" autocomplete="street-address" placeholder="Улица, дом, квартира">',"f-a")+'<p class="ck-nt">К доставке добавляется «Упаковка и одноразовая посуда» — сумма зависит от количества блюд и видна на шаге оплаты.</p></div></div>'
+   +'<div class="ck-ad'+(F.m=="d"?" open":"")+'"><div>'+(ZN.l.length?ckFd("Зона доставки",'<select onchange="F.z=this.value;this.parentNode.classList.remove(\'er\')"><option value="">Выберите район</option>'+ZN.l.map(z=>'<option value="'+z.id+'"'+(F.z==z.id?" selected":"")+'>'+esc(z.name)+' — '+(z.fee?money(z.fee):"бесплатно")+(z.min_order?", от "+money(z.min_order):"")+'</option>').join("")+'</select>',"f-z"):"")+(window.TA?TA.addrPick():"")+ckFd("Адрес доставки",'<input value="'+esc(F.a)+'" oninput="F.a=this.value;this.parentNode.classList.remove(\'er\')" autocomplete="street-address" placeholder="Улица, дом, квартира">',"f-a")+'<p class="ck-nt">К доставке добавляется «Упаковка и одноразовая посуда» — сумма зависит от количества блюд и видна на шаге оплаты.</p></div></div>'
    +ckFd("Комментарий",'<textarea rows="2" oninput="F.c=this.value" placeholder="Пожелания к заказу (необязательно)">'+esc(F.c)+'</textarea>')+ckFd("Промокод",'<input id="pm-i" value="'+esc(PRM.c)+'" oninput="PRM.c=this.value;PRM.ok=0" autocapitalize="characters" autocomplete="off" placeholder="Если есть">')+'<button type="button" class="ck-lk" data-a="pr">Применить промокод</button><p class="ck-nt" id="pm-m">'+esc(PRM.ok&&tot()==PRM.s?PRM.msg:"")+'</p></div>';
   bar='<div class="ck-bar"><div class="ck-bt"><small>Итого</small><b>'+T+'</b></div><button class="ck-go" data-a="n"><span>Продолжить</span></button></div>'}
  else if(st==2){const S=pay().toLocaleString("ru-RU"),dm=F.m=="d",q=qOk()?Q.d:null;
@@ -1412,7 +1415,7 @@ function ckView(k,an){const pc=an?(cdir<0?" bw":""):" st",N=cnt(),T=money(tot())
    +'<div class="ck-ac"><button class="ck-go" data-a="wa2"><span>Открыть WhatsApp</span></button><button class="ck-go alt" data-a="clr"><span>Готово, очистить корзину</span></button></div><button class="ck-lk big" data-a="b0">Вернуться к заказу</button>'}
  return ckHead()+'<div class="ck-in"><div class="ck-pane'+pc+'">'+body+'</div></div>'+bar}
 const PMSG={not_found:"Промокод не найден",inactive:"Промокод отключён",not_started:"Промокод ещё не действует",expired:"Срок действия промокода закончился",limit:"Лимит использований исчерпан",min_order:"Сумма заказа меньше минимальной для этого промокода",zero:"Скидка не применима",bad_subtotal:"Скидка не применима"};
-const OAPI=b=>fetch(CFG.SUPABASE_URL+"/functions/v1/create-order",{method:"POST",headers:{"Content-Type":"application/json",apikey:CFG.SUPABASE_KEY},body:JSON.stringify(b)}).then(r=>r.json());
+const OAPI=b=>fetch(CFG.SUPABASE_URL+"/functions/v1/create-order",{method:"POST",headers:Object.assign({"Content-Type":"application/json",apikey:CFG.SUPABASE_KEY},window.TA?TA.auth():{}),body:JSON.stringify(b)}).then(r=>r.json());
 const ITM=()=>Object.keys(cart).map(n=>({name:n,qty:cart[n].q}));
 /* Итог заказа считает сервер (create-order, preview): блюда, упаковка для доставки, доставка по зоне, скидка. Браузер только показывает. */
 const ZN={l:[]};fetch(CFG.SUPABASE_URL+"/rest/v1/delivery_zones?select=id,name,fee,min_order&is_active=eq.true&order=sort_order",{headers:{apikey:CFG.SUPABASE_KEY}}).then(r=>r.ok?r.json():[]).then(a=>{ZN.l=Array.isArray(a)?a:[]}).catch(()=>{});
@@ -1435,7 +1438,7 @@ function ckSend(paid){const k=Object.keys(cart);if(!k.length)return;ORD=null;
  if(q){m.push("","Блюда: "+money(q.subtotal));if(q.pack_fee)m.push("Упаковка и одноразовая посуда: "+money(q.pack_fee));if(F.m=="d")m.push("Доставка: "+(q.delivery_fee==null?"уточняется":money(q.delivery_fee)));if(q.discount)m.push("Скидка: −"+money(q.discount))}
  else if(due()<tot())m.push("","Промокод: "+PRM.c.toUpperCase()+" (−"+money(tot()-due())+")");m.push("","Итого: "+money(pay())+(q&&q.delivery_pending?" (без доставки)":""));if(F.c.trim())m.push("Комментарий: "+F.c.trim());
  m.push("","Статус: "+(paid?"Клиент сообщил об оплате Kaspi — требуется проверка":"Онлайн-оплата не выполнялась — уточнить способ оплаты"));
- OAPI({name:F.n.trim(),phone:F.p.trim(),fulfillment:F.m=="d"?"delivery":"pickup",address:F.a.trim(),comment:F.c.trim(),payment_method:paid?"kaspi":null,promo:prm(),zone_id:F.m=="d"&&F.z||null,client_request_id:F.rid||null,items:ITM()}).then(d=>{if(d&&d.ok&&d.tracking_token){ORD={n:d.number,t:d.tracking_token};try{localStorage.setItem("taufik_last_order",JSON.stringify(ORD))}catch(e){}ckTrk()}}).catch(()=>{});
+ OAPI({name:F.n.trim(),phone:F.p.trim(),fulfillment:F.m=="d"?"delivery":"pickup",address:F.a.trim(),comment:F.c.trim(),payment_method:paid?"kaspi":null,promo:prm(),zone_id:F.m=="d"&&F.z||null,client_request_id:F.rid||null,items:ITM()}).then(d=>{if(d&&d.ok&&d.tracking_token){ORD={n:d.number,t:d.tracking_token};try{localStorage.setItem("taufik_last_order",JSON.stringify(ORD))}catch(e){}ckTrk()}else if(d&&d.error=="auth"&&window.TA){toast("Войдите по номеру телефона, чтобы заказ появился в аккаунте");TA.login()}}).catch(()=>{});
  ckLast=m.join("\n").replace(/[\u00a0\u202f]/g," ");wa(ckLast);F.pd=paid;cdir=1;ckGo(()=>{cani=1;st=3;rd()})}
 sh.onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,v=b.dataset.v;
 if(a=="x")return closeSh();
@@ -1457,6 +1460,7 @@ if(mode=="c"){const k=Object.keys(cart);
   if(st==0&&!k.length)return;
   if(st==1){if(!F.n.trim())return ckBad(".f-n","Укажите имя");if(F.p.replace(/\D/g,"").length<6)return ckBad(".f-p","Укажите телефон");if(F.m=="d"&&!F.a.trim())return ckBad(".f-a","Укажите адрес доставки");if(F.m=="d"&&ZN.l.length&&!F.z)return ckBad(".f-z","Выберите зону доставки")}
   const fw=()=>{cdir=1;ckGo(()=>{cani=1;st++;rd()})};
+  if(st==0&&window.TA&&!TA.gate(()=>{openSh("c");st=1;rd()}))return;
   if(st==1){if(b.disabled)return;b.disabled=true;return quote(er=>{b.disabled=false;if(er)return toast(er);fw()})}
   fw()}}
 else{
@@ -1823,13 +1827,14 @@ async function send(){if(S.busy)return;const pp=pre();
  S.busy=1;sync();msg("");
  const cm=[S.tb?"Стол "+S.tb:"",S.cm.trim()].filter(Boolean).join(". ").slice(0,500),L=cart();
  let j={},err="";
- try{const r=await fetch((CFG.SUPABASE_URL||"")+"/functions/v1/create-booking",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+ try{const r=await fetch((CFG.SUPABASE_URL||"")+"/functions/v1/create-booking",{method:"POST",headers:Object.assign({"Content-Type":"application/json"},window.TA?TA.auth():{}),body:JSON.stringify({
    name:S.n.trim(),phone:S.p.trim(),date:S.d,time:S.t,guests:S.g,items:L.map(x=>({name:x.n,qty:x.q})),prep_time:L.length?(S.prep||S.t):"",
    kitchen_comment:S.kc.trim(),wishes:S.c.trim(),comment:cm,payer_name:pp>0?S.payer.trim():"",terms_accepted:pp>0&&S.agree,terms_version:SET.booking_terms_version||"",
    client_request_id:S.rid,website:(el.querySelector("#bq-hp")||{}).value||""})});
   j=await r.json().catch(()=>({}));if(!(r.ok&&j.code))err=j.error||"fail"}catch(e){err="net"}
  S.busy=0;
  if(!err)return done(j);
+ if(err=="auth"&&window.TA){TA.login(()=>{S.st=4;form()});return msg("Войдите по номеру телефона, чтобы отправить бронь.")}
  if(err=="terms"){setP=null;loadSet().then(()=>{if(S.st==4)form()})}
  const M={too_many_requests:"Слишком много заявок с этого номера. Попробуйте позже или напишите нам в WhatsApp.",invalid_phone:"Проверьте номер телефона.",invalid_name:"Проверьте имя и фамилию.",
   date_out_of_range:"На эту дату бронь пока недоступна.",invalid_time:"Выберите другое время.",too_soon:"Это время уже недоступно — выберите время позже.",day_off:"В этот день ресторан не работает.",
@@ -1848,7 +1853,7 @@ function done(j){const d=new Date(S.d+"T00:00"),link="booking-status.html?t="+en
  +(j.token?'<a class="bq-btn" href="'+link+'">'+(pay?"Перейти к оплате":"Открыть бронь")+'</a>':'')+'<button class="bq-btn g" data-x>Готово</button></div>';
  el.querySelector(".bq-ft").remove();el.querySelector(".bq-bd").scrollTop=0;
  S.it={};S.rid=rid();S.agree=false;S.st=1}
-function open(pre){pre=pre||{};if(pre.d)S.d=pre.d;if(pre.g)S.g=pre.g;if(pre.tb!==undefined)S.tb=pre.tb;S.t="";S.st=1;
+function open(pre){pre=pre||{};if(window.TA&&!TA.gate(()=>open(pre)))return;{const me=window.TA&&TA.me();if(me){if(!S.n)S.n=me.name;if(!S.p)S.p=me.phone}}if(pre.d)S.d=pre.d;if(pre.g)S.g=pre.g;if(pre.tb!==undefined)S.tb=pre.tb;S.t="";S.st=1;
  form();document.body.classList.add("bq-o");requestAnimationFrame(()=>el.classList.add("on"));
  const sc=()=>{const on=el.querySelector(".bq-d.on"),dt=el.querySelector(".bq-dt");if(on&&dt)dt.scrollLeft=Math.max(0,on.offsetLeft-dt.clientWidth/2+on.clientWidth/2)};sc();
  loadSet().then(()=>{if(S.st==1&&el.classList.contains("on")){if(!slots(S.d).length){const n=[...Array(31).keys()].map(i=>{const x=new Date();x.setDate(x.getDate()+i);return iso(x)}).find(v=>slots(v).length);if(n)S.d=n}form();sc()}})}

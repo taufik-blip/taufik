@@ -1015,6 +1015,14 @@ body.bq-o{overflow:hidden}
 .hx-f,.hx-k.hx-f{filter:none}
 .hx-f::before{content:"";position:absolute;left:50%;top:calc(var(--v)*100%);width:calc(var(--r)*224%);aspect-ratio:1;transform:translate(-50%,-46%);border-radius:50%;background:radial-gradient(closest-side,#000000b8 66%,#00000070 82%,#0000);pointer-events:none}
 .hx-k.hx-f::before{width:118%;aspect-ratio:1.35;transform:translate(-50%,-44%);background:radial-gradient(closest-side,#00000085 42%,#0000)}
+
+/* Меню: карточки блюд парят — каждая со своей фазой; тень под ней «дышит» в такт. Только transform/opacity (дёшево). */
+.c3{animation:c3fl 5.2s ease-in-out infinite;animation-delay:calc(var(--fd,0s)*-1)}
+.c3 .fl{animation:c3sh 5.2s ease-in-out infinite;animation-delay:calc(var(--fd,0s)*-1)}
+@keyframes c3fl{0%,100%{translate:0 0;rotate:-.5deg}50%{translate:0 -12px;rotate:.6deg}}
+@keyframes c3sh{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.8);opacity:.55}}
+.car.off .c3,.car.off .c3 .fl{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.c3,.c3 .fl{animation:none}}
 </style>
 </head>
 <body>
@@ -1154,11 +1162,20 @@ if(window.__MENU)C=window.__MENU;
 IMG.cat=C.map(function(c){var CP=window.__CP||{},PH=window.__PH||{},f=String(c[1]).split(";").map(function(r){var n=r.split("|")[0];return CP[n]||PH[n]}).filter(Boolean)[0];return f?[f]:[NOPH]});
 /* меню: категории и блюда (данные из исходного файла) */
 const K=C.map((c,ci)=>({t:c[0],it:c[1].split(";").map(r=>{const a=r.split("|"),n=a[0];return{n,p:a[1]?+a[1]:null,ci,d:D.find(x=>x.n==n||(x.id=="manty"&&n.indexOf("Манты с")==0))}})}));
-const pics=it=>[...(window.__PH&&window.__PH[it.n]?[window.__PH[it.n]]:[]),...(it.d&&IMG[it.d.id]?[].concat(IMG[it.d.id]):[]),...[].concat(IMG.cat[it.ci])];
+const pics=it=>[...(window.__PH&&window.__PH[it.n]?[window.__PH[it.n]]:[]),...(it.d&&IMG[it.d.id]?[].concat(IMG[it.d.id]):[]),...(IMG.cat[it.ci]&&IMG.cat[it.ci][0]!==NOPH?[].concat(IMG.cat[it.ci]):[plate(it.ci,it.n,900,900)])];
 const ph=a=>'<img src="'+a[0]+'" data-f="'+a.slice(1).join("|")+'" alt="" decoding="async" draggable="false">';
 const QM="data:image/svg+xml,"+encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 828'><defs><radialGradient id='g' cx='50%' cy='38%' r='75%'><stop offset='0' stop-color='#2c2c2c'/><stop offset='1' stop-color='#161616'/></radialGradient></defs><rect width='600' height='828' fill='url(#g)'/><circle cx='300' cy='414' r='118' fill='none' stroke='#ff6a00' stroke-opacity='.28' stroke-width='2'/><text x='300' y='414' dy='.35em' text-anchor='middle' font-family='Georgia,serif' font-size='190' fill='#ff6a00' fill-opacity='.9'>?</text></svg>");
 /* главное фото карточки: только card_image_url из Supabase, иначе единая заглушка «?» (фото описания и старые картинки сюда не попадают) */
-const cardPh=it=>ph(window.__CP&&window.__CP[it.n]?[window.__CP[it.n],QM]:[QM]);
+/* заглушка для блюда без фото: нарисованная тарелка, цвет по категории, рисунок по названию (у каждого блюда свой) */
+const PLC={},PLH=[[96,70],[14,72],[34,80],[4,70],[38,78],[22,60]];
+const plate=(ci,n,w,h)=>{const key=ci+"|"+n+"|"+w;if(PLC[key])return PLC[key];
+let sd=7;for(const ch of String(n))sd=(sd*31+ch.charCodeAt(0))>>>0;
+const x0=w/2,y0=h*.42,R=Math.min(w,h)*.38,[hu,sa]=PLH[ci%6],r=i=>((sd>>(i*3))&7)/7;let b="";
+for(let i=0;i<7;i++){const a=i*.9+r(i)*2,d=i?R*.22+r(i+1)*R*.26:0,rr=R*.17+r(i+2)*R*.2,l=36+r(i+3)*24;
+b+="<circle cx='"+(x0+Math.cos(a)*d).toFixed(0)+"' cy='"+(y0+Math.sin(a)*d*.8).toFixed(0)+"' r='"+rr.toFixed(0)+"' fill='hsl("+((hu+(r(i+4)*30-15))|0)+","+sa+"%,"+(l|0)+"%)'/>"}
+const sv="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 "+w+" "+h+"'><defs><radialGradient id='g' cx='.5' cy='.4' r='.75'><stop offset='0' stop-color='#3a3129'/><stop offset='1' stop-color='#100e0c'/></radialGradient><radialGradient id='p' cx='.45' cy='.4' r='.6'><stop offset='0' stop-color='#f6f2ec'/><stop offset='.8' stop-color='#d3ccc3'/><stop offset='1' stop-color='#8d867e'/></radialGradient><radialGradient id='f' cx='.4' cy='.35' r='.7'><stop offset='0' stop-color='#fff' stop-opacity='.3'/><stop offset='1' stop-color='#000' stop-opacity='.25'/></radialGradient><filter id='b'><feGaussianBlur stdDeviation='"+(R*.03).toFixed(1)+"'/></filter></defs><rect width='"+w+"' height='"+h+"' fill='url(#g)'/><ellipse cx='"+(x0+6)+"' cy='"+(y0+R*.2)+"' rx='"+R+"' ry='"+(R*.8)+"' fill='#000' opacity='.5' filter='url(#b)'/><ellipse cx='"+x0+"' cy='"+y0+"' rx='"+R+"' ry='"+(R*.8)+"' fill='url(#p)'/><ellipse cx='"+x0+"' cy='"+(y0-R*.03)+"' rx='"+(R*.74)+"' ry='"+(R*.58)+"' fill='#e9e3db'/><g filter='url(#b)'>"+b+"</g><ellipse cx='"+x0+"' cy='"+(y0-R*.05)+"' rx='"+(R*.64)+"' ry='"+(R*.5)+"' fill='url(#f)'/></svg>";
+return PLC[key]="data:image/svg+xml,"+encodeURIComponent(sv)};
+const cardPh=it=>{const q=plate(it.ci,it.n,600,828);return ph(window.__CP&&window.__CP[it.n]?[window.__CP[it.n],q]:[q])};
 addEventListener("error",e=>{const i=e.target;if(i.tagName!="IMG")return;const f=(i.dataset.f||"").split("|").filter(Boolean);if(f.length){i.dataset.f=f.slice(1).join("|");i.src=f[0]}else i.style.visibility="hidden"},true);
 function toast(t){const el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),2200)}
 
@@ -1238,7 +1255,7 @@ document.querySelectorAll(".rv,.bt").forEach(el=>io.observe(el));
 /* сцена меню */
 let view=-1,cat=0,N=1,cw=240,ch=336,cur=0,sel=null,cards=[],lix=-1;
 const mn=$("mn");
-$("cats").innerHTML=K.map((c,i)=>'<button class="ct" data-i="'+i+'" style="--n:'+i+'"><div class="pf">'+ph([].concat(IMG.cat[i]))+'</div><em>'+pad(i+1)+'</em><b>'+c.t+'</b><small>'+c.it.length+' блюд</small></button>').join("");
+$("cats").innerHTML=K.map((c,i)=>'<button class="ct" data-i="'+i+'" style="--n:'+i+'"><div class="pf">'+ph(IMG.cat[i]&&IMG.cat[i][0]!==NOPH?[].concat(IMG.cat[i]):[plate(i,c.it[0]?c.it[0].n:c.t,600,828)])+'</div><em>'+pad(i+1)+'</em><b>'+c.t+'</b><small>'+c.it.length+' блюд</small></button>').join("");
 function show(w){view=w;const cs=$("cats"),cr=$("car");cs.classList.toggle("off",w!=0);cr.classList.toggle("off",w==0);cs.inert=w!=0;cr.inert=w==0;if(w==0){cs.classList.remove("pl");void cs.offsetWidth;cs.classList.add("pl")}$("rev").classList.toggle("on",w==2);$("stg").classList.toggle("out",w==2);
 $("mtit").textContent=w==0?"Меню":K[cat].t;$("mb").textContent=w==0?"← Главная":w==1?"← Категории":"← К карусели"}
 function openMenu(){mn.classList.add("on");document.body.classList.add("mo");show(0);tone(196,1.2,.05)}
@@ -1258,7 +1275,7 @@ function build(){const it=K[cat].it;N=it.length;
 const H=STG.clientHeight||Math.max(320,innerHeight-250);
 cw=Math.round(Math.max(150,Math.min(innerWidth*.62,320,H*.8/1.38)));ch=Math.round(cw*1.38);
 const rg=$("rng");rg.style.setProperty("--cw",cw+"px");
-rg.innerHTML=it.map((x,i)=>'<div class="c3" data-i="'+i+'" style="width:'+cw+'px;height:'+ch+'px;margin:'+(-ch/2)+'px 0 0 '+(-cw/2)+'px"><i class="bx"></i><div class="cb"><div class="pf">'+cardPh(x)+'</div><div class="sd"></div><div class="lt"></div><div class="t"><h3>'+x.n+'</h3><p>'+(x.p?money(x.p):"цена — уточняйте")+'</p></div></div><i class="fl"></i></div>').join("");
+rg.innerHTML=it.map((x,i)=>'<div class="c3" data-i="'+i+'" style="--fd:'+((i*1.37)%5.2).toFixed(2)+'s;width:'+cw+'px;height:'+ch+'px;margin:'+(-ch/2)+'px 0 0 '+(-cw/2)+'px"><i class="bx"></i><div class="cb"><div class="pf">'+cardPh(x)+'</div><div class="sd"></div><div class="lt"></div><div class="t"><h3>'+x.n+'</h3><p>'+(x.p?money(x.p):"цена — уточняйте")+'</p></div></div><i class="fl"></i></div>').join("");
 cards=[].slice.call(rg.children);
 cards.forEach(c=>{c._i=c.querySelector(".pf img");c._t=c.querySelector(".t");c._l=c.querySelector(".lt");c._s=c.querySelector(".sd");c._v=0;c._r=-1});
 lix=-1;paint()}
@@ -1270,11 +1287,12 @@ const o=wrapO(k-p),a=Math.abs(o);
 if(a>2.75){if(c._v){c.style.visibility="hidden";c._v=0}continue}
 if(!c._v){c.style.visibility="visible";c._v=1}
 const sg=o<0?-1:1,t=a<1?a:1,u=Math.min(Math.max(a-1,0),1.6),e=t*t*(3-2*t);
-const x=sg*cw*(.64*t+.27*u+.1*Math.max(a-2.6,0)),y=-ch*.035*(1-t),z=30-160*t-80*u,ry=-sg*(50*e+7*u),s=1.04-.105*t-.035*u;
-c.style.transform="translate3d("+x.toFixed(1)+"px,"+y.toFixed(1)+"px,"+z.toFixed(1)+"px) rotateY("+ry.toFixed(2)+"deg) scale("+s.toFixed(4)+")";
-c.style.opacity=a<2.1?1:Math.max(0,1-(a-2.1)/.65).toFixed(3);
+/* «невесомость»: карточки разнесены, соседние меньше, чуть выше/ниже и с лёгким наклоном */
+const lv=k%2?1:-1,x=sg*cw*(1.04*t+.88*u),y=-ch*.03*(1-t)+lv*ch*.045*t,z=20-150*t-60*u,ry=-sg*(16*e+4*u),rz=lv*2.4*t,s=1.03-.21*t-.06*u;
+c.style.transform="translate3d("+x.toFixed(1)+"px,"+y.toFixed(1)+"px,"+z.toFixed(1)+"px) rotateY("+ry.toFixed(2)+"deg) rotateZ("+rz.toFixed(2)+"deg) scale("+s.toFixed(4)+")";
+c.style.opacity=a<1.6?(1-.1*t).toFixed(3):Math.max(0,.9-(a-1.6)/.9).toFixed(3);
 c.style.zIndex=Math.round(200-a*40);
-c._l.style.opacity=Math.min(.76,.5*a).toFixed(3);
+c._l.style.opacity=Math.min(.6,.42*a).toFixed(3);
 c._s.style.opacity=(t*(1-.35*u)).toFixed(3);
 const r=o>0?1:0;if(r!==c._r){c._r=r;c.classList.toggle("r",!!r)}
 const q=clampN(o,-1,1);
@@ -1302,7 +1320,7 @@ try{STG.setPointerCapture(e.pointerId)}catch(_){}
 $("car").classList.add("u");tgSwipes(0);kick()};
 STG.onpointermove=e=>{if(!CF.drag)return;const dx=e.clientX-CF.lx;CF.lx=e.clientX;
 if(Math.abs(e.clientX-CF.sx)>6)CF.moved=1;
-const dp=-dx/(cw*.64),dt=Math.max(.004,(e.timeStamp-CF.lt)/1000);CF.lt=e.timeStamp;
+const dp=-dx/(cw*1.04),dt=Math.max(.004,(e.timeStamp-CF.lt)/1000);CF.lt=e.timeStamp;
 CF.pos+=dp;CF.vel=clampN(CF.vel*.55+(dp/dt)*.45,-12,12)};
 STG.onpointerup=STG.onpointercancel=e=>{if(!CF.drag)return;CF.drag=0;tgSwipes(1);
 if(!CF.moved&&e.type=="pointerup")return tap(e);
@@ -1693,7 +1711,7 @@ new MutationObserver(u).observe(document.body,{attributes:true,attributeFilter:[
 document.addEventListener("visibilitychange",u)})();
 </script>
 <script>
-(function(){var go=function(){var s=document.querySelectorAll('script[type="text/boot"]');for(var i=0;i<s.length;i++){var e=document.createElement("script");e.text=s[i].text;document.body.appendChild(e)}};(window.__MP||Promise.resolve()).then(go,go)})();
+(function(){var go=function(){var s=document.querySelectorAll('script[type="text/boot"]');for(var i=0;i<s.length;i++){var e=document.createElement("script");e.text=s[i].text;document.body.appendChild(e)}};var run=function(){if(document.readyState=="loading")document.addEventListener("DOMContentLoaded",go,{once:true});else go()};(window.__MP||Promise.resolve()).then(run,run)})();
 </script>
 <script>
 /* v6: шапка при прокрутке и видимость корзины */

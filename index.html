@@ -1278,7 +1278,7 @@ const rg=$("rng");rg.style.setProperty("--cw",cw+"px");
 rg.innerHTML=it.map((x,i)=>'<div class="c3" data-i="'+i+'" style="--fd:'+((i*1.37)%5.2).toFixed(2)+'s;width:'+cw+'px;height:'+ch+'px;margin:'+(-ch/2)+'px 0 0 '+(-cw/2)+'px"><i class="bx"></i><div class="cb"><div class="pf">'+cardPh(x)+'</div><div class="sd"></div><div class="lt"></div><div class="t"><h3>'+x.n+'</h3><p>'+(x.p?money(x.p):"цена — уточняйте")+'</p></div></div><i class="fl"></i></div>').join("");
 cards=[].slice.call(rg.children);
 cards.forEach(c=>{c._i=c.querySelector(".pf img");c._t=c.querySelector(".t");c._l=c.querySelector(".lt");c._s=c.querySelector(".sd");c._v=0;c._r=-1});
-lix=-1;CF.intro=RM?0:performance.now();paint();kick()}
+lix=-1;paint()}
 /* одна функция раскладывает все карточки: o — смещение карточки от центра (может быть дробным) */
 function paint(){const p=CF.pos;
 $("rng").style.perspectiveOrigin=CF.sway.toFixed(1)+"px 0px";
@@ -1289,10 +1289,8 @@ if(!c._v){c.style.visibility="visible";c._v=1}
 const sg=o<0?-1:1,t=a<1?a:1,u=Math.min(Math.max(a-1,0),1.6),e=t*t*(3-2*t);
 /* «невесомость»: карточки разнесены, соседние меньше, чуть выше/ниже и с лёгким наклоном */
 const lv=k%2?1:-1,x=sg*cw*(1.04*t+.88*u),y=-ch*.03*(1-t)+lv*ch*.045*t,z=20-150*t-60*u,ry=-sg*(16*e+4*u),rz=lv*2.4*t,s=1.03-.21*t-.06*u;
-/* разворот при открытии: карточка начинает боком (поворот ~100°) и чуть в глубине, затем по очереди поворачивается к зрителю */
-const iq=CF.intro?Math.min(1,Math.max(0,(performance.now()-CF.intro-Math.min(a,3)*140)/1300)):1,ie=1-Math.pow(1-iq,2.4),iw=1-ie;
-c.style.transform="translate3d("+x.toFixed(1)+"px,"+(y+iw*24).toFixed(1)+"px,"+(z-iw*160).toFixed(1)+"px) rotateY("+(ry-iw*sg*100).toFixed(2)+"deg) rotateZ("+rz.toFixed(2)+"deg) scale("+s.toFixed(4)+")";
-c.style.opacity=((a<1.6?1-.1*t:Math.max(0,.9-(a-1.6)/.9))*Math.min(1,iq*3)).toFixed(3);
+c.style.transform="translate3d("+x.toFixed(1)+"px,"+y.toFixed(1)+"px,"+z.toFixed(1)+"px) rotateY("+ry.toFixed(2)+"deg) rotateZ("+rz.toFixed(2)+"deg) scale("+s.toFixed(4)+")";
+c.style.opacity=a<1.6?(1-.1*t).toFixed(3):Math.max(0,.9-(a-1.6)/.9).toFixed(3);
 c.style.zIndex=Math.round(200-a*40);
 c._l.style.opacity=Math.min(.6,.42*a).toFixed(3);
 c._s.style.opacity=(t*(1-.35*u)).toFixed(3);
@@ -1310,8 +1308,7 @@ for(let k=0;k<n;k++){CF.vel+=(SPR_K*(CF.tgt-CF.pos)-SPR_C*CF.vel)*h;CF.pos+=CF.v
 if(Math.abs(CF.tgt-CF.pos)<.0006&&Math.abs(CF.vel)<.012){CF.pos=CF.tgt;CF.vel=0;const m=Math.round(CF.pos/N)*N;CF.pos-=m;CF.tgt-=m}}
 CF.sway+=((RM?0:clampN(CF.vel*cw*.022,-cw*.1,cw*.1))-CF.sway)*.12;
 paint();
-if(CF.intro&&performance.now()-CF.intro>1900)CF.intro=0;
-if(CF.drag||CF.pos!==CF.tgt||Math.abs(CF.sway)>.05||CF.intro)CF.raf=requestAnimationFrame(cfStep)}
+if(CF.drag||CF.pos!==CF.tgt||Math.abs(CF.sway)>.05)CF.raf=requestAnimationFrame(cfStep)}
 function kick(){if(!CF.raf){CF.t0=performance.now();CF.raf=requestAnimationFrame(cfStep)}}
 function go(d){CF.tgt=Math.round(CF.tgt)+d;tone(330,.3,.03);if(RM){CF.pos=CF.tgt;CF.vel=0}kick()}
 function tap(e){CF.vel=0;CF.tgt=Math.round(CF.pos);

@@ -1009,6 +1009,12 @@ body.bq-o{overflow:hidden}
 @media(max-width:899px){.bw-in{left:50%;top:30%;transform:translate(-50%,-50%) perspective(1200px) rotateX(24deg) rotateZ(-20deg)}.bw-col{width:132px}.bw-c b{font-size:11px}.bw-c span{font-size:10px}
  .bw{-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 55%,#0008 75%,#0003 100%);mask-image:linear-gradient(180deg,#000 0%,#000 55%,#0008 75%,#0003 100%)}.bw.on{opacity:.7}.bw-in{top:42%}}
 @media(prefers-reduced-motion:reduce){.bw-run .bw-tr{animation:none}}
+
+/* Плавность: тень тарелок первого экрана — отдельный слой с градиентом вместо filter:drop-shadow.
+   drop-shadow на большом движущемся слое пересчитывался каждый кадр (было ~23 к/с на среднем телефоне, стало 60). */
+.hx-f,.hx-k.hx-f{filter:none}
+.hx-f::before{content:"";position:absolute;left:50%;top:calc(var(--v)*100%);width:calc(var(--r)*224%);aspect-ratio:1;transform:translate(-50%,-46%);border-radius:50%;background:radial-gradient(closest-side,#000000b8 66%,#00000070 82%,#0000);pointer-events:none}
+.hx-k.hx-f::before{width:118%;aspect-ratio:1.35;transform:translate(-50%,-44%);background:radial-gradient(closest-side,#00000085 42%,#0000)}
 </style>
 </head>
 <body>

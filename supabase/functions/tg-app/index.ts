@@ -101,7 +101,12 @@ async function handle(sb: any, st: any, P: Set<string>, need: (p: string) => voi
       const { data } = await sb.rpc("tg_stats");
       const x = data ?? {};
       if (!P.has("analytics")) { delete x.revenue_today; }
-      else { const { data: au } = await sb.rpc("tg_audience"); x.audience = au ?? null; }
+      else {
+        // Для карточки «Аналитика» на главной: аудитория сайта и выручка по дням за последние 7 дней.
+        const wk = new Date(Date.now() + 5 * 3600e3 - 6 * 864e5).toISOString().slice(0, 10) + "T00:00:00+05:00";
+        const [{ data: au }, { data: an }] = await Promise.all([sb.rpc("tg_audience"), sb.rpc("tg_analytics", { p_from: wk, p_to: new Date(Date.now() + 60_000).toISOString() })]);
+        x.audience = au ?? null; x.week = an?.days ?? []; x.avg_today = null;
+      }
       if (!P.has("bookings.view")) { delete x.bookings_new; delete x.bookings_today; }
       if (!P.has("payments")) { delete x.pay_check; delete x.refunds; }
       const { data: recent } = await sb.from("orders").select("id,number,status,total,fulfillment,customer_name,created_at,payment_status")

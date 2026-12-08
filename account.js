@@ -115,7 +115,7 @@
         + '<label class="ta-f"><span>Электронная почта</span><input class="ta-in" id="ta-em" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="name@mail.kz" value="' + E(A.em) + '"' + (off ? " disabled" : "") + "></label>"
         + '<div class="ta-er" id="ta-er" role="alert"></div>'
         + '<button class="ta-go" data-a="send"' + (off ? " disabled" : "") + ">Получить код</button>"
-        + '<p class="ta-sm" style="margin-top:14px">Нажимая «Получить код», вы соглашаетесь на обработку почты и телефона для входа и связи по заказам.</p>';
+        + '<p class="ta-sm" style="margin-top:14px">Нажимая «Получить код», вы соглашаетесь на <a href="legal.html#consent" target="_blank" rel="noopener" style="color:inherit">обработку почты и телефона</a> для входа и связи по заказам.</p>';
     } else if (A.step == "code") {
       h = '<p class="ta-ey">Подтверждение</p><h1 class="ta-h">Проверьте <em>почту</em></h1>'
         + '<p class="ta-p">Письмо отправлено на ' + E(A.em) + '. Введите код из письма или просто нажмите ссылку в нём. Если письма нет — загляните в «Спам».</p>'

@@ -333,6 +333,7 @@ body.mo .lg{pointer-events:none}
 .tf-fc p{margin:0 0 8px;font:600 15px/1.5 Manrope}
 .tf-fc a,.tf-lk{display:block;width:max-content;margin-bottom:6px;color:#fff;text-decoration:none;border:0;padding:0;font:700 15px Manrope;cursor:pointer;background:linear-gradient(var(--ac),var(--ac)) 0 100%/0 1px no-repeat;transition:background-size .4s,color .3s}
 .tf-fc a:hover,.tf-lk:hover{background-size:100% 1px;color:var(--ac)}
+.tf-lg{order:2;display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 14px;font:600 12.5px Manrope,sans-serif}.tf-lg a{color:#9d9288;text-decoration:none}.tf-lg a:hover,.tf-lg a:focus-visible{color:#f2792a}.ck-lgl a,.bq-lgl a{color:inherit;text-decoration:underline}
 .tf-cr{margin:0;padding-top:24px;border-top:1px solid #ffffff1a;font:600 12px Manrope;color:#7d736a}
 @media(min-width:900px){.tf-fc{grid-template-columns:repeat(4,1fr)}}
 
@@ -1090,6 +1091,7 @@ body.bq-o{overflow:hidden}
 <div><h4>Соцсети</h4><p data-i="social"></p></div>
 </div>
 <div class="tf-fl" aria-hidden="true">TAUFIK</div>
+<p class="tf-lg"><a href="legal.html#privacy">Политика конфиденциальности</a><a href="legal.html#consent">Согласие на обработку данных</a><a href="legal.html#terms">Условия заказа и брони</a><a href="legal.html#requisites">Реквизиты</a></p>
 <p class="tf-cr">© TAUFIK · Вкус Востока. Искусство гостеприимства</p>
 </div></footer>
 
@@ -1419,7 +1421,7 @@ function ckView(k,an){const pc=an?(cdir<0?" bw":""):" st",N=cnt(),T=money(tot())
    +ckFd("Телефон",'<input type="tel" inputmode="tel" value="'+esc(F.p)+'" oninput="F.p=this.value;this.parentNode.classList.remove(\'er\')" autocomplete="tel" enterkeyhint="next" placeholder="+7 ___ ___ __ __">',"f-p")
    +'<div class="ck-gp"><span class="ck-lb">Способ получения</span><div class="ck-sg2" role="group" aria-label="Способ получения" data-m="'+F.m+'"><button type="button" class="'+(F.m=="d"?"on":"")+'" data-a="m" data-v="d"><i class="ic">'+CKI.dl+'</i><span><b>Доставка</b><small>По адресу</small></span></button><button type="button" class="'+(F.m=="s"?"on":"")+'" data-a="m" data-v="s"><i class="ic">'+CKI.pk+'</i><span><b>Самовывоз</b><small>В ресторане</small></span></button></div></div>'
    +'<div class="ck-ad'+(F.m=="d"?" open":"")+'"><div>'+(ZN.l.length?ckFd("Зона доставки",'<select onchange="F.z=this.value;this.parentNode.classList.remove(\'er\')"><option value="">Выберите район</option>'+ZN.l.map(z=>'<option value="'+z.id+'"'+(F.z==z.id?" selected":"")+'>'+esc(z.name)+' — '+(z.fee?money(z.fee):"бесплатно")+(z.min_order?", от "+money(z.min_order):"")+'</option>').join("")+'</select>',"f-z"):"")+(window.TA?TA.addrPick():"")+ckFd("Адрес доставки",'<input value="'+esc(F.a)+'" oninput="F.a=this.value;this.parentNode.classList.remove(\'er\')" autocomplete="street-address" placeholder="Улица, дом, квартира">',"f-a")+'<p class="ck-nt">К доставке добавляется «Упаковка и одноразовая посуда» — сумма зависит от количества блюд и видна на шаге оплаты.</p></div></div>'
-   +ckFd("Комментарий",'<textarea rows="2" oninput="F.c=this.value" placeholder="Пожелания к заказу (необязательно)">'+esc(F.c)+'</textarea>')+ckFd("Промокод",'<input id="pm-i" value="'+esc(PRM.c)+'" oninput="PRM.c=this.value;PRM.ok=0" autocapitalize="characters" autocomplete="off" placeholder="Если есть">')+'<button type="button" class="ck-lk" data-a="pr">Применить промокод</button><p class="ck-nt" id="pm-m">'+esc(PRM.ok&&tot()==PRM.s?PRM.msg:"")+'</p></div>';
+   +ckFd("Комментарий",'<textarea rows="2" oninput="F.c=this.value" placeholder="Пожелания к заказу (необязательно)">'+esc(F.c)+'</textarea>')+ckFd("Промокод",'<input id="pm-i" value="'+esc(PRM.c)+'" oninput="PRM.c=this.value;PRM.ok=0" autocapitalize="characters" autocomplete="off" placeholder="Если есть">')+'<p class="ck-nt ck-lgl">Нажимая «Продолжить», вы даёте <a href="legal.html#consent" target="_blank" rel="noopener">согласие на обработку персональных данных</a> и принимаете <a href="legal.html#terms" target="_blank" rel="noopener">условия заказа</a>.</p>'+'<button type="button" class="ck-lk" data-a="pr">Применить промокод</button><p class="ck-nt" id="pm-m">'+esc(PRM.ok&&tot()==PRM.s?PRM.msg:"")+'</p></div>';
   bar='<div class="ck-bar"><div class="ck-bt"><small>Итого</small><b>'+T+'</b></div><button class="ck-go" data-a="n"><span>Продолжить</span></button></div>'}
  else if(st==2){const S=pay().toLocaleString("ru-RU"),dm=F.m=="d",q=qOk()?Q.d:null;
   body='<h3 class="ck-h">Оплата заказа</h3><p class="ck-sub">'+N+' '+plr(N)+' · '+(dm?"Доставка":"Самовывоз")+'</p>'
@@ -1835,7 +1837,7 @@ function form(){
  el.innerHTML='<div class="bq-hd"><div><small>TAUFIK</small><h2>Бронь стола</h2></div><button class="bq-x" data-x aria-label="Закрыть">×</button></div>'
  +'<div class="bq-stp" aria-label="Шаги">'+STEPS.map((s,i)=>'<span class="'+(i+1==S.st?"on":i+1<S.st?"dn":"")+'"><i>'+(i+1<S.st?"✓":i+1)+'</i>'+s+'</span>').join("")+'</div>'
  +'<div class="bq-bd"><div class="bq-in'+(S.st>1?' bq-one':'')+'">'+[step1,step2,step3,step4][S.st-1]()+'</div></div>'
- +'<div class="bq-ft"><div class="bq-fi">'+(S.st>1?'<button class="bq-bk" type="button" data-back aria-label="Назад">‹</button>':'')+'<div class="bq-sum" id="bq-sum"></div><button class="bq-go" id="bq-go" type="button"><b>Далее</b> <span>→</span></button></div><p class="bq-msg" id="bq-msg"></p></div>';
+ +'<div class="bq-ft"><div class="bq-fi">'+(S.st>1?'<button class="bq-bk" type="button" data-back aria-label="Назад">‹</button>':'')+'<div class="bq-sum" id="bq-sum"></div><button class="bq-go" id="bq-go" type="button"><b>Далее</b> <span>→</span></button></div><p class="bq-msg" id="bq-msg"></p>'+(S.st==4?'<p class="bq-nt bq-lgl">Отправляя бронь, вы даёте <a href="legal.html#consent" target="_blank" rel="noopener">согласие на обработку персональных данных</a> и принимаете <a href="legal.html#terms" target="_blank" rel="noopener">условия брони</a>.</p>':'')+'</div>';
  el.querySelector(".bq-bd").scrollTop=0;const sp=el.querySelector(".bq-stp"),so=sp&&sp.querySelector(".on");if(so)sp.scrollLeft=Math.max(0,so.offsetLeft-sp.clientWidth/2+so.clientWidth/2);sync()}
 function sync(){if(!el.querySelector("#bq-sum"))return;
  el.querySelectorAll(".bq-tb").forEach(g=>{const on=g.dataset.t==S.tb,sv=+g.dataset.s;g.classList.toggle("on",on);g.classList.toggle("sm",!!sv&&sv<S.g);g.setAttribute("aria-pressed",on)});

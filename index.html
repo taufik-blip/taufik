@@ -1015,6 +1015,14 @@ body.bq-o{overflow:hidden}
 .hx-f,.hx-k.hx-f{filter:none}
 .hx-f::before{content:"";position:absolute;left:50%;top:calc(var(--v)*100%);width:calc(var(--r)*224%);aspect-ratio:1;transform:translate(-50%,-46%);border-radius:50%;background:radial-gradient(closest-side,#000000b8 66%,#00000070 82%,#0000);pointer-events:none}
 .hx-k.hx-f::before{width:118%;aspect-ratio:1.35;transform:translate(-50%,-44%);background:radial-gradient(closest-side,#00000085 42%,#0000)}
+
+/* Меню: карточки блюд парят — каждая со своей фазой; тень под ней «дышит» в такт. Только transform/opacity (дёшево). */
+.c3{animation:c3fl 5.2s ease-in-out infinite;animation-delay:calc(var(--fd,0s)*-1)}
+.c3 .fl{animation:c3sh 5.2s ease-in-out infinite;animation-delay:calc(var(--fd,0s)*-1)}
+@keyframes c3fl{0%,100%{translate:0 0;rotate:-.5deg}50%{translate:0 -12px;rotate:.6deg}}
+@keyframes c3sh{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.8);opacity:.55}}
+.car.off .c3,.car.off .c3 .fl{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.c3,.c3 .fl{animation:none}}
 </style>
 </head>
 <body>
@@ -1258,7 +1266,7 @@ function build(){const it=K[cat].it;N=it.length;
 const H=STG.clientHeight||Math.max(320,innerHeight-250);
 cw=Math.round(Math.max(150,Math.min(innerWidth*.62,320,H*.8/1.38)));ch=Math.round(cw*1.38);
 const rg=$("rng");rg.style.setProperty("--cw",cw+"px");
-rg.innerHTML=it.map((x,i)=>'<div class="c3" data-i="'+i+'" style="width:'+cw+'px;height:'+ch+'px;margin:'+(-ch/2)+'px 0 0 '+(-cw/2)+'px"><i class="bx"></i><div class="cb"><div class="pf">'+cardPh(x)+'</div><div class="sd"></div><div class="lt"></div><div class="t"><h3>'+x.n+'</h3><p>'+(x.p?money(x.p):"цена — уточняйте")+'</p></div></div><i class="fl"></i></div>').join("");
+rg.innerHTML=it.map((x,i)=>'<div class="c3" data-i="'+i+'" style="--fd:'+((i*1.37)%5.2).toFixed(2)+'s;width:'+cw+'px;height:'+ch+'px;margin:'+(-ch/2)+'px 0 0 '+(-cw/2)+'px"><i class="bx"></i><div class="cb"><div class="pf">'+cardPh(x)+'</div><div class="sd"></div><div class="lt"></div><div class="t"><h3>'+x.n+'</h3><p>'+(x.p?money(x.p):"цена — уточняйте")+'</p></div></div><i class="fl"></i></div>').join("");
 cards=[].slice.call(rg.children);
 cards.forEach(c=>{c._i=c.querySelector(".pf img");c._t=c.querySelector(".t");c._l=c.querySelector(".lt");c._s=c.querySelector(".sd");c._v=0;c._r=-1});
 lix=-1;paint()}
@@ -1270,11 +1278,12 @@ const o=wrapO(k-p),a=Math.abs(o);
 if(a>2.75){if(c._v){c.style.visibility="hidden";c._v=0}continue}
 if(!c._v){c.style.visibility="visible";c._v=1}
 const sg=o<0?-1:1,t=a<1?a:1,u=Math.min(Math.max(a-1,0),1.6),e=t*t*(3-2*t);
-const x=sg*cw*(.64*t+.27*u+.1*Math.max(a-2.6,0)),y=-ch*.035*(1-t),z=30-160*t-80*u,ry=-sg*(50*e+7*u),s=1.04-.105*t-.035*u;
-c.style.transform="translate3d("+x.toFixed(1)+"px,"+y.toFixed(1)+"px,"+z.toFixed(1)+"px) rotateY("+ry.toFixed(2)+"deg) scale("+s.toFixed(4)+")";
-c.style.opacity=a<2.1?1:Math.max(0,1-(a-2.1)/.65).toFixed(3);
+/* «невесомость»: карточки разнесены, соседние меньше, чуть выше/ниже и с лёгким наклоном */
+const lv=k%2?1:-1,x=sg*cw*(1.04*t+.88*u),y=-ch*.03*(1-t)+lv*ch*.045*t,z=20-150*t-60*u,ry=-sg*(16*e+4*u),rz=lv*2.4*t,s=1.03-.21*t-.06*u;
+c.style.transform="translate3d("+x.toFixed(1)+"px,"+y.toFixed(1)+"px,"+z.toFixed(1)+"px) rotateY("+ry.toFixed(2)+"deg) rotateZ("+rz.toFixed(2)+"deg) scale("+s.toFixed(4)+")";
+c.style.opacity=a<1.6?(1-.1*t).toFixed(3):Math.max(0,.9-(a-1.6)/.9).toFixed(3);
 c.style.zIndex=Math.round(200-a*40);
-c._l.style.opacity=Math.min(.76,.5*a).toFixed(3);
+c._l.style.opacity=Math.min(.6,.42*a).toFixed(3);
 c._s.style.opacity=(t*(1-.35*u)).toFixed(3);
 const r=o>0?1:0;if(r!==c._r){c._r=r;c.classList.toggle("r",!!r)}
 const q=clampN(o,-1,1);
@@ -1302,7 +1311,7 @@ try{STG.setPointerCapture(e.pointerId)}catch(_){}
 $("car").classList.add("u");tgSwipes(0);kick()};
 STG.onpointermove=e=>{if(!CF.drag)return;const dx=e.clientX-CF.lx;CF.lx=e.clientX;
 if(Math.abs(e.clientX-CF.sx)>6)CF.moved=1;
-const dp=-dx/(cw*.64),dt=Math.max(.004,(e.timeStamp-CF.lt)/1000);CF.lt=e.timeStamp;
+const dp=-dx/(cw*1.04),dt=Math.max(.004,(e.timeStamp-CF.lt)/1000);CF.lt=e.timeStamp;
 CF.pos+=dp;CF.vel=clampN(CF.vel*.55+(dp/dt)*.45,-12,12)};
 STG.onpointerup=STG.onpointercancel=e=>{if(!CF.drag)return;CF.drag=0;tgSwipes(1);
 if(!CF.moved&&e.type=="pointerup")return tap(e);

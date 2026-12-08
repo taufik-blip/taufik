@@ -56,7 +56,6 @@ h1{font:700 22px Unbounded,sans-serif;margin:18px 0 4px}
 </main>
 <script src="config.js"></script>
 <script src="push.js"></script>
-<script>if(/^[0-9a-f]{32,64}$/.test(new URLSearchParams(location.search).get("t")||""))TP.mount(document.getElementById("push"),{order:new URLSearchParams(location.search).get("t")})</script>
 <script>
 (() => {
 const CFG = window.TAUFIK_CONFIG || {};
@@ -82,6 +81,7 @@ async function load() {
     if (r.status === 404) return fail();
     d = await r.json();
   } catch { if (!v.dataset.ok) v.innerHTML = '<p class="mu" style="margin-top:30px">Нет связи. Пробуем снова…</p>'; return; }
+  if (!v.dataset.ok && window.TP) TP.mount(document.getElementById("push"), { order: t }); // push о статусе — только для найденного заказа
   v.dataset.ok = 1;
   const dl = d.fulfillment === "delivery", steps = STEPS[dl ? "delivery" : "pickup"];
   const cur = d.status === "cancelled" ? -1 : steps.findIndex(([k]) => k === (dl ? ALIAS[d.status] || d.status : d.status));

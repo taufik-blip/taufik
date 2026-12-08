@@ -1,7 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import {
   db, tg, edit, h, money, dt, tm, ST, BS, ROLE, ACTIVE, DELIVERY, SECRET, TOKEN,
-  settings, staffOf, permsOf, miniUrl, loadOrder, orderText, orderKb, bookingText, bookingKb, loadBooking, PREP_NEXT_OF, PAY, PREP, ATT,
+  settings, staffOf, permsOf, miniUrl, openKb, loadOrder, orderText, orderKb, bookingText, bookingKb, loadBooking, PREP_NEXT_OF, PAY, PREP, ATT,
   refreshOrder, refreshBooking, dispatch, logAction,
 } from "./lib.ts";
 
@@ -420,8 +420,8 @@ async function onMessage(sb: any, msg: any) {
     const nst = await staffOf(sb, from.id);
     await logAction(sb, nst, "bot", "linked", "staff", String(from.id), { role: used[0].role });
     await say(chatId, `✅ Вы подключены к TAUFIK как <b>${ROLE[used[0].role]}</b>.`);
-    const v = await menu(sb, nst);
-    await say(chatId, v.text, { reply_markup: v.kb });
+    const s0 = await settings(sb);
+    await say(chatId, "Уведомления о заказах и бронях будут приходить сюда.", { reply_markup: { inline_keyboard: [[{ text: "📱 Открыть панель", web_app: { url: miniUrl(s0) } }]] } });
     await dispatch(sb);
     return;
   }
@@ -435,19 +435,18 @@ async function onMessage(sb: any, msg: any) {
   if (!st.started || st.display_name !== name || st.username !== (from.username ?? null)) {
     await sb.from("staff_telegram").update({ started: true, display_name: st.display_name ?? name, username: from.username ?? null, updated_at: new Date().toISOString() }).eq("chat_id", st.chat_id);
   }
-  const P = await permsOf(sb, st.chat_id);
-  let v: { text: string; kb: any } | null = null;
-  if (cmd === "new") v = await orderList(sb, "new", 0);
-  else if (cmd === "work") v = await orderList(sb, "wrk", 0);
-  else if (cmd === "bookings" && P.has("bookings.view")) v = await bookingList(sb, "new", 0);
-  else {
-    const n = text.match(/^#?(\d{1,7})$/);
-    if (n) {
-      const { data: o } = await sb.from("orders").select("id").eq("number", Number(n[1])).maybeSingle();
-      v = o ? await orderView(sb, o.id, P.has("pii")) : { text: `Заказ #${n[1]} не найден.`, kb: { inline_keyboard: [[{ text: "« Меню", callback_data: "M" }]] } };
-    } else v = await menu(sb, st);
+  // Бот — только уведомления. Управление заказами и бронями — в Mini App.
+  const s = await settings(sb);
+  const deep = text.match(/^\/start\s+([ob])_([0-9a-f-]{36})$/);
+  if (deep) {
+    const kind = deep[1] as "o" | "b", id = deep[2];
+    const { data: r } = kind === "o" ? await sb.from("orders").select("number").eq("id", id).maybeSingle() : await sb.from("bookings").select("code").eq("id", id).maybeSingle();
+    if (!r) { await say(chatId, kind === "o" ? "Заказ не найден." : "Бронь не найдена."); return; }
+    await say(chatId, kind === "o" ? `Заказ <b>#${r.number}</b>` : `Бронь <b>${h(r.code)}</b>`, { reply_markup: openKb(s, false, kind, id) });
+    return;
   }
-  if (v) await say(chatId, v.text, { reply_markup: v.kb });
+  await say(chatId, `<b>TAUFIK</b> · ${h(ROLE[st.role] ?? st.role)}\n\nСюда приходят уведомления о новых заказах и бронях. Нажмите «Открыть» под уведомлением или откройте панель кнопкой ниже.`,
+    { reply_markup: { inline_keyboard: [[{ text: "📱 Открыть панель", web_app: { url: miniUrl(s) } }]] } });
 }
 
 Deno.serve(async (req: Request) => {

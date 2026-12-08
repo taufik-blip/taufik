@@ -116,26 +116,6 @@ a{color:var(--a2);text-decoration:none}
 .seg{display:flex;background:var(--c1);border:1px solid var(--ln);border-radius:12px;padding:3px;margin-bottom:12px}
 .seg button{flex:1;padding:8px;border-radius:9px;font-weight:700;font-size:13px;color:var(--m)}
 .seg button.on{background:var(--c3);color:var(--t)}
-.hh{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:2px 2px 14px}
-.hh-n{font:700 22px var(--h);margin-top:2px}
-.hh-r{text-align:right}.hh-r b{display:block;font:700 20px var(--h);color:var(--a2)}.hh-r .mut{font-size:11.5px}
-.hg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.hc{position:relative;display:flex;flex-direction:column;align-items:flex-start;min-height:146px;padding:14px;border-radius:20px;text-align:left;border:1px solid var(--ln);background:var(--c1);overflow:hidden;transition:transform .15s}
-.hc:active{transform:scale(.97)}
-.hc:after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:var(--hc);opacity:.13;filter:blur(2px)}
-.hc-i{display:grid;place-items:center;width:40px;height:40px;border-radius:13px;background:color-mix(in srgb,var(--hc) 20%,transparent);margin-bottom:auto}
-.hc-i svg{width:22px;height:22px;fill:none;stroke:var(--hc);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.hc-t{margin-top:12px;font-weight:800;font-size:14px;color:#e6e6e6}
-.hc-n{font:700 26px/1.15 var(--h);margin-top:2px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hc-s{color:var(--m);font-size:11.5px;font-weight:600;margin-top:2px}
-.hc-b{position:absolute;top:14px;right:12px;z-index:1;padding:3px 8px;border-radius:999px;background:var(--hc);color:#000;font-size:10.5px;font-weight:800}
-.hc.hot{border-color:color-mix(in srgb,var(--hc) 55%,transparent);background:linear-gradient(150deg,color-mix(in srgb,var(--hc) 18%,#131313),#131313 70%)}
-.hc.hot .hc-n{color:var(--hc)}
-.c-or{--hc:#ff6a00}.c-bk{--hc:#5aa9ff}.c-dl{--hc:#b07cff}.c-an{--hc:#3ecf8e}.c-kt{--hc:#f5b041}.c-si{--hc:#2ec5c5}
-.hrow{display:flex;align-items:center;gap:10px}
-.hs{display:flex;gap:8px;margin-top:10px}
-.hs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;padding:11px 4px;border-radius:14px;background:var(--c1);border:1px solid var(--ln);font-size:12px;font-weight:700;color:#cfcfcf}
-.hs svg{width:20px;height:20px;fill:none;stroke:var(--m);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
@@ -254,53 +234,33 @@ const empty = (t, s = "") => `<div class="empty"><b>${esc(t)}</b>${esc(s)}</div>
 
 // ---------- Главная ----------
 const VIEWS = {};
-// Главная: крупные карточки разделов (заказы, брони, доставка, аналитика, кухня, сайт) + что требует внимания.
-const HI = {
-  orders: '<path d="M6 3h12l1 4H5zM5 7h14l-1 13H6z"/><path d="M9 11h6"/>',
-  book: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
-  deliv: '<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
-  chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
-  chef: '<path d="M6 14h12v5a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2zM7 14a4 4 0 1 1 2-7.5 4 4 0 0 1 6 0A4 4 0 1 1 17 14"/>',
-  web: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
-  hist: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
-  gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
-  team: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
-};
-const hello = () => { const h = +new Date().toLocaleString("en-US", { timeZone: "Asia/Almaty", hour: "numeric", hour12: false }); return h < 5 ? "Доброй ночи" : h < 12 ? "Доброе утро" : h < 18 ? "Добрый день" : "Добрый вечер"; };
 VIEWS.home = async (v) => {
   const { stats: x, recent } = await api("stats");
   setDots(x);
-  const work = (x.confirmed || 0) + (x.cooking || 0) + (x.ready || 0), au = x.audience;
-  // Карточка раздела: цвет, иконка, название, главное число, подпись; горячая — если есть новое.
-  const C = (go, g, cls, ic, title, n, sub, hot, badge) => `<button class="hc ${cls}${hot ? " hot" : ""}" data-go="${go}" data-g="${g}">
-    <span class="hc-i"><svg viewBox="0 0 24 24">${HI[ic]}</svg></span>${badge ? `<span class="hc-b">${badge}</span>` : ""}
-    <span class="hc-t">${title}</span><b class="hc-n">${n}</b><span class="hc-s">${sub}</span></button>`;
-  const cards = [
-    C("orders", "new", "c-or", "orders", "Заказы", x.new || 0, x.new ? `новых · в работе ${work}` : `в работе ${work}`, !!x.new, x.new ? "новые" : ""),
-  ];
-  if (x.bookings_new != null) cards.push(C("bookings", x.bookings_new ? "bk" : "bkt", "c-bk", "book", "Брони", x.bookings_new || 0, `новых · сегодня ${x.bookings_today ?? 0}`, !!x.bookings_new, x.bookings_new ? "ждут ответа" : ""));
-  cards.push(C("delivery", "dl", "c-dl", "deliv", "Доставка", x.delivery || 0, "в пути и у курьеров", false, ""));
-  if (can("analytics")) cards.push(C("analytics", "an", "c-an", "chart", "Аналитика", x.orders_today ?? 0, `заказов сегодня · отмен ${x.cancelled_today ?? 0}`, false, ""));
-  if (x.prep_upcoming != null && (can("orders.kitchen") || can("bookings.view"))) cards.push(C("kitchen", "prep", "c-kt", "chef", "Кухня", x.prep_upcoming || 0, "предзаказов к броням", false, ""));
-  if (au) cards.push(C("analytics", "site", "c-si", "web", "Сайт", au.online ?? 0, `сейчас · сегодня ${au.visitors_today ?? 0} · клиентов ${au.customers_total ?? 0}`, false, ""));
-  const att = [];
-  if (x.pay_check) att.push(["bookings", "pay", "💳", `Проверить оплату броней: <b>${x.pay_check}</b>`]);
-  if (x.refunds) att.push(["bookings", "rf", "↩️", `Ожидают возврата: <b>${x.refunds}</b>`]);
-  const small = [];
-  if (can("history")) small.push(["history", "hist", "История"]);
-  if (can("staff")) small.push(["staff", "team", "Команда"]);
-  small.push(["settings", "gear", "Настройки"]);
-  v.innerHTML = `<div class="hh"><div><div class="mut">${hello()},</div><div class="hh-n">${esc((S.me.name || "").split(" ")[0] || "коллега")}</div></div>
-      ${x.revenue_today != null ? `<div class="hh-r"><span class="mut">Сегодня</span><b>${money(x.revenue_today)}</b><span class="mut">${x.orders_today ?? 0} заказ. · завершено ${x.completed_today ?? 0}</span></div>` : ""}</div>
-    <div class="hg">${cards.join("")}</div>
-    ${att.length ? `<div class="sec"><h2>Требует внимания</h2></div>${att.map(([go, g, i, t]) => `<button class="card hrow" data-go="${go}" data-g="${g}"><span>${i}</span><span style="flex:1">${t}</span><span class="mut">›</span></button>`).join("")}` : ""}
-    <div class="hs">${small.map(([go, ic, t]) => `<button data-go="${go}" data-g="${go}"><svg viewBox="0 0 24 24">${HI[ic]}</svg>${t}</button>`).join("")}</div>
-    <div class="sec"><h2>Активные заказы</h2><small>обновлено ${ftm(new Date().toISOString())}</small></div>
-    <div id="rc">${recent.length ? recent.map(orderCard).join("") : empty("Активных заказов нет", "Новые заказы появятся здесь и придут в Telegram")}</div>`;
+  const k = (key, t, n, hot, go) => `<button class="kpi${hot && n ? " hot" : ""}" data-go="${go || ""}" data-g="${key}"><span>${t}</span><b>${n ?? 0}</b></button>`;
+  v.innerHTML = `<div class="grid">
+    ${k("new", "Новые заказы", x.new, true, "orders")}
+    ${k("confirmed", "Принятые", x.confirmed, false, "orders")}
+    ${k("cooking", "Готовятся", x.cooking, false, "orders")}
+    ${k("ready", "Готовы", x.ready, false, "orders")}
+    ${k("delivery", "В доставке", x.delivery, false, "delivery")}
+    ${k("done", "Завершено сегодня", x.completed_today, false, can("history") ? "history" : "")}
+    ${x.bookings_new != null ? k("bk", "Новые брони", x.bookings_new, true, "bookings") : ""}
+    ${x.bookings_today != null ? k("bkt", "Брони на сегодня", x.bookings_today, false, "bookings") : ""}
+    ${x.pay_check != null ? k("pay", "Оплаты броней на проверке", x.pay_check, true, "bookings") : ""}
+    ${x.refunds != null && x.refunds ? k("rf", "Ожидают возврата", x.refunds, true, "bookings") : ""}
+    ${x.prep_upcoming != null && (can("orders.kitchen") || can("bookings.view")) ? k("prep", "Предстоящие приготовления", x.prep_upcoming, false, "kitchen") : ""}
+  </div>
+  ${x.revenue_today != null ? `<div class="card" style="margin-top:10px"><div class="row"><span class="mut">Сегодня</span><span class="mut">${x.orders_today} заказ(ов) · отмен ${x.cancelled_today}</span></div><div style="font:700 26px var(--h);margin-top:4px">${money(x.revenue_today)}</div></div>` : ""}
+  ${x.audience ? `<div class="card" style="margin-top:10px"><div class="row"><span class="mut">Сайт</span><span class="mut">всего клиентов ${x.audience.customers_total ?? 0}</span></div><div class="grid" style="margin-top:8px">
+    <div class="kpi"><span>Сейчас на сайте</span><b>${x.audience.online ?? 0}</b></div><div class="kpi"><span>Посетителей сегодня</span><b>${x.audience.visitors_today ?? 0}</b></div>
+    <div class="kpi"><span>Зарегистрировано</span><b>${x.audience.customers_total ?? 0}</b></div><div class="kpi"><span>Новых сегодня</span><b>${x.audience.customers_today ?? 0}</b></div></div></div>` : ""}
+  <div class="sec"><h2>Активные заказы</h2><small>обновлено ${ftm(new Date().toISOString())}</small></div>
+  <div id="rc">${recent.length ? recent.map(orderCard).join("") : empty("Активных заказов нет", "Новые заказы появятся здесь и придут в Telegram")}</div>`;
   bindOrders(v);
   v.querySelectorAll("[data-go]").forEach((b) => b.onclick = () => {
     const g = b.dataset.go; if (!g) return; tap();
-    if (g === "orders") S.ord = { group: b.dataset.g === "new" && x.new ? "new" : "work", q: "", page: 0 };
+    if (g === "orders") S.ord = { group: b.dataset.g === "new" ? "new" : "work", q: "", page: 0 };
     if (g === "bookings") { const gg = b.dataset.g; S.bk.day = gg === "bkt" ? today() : null; S.bk.month = today().slice(0, 7); S.bk.status = gg === "bk" ? "new" : gg === "pay" || gg === "rf" ? "pay" : ""; }
     if (g === "history") S.hist.mode = "orders";
     go(g);
@@ -805,6 +765,11 @@ async function boot() {
     return gate("Не удалось войти", esc(errMsg(e)));
   }
   shell(); go("home");
+  // Открыть заказ или бронь из уведомления: кнопка «Открыть» передаёт ?o=<id> / ?b=<id> (или start_param o_<id> / b_<id>).
+  const q = new URLSearchParams(location.search), sp = String(TG?.initDataUnsafe?.start_param || ""), uuid = /^[0-9a-f-]{36}$/;
+  const oid = q.get("o") || (sp.startsWith("o_") ? sp.slice(2) : ""), bid = q.get("b") || (sp.startsWith("b_") ? sp.slice(2) : "");
+  if (uuid.test(oid)) { go("orders"); openOrder(oid); }
+  else if (uuid.test(bid) && can("bookings.view")) { go("bookings"); openBooking({ id: bid }); }
   // Автообновление текущего экрана; не трогаем, пока открыто окно или идёт ввод.
   S.timer = setInterval(() => {
     if (document.hidden || $("#sheet").classList.contains("on") || ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;

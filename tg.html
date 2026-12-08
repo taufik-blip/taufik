@@ -117,13 +117,16 @@ a{color:var(--a2);text-decoration:none}
 .seg button{flex:1;padding:8px;border-radius:9px;font-weight:700;font-size:13px;color:var(--m)}
 .seg button.on{background:var(--c3);color:var(--t)}
 .sg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.sc{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px;border-radius:16px;background:var(--c1);border:1px solid var(--ln);text-align:left;min-height:112px}
+.sc{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:13px 14px 14px;border-radius:16px;background:var(--c1);border:1px solid var(--ln);text-align:left;min-height:112px}
 .sc:active{background:var(--c2)}
-.sc-t{display:flex;align-items:center;gap:6px;width:100%;color:#cfcfcf;font-size:13.5px;font-weight:700}
-.sc-d{width:7px;height:7px;border-radius:50%;background:var(--a)}
+.sc-t{display:flex;align-items:center;gap:9px;width:100%;color:#e8e8e8;font-size:14px;font-weight:800}
+.sc-i{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:color-mix(in srgb,var(--k) 16%,transparent)}
+.sc-i svg{width:18px;height:18px;fill:none;stroke:var(--k);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.k-an{--k:#3ecf8e}.k-or{--k:#ff7a1a}.k-bk{--k:#5aa9ff}.k-pay{--k:#f5b041}.k-dl{--k:#b07cff}.k-kt{--k:#ff8a8a}.k-si{--k:#2ec5c5}.k-cu{--k:#e58cff}.k-hi{--k:#a0a0a0}
+.sc-d{display:inline-block;vertical-align:middle;margin-left:8px;padding:3px 7px;border-radius:999px;background:#ff6a0026;color:var(--a2);font:800 10.5px var(--s);letter-spacing:.02em}
 .sc-a{margin-left:auto;color:var(--m);font-size:18px;line-height:1}
 .sc-n{margin-top:auto;font:700 26px/1.15 var(--h);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sc.hot .sc-n{color:var(--a)}
+.sc.hot{border-color:#ff6a0059}.sc.hot .sc-n{color:var(--a)}
 .sc-s{color:var(--m);font-size:12px;font-weight:600}
 .hero{position:relative;width:100%;min-height:168px;margin-bottom:10px;overflow:hidden}
 .hero>*:not(.hero-bg){position:relative;z-index:1}
@@ -214,21 +217,22 @@ const IC = {
   more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
 };
 function shell() {
-  const tabs = [["home", "Главная", IC.home], ["orders", "Заказы", IC.orders]];
-  if (can("bookings.view")) tabs.push(["bookings", "Брони", IC.book]);
-  tabs.push(["delivery", "Доставка", IC.deliv], ["more", "Ещё", IC.more]);
+  const tabs = [["home", "Главная", IC.home], ["more", "Ещё", IC.more]];
   $("#app").innerHTML = `<div class="top"><h1><i></i>TAUFIK<span id="ttl" style="color:var(--m);font:600 14px var(--s)"></span></h1>
     <div class="sub">${esc(S.me.name || "")} · ${esc(S.me.role_name)}</div></div>
     <div class="wrap" id="view"></div>
     <nav class="tabs">${tabs.map(([k, t, i]) => `<button data-tab="${k}"><svg viewBox="0 0 24 24">${i}</svg>${t}<span class="dot" data-dot="${k}" hidden></span></button>`).join("")}</nav>`;
   document.querySelectorAll(".tabs button").forEach((b) => b.onclick = () => { tap(); go(b.dataset.tab); });
 }
-const MORE_TITLES = { history: "История", analytics: "Аналитика", settings: "Настройки", staff: "Сотрудники", kitchen: "Кухня", biz: "Бронь и оплата" };
+const MORE_TITLES = { history: "История", analytics: "Аналитика", settings: "Настройки", staff: "Сотрудники", kitchen: "Кухня", biz: "Бронь и оплата",
+  orders: "Заказы", bookings: "Брони", delivery: "Доставка" };
+// Куда ведёт «Назад»: разделы из «Ещё» — в «Ещё», остальное — на главную.
+const BACK_TO = { settings: "more", staff: "more", biz: "more" };
 function go(tab) {
   S.tab = tab;
-  document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab || (b.dataset.tab === "more" && !!MORE_TITLES[tab])));
+  document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab || (b.dataset.tab === "more" && !!BACK_TO[tab]) || (b.dataset.tab === "home" && !!MORE_TITLES[tab] && !BACK_TO[tab])));
   $("#ttl").textContent = MORE_TITLES[tab] ? " · " + MORE_TITLES[tab] : "";
-  if (TG?.BackButton) MORE_TITLES[tab] ? TG.BackButton.show() : TG.BackButton.hide();
+  if (TG?.BackButton) tab !== "home" ? TG.BackButton.show() : TG.BackButton.hide();
   window.scrollTo(0, 0);
   render(true);
 }
@@ -259,14 +263,27 @@ const empty = (t, s = "") => `<div class="empty"><b>${esc(t)}</b>${esc(s)}</div>
 
 // ---------- Главная ----------
 const VIEWS = {};
+const SI = {
+  an: '<path d="M4 20V11M10 20V5M16 20v-7M21 20H3"/>',
+  or: '<path d="M6 3h12l1 4H5zM5 7h14l-1 13H6z"/><path d="M9 11h6"/>',
+  bk: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  pay: '<rect x="2.5" y="5.5" width="19" height="13" rx="2"/><path d="M2.5 10h19M6.5 15h4"/>',
+  dl: '<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+  kt: '<path d="M6 14h12v5a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2zM7 14a4 4 0 1 1 2-7.5 4 4 0 0 1 6 0A4 4 0 1 1 17 14"/>',
+  si: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+  cu: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
+  hi: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/>',
+};
 // Главная: всё основное — карточками. Сверху во всю ширину «Аналитика» с растущим графиком недели на фоне,
 // ниже — заказы, брони, доставка, кухня, сайт, клиенты, история. Нажатие открывает раздел.
 VIEWS.home = async (v) => {
   const { stats: x, recent } = await api("stats");
   setDots(x);
   const work = (x.confirmed || 0) + (x.cooking || 0) + (x.ready || 0), au = x.audience;
-  const C = (go, g, title, n, sub, hot) => `<button class="sc${hot ? " hot" : ""}" data-go="${go}" data-g="${g}">
-    <span class="sc-t">${title}${hot ? '<i class="sc-d"></i>' : ""}<span class="sc-a">›</span></span><b class="sc-n">${n}</b><span class="sc-s">${sub}</span></button>`;
+  // Карточка: цветная иконка раздела + название, крупное число, подпись. Цвет — только у иконки, чтобы разделы различались с первого взгляда.
+  const I = (k) => `<span class="sc-i k-${k}"><svg viewBox="0 0 24 24">${SI[k]}</svg></span>`;
+  const C = (go, g, title, n, sub, hot, k) => `<button class="sc${hot ? " hot" : ""}" data-go="${go}" data-g="${g}">
+    <span class="sc-t">${I(k)}${title}<span class="sc-a">›</span></span><b class="sc-n">${n}${hot ? `<i class="sc-d">${k === "pay" ? "проверить" : "новые"}</i>` : ""}</b><span class="sc-s">${sub}</span></button>`;
   let hero = "";
   if (can("analytics")) {
     const days = []; for (let i = 6; i >= 0; i--) days.push(addDays(today(), -i));
@@ -274,18 +291,18 @@ VIEWS.home = async (v) => {
     const wsum = vals.reduce((a, b) => a + b, 0);
     hero = `<button class="sc hero" data-go="analytics" data-g="an">
       <span class="hero-bg" aria-hidden="true">${vals.map((val, i) => `<i style="--h:${Math.max(6, Math.round(val / mx * 100))}%;--d:${i * 70}ms"${i === 6 ? ' class="now"' : ""}></i>`).join("")}</span>
-      <span class="sc-t">Аналитика<span class="sc-a">›</span></span>
+      <span class="sc-t">${I("an")}Аналитика<span class="sc-a">›</span></span>
       <span class="hero-k"><span><small>Выручка сегодня</small><b class="sc-n">${money(x.revenue_today ?? 0)}</b></span><span><small>Заказов</small><b>${x.orders_today ?? 0}</b></span></span>
       <span class="sc-s">за 7 дней ${money(wsum)}</span></button>`;
   }
-  const cards = [C("orders", x.new ? "new" : "wrk", "Заказы", x.new || 0, `новых · в работе ${work}`, !!x.new)];
-  if (x.bookings_new != null) cards.push(C("bookings", x.bookings_new ? "bk" : "bkt", "Брони", x.bookings_new || 0, `новых · сегодня ${x.bookings_today ?? 0}`, !!x.bookings_new));
-  if (x.pay_check) cards.push(C("bookings", "pay", "Оплаты", x.pay_check, "броней на проверке", true));
-  cards.push(C("delivery", "dl", "Доставка", x.delivery || 0, "в пути", false));
-  if (x.prep_upcoming != null && (can("orders.kitchen") || can("bookings.view"))) cards.push(C("kitchen", "prep", "Кухня", x.prep_upcoming || 0, "предзаказов к броням", false));
-  if (au) cards.push(C("analytics", "site", "Сайт", au.online ?? 0, `сейчас · сегодня ${au.visitors_today ?? 0}`, false));
-  if (au) cards.push(C("analytics", "cust", "Клиенты", au.customers_total ?? 0, au.customers_today ? `+${au.customers_today} сегодня` : "зарегистрировано", false));
-  if (can("history")) cards.push(C("history", "hist", "История", x.completed_today ?? 0, "завершено сегодня", false));
+  const cards = [C("orders", x.new ? "new" : "wrk", "Заказы", x.new || 0, `новых · в работе ${work}`, !!x.new, "or")];
+  if (x.bookings_new != null) cards.push(C("bookings", x.bookings_new ? "bk" : "bkt", "Брони", x.bookings_new || 0, `новых · сегодня ${x.bookings_today ?? 0}`, !!x.bookings_new, "bk"));
+  if (x.pay_check) cards.push(C("bookings", "pay", "Оплаты", x.pay_check, "броней на проверке", true, "pay"));
+  cards.push(C("delivery", "dl", "Доставка", x.delivery || 0, "в пути", false, "dl"));
+  if (x.prep_upcoming != null && (can("orders.kitchen") || can("bookings.view"))) cards.push(C("kitchen", "prep", "Кухня", x.prep_upcoming || 0, "предзаказов к броням", false, "kt"));
+  if (au) cards.push(C("analytics", "site", "Сайт", au.online ?? 0, `сейчас · сегодня ${au.visitors_today ?? 0}`, false, "si"));
+  if (au) cards.push(C("analytics", "cust", "Клиенты", au.customers_total ?? 0, au.customers_today ? `+${au.customers_today} сегодня` : "зарегистрировано", false, "cu"));
+  if (can("history")) cards.push(C("history", "hist", "История", x.completed_today ?? 0, "завершено сегодня", false, "hi"));
   v.innerHTML = hero + `<div class="sg">${cards.join("")}</div>
     <div class="sec"><h2>Активные заказы</h2><small>обновлено ${ftm(new Date().toISOString())}</small></div>
     <div id="rc">${recent.length ? recent.map(orderCard).join("") : empty("Активных заказов нет", "Новые заказы появятся здесь и придут в Telegram")}</div>`;
@@ -788,7 +805,7 @@ function gate(title, text) {
   $("#app").innerHTML = `<div class="gate"><div class="logo">TAU<span>F</span>IK</div><h2>${esc(title)}</h2><p>${text}</p></div>`;
 }
 async function boot() {
-  if (TG) { TG.ready(); TG.expand(); try { TG.setHeaderColor("#0a0a0a"); TG.setBackgroundColor("#0a0a0a"); } catch {} TG.BackButton?.onClick(() => go("more")); }
+  if (TG) { TG.ready(); TG.expand(); try { TG.setHeaderColor("#0a0a0a"); TG.setBackgroundColor("#0a0a0a"); } catch {} TG.BackButton?.onClick(() => go(BACK_TO[S.tab] || "home")); }
   if (!TG || !TG.initData) return gate("Откройте через Telegram", "Панель управления работает только внутри Telegram: откройте бота TAUFIK и нажмите кнопку «TAUFIK» или «Открыть Mini App».");
   try {
     const d = await api("me");

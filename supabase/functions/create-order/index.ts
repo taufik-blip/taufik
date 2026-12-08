@@ -1,11 +1,13 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { db, dispatch } from "./lib.ts";
+import { customerAuthRequired, customerOf, db, dispatch } from "./lib.ts";
 
 // Creates an order from the website. Prices are taken from the database, never from the browser.
 // Optional: `promo` (code) applies a discount; `preview: true` only calculates the total without creating anything.
 // Delivery adds «Упаковка и одноразовая посуда» (count of dishes → tier from settings, see pack_fee_for)
 // and the delivery fee of the chosen zone. All parts of the total are computed here, never taken from the browser.
 // `client_request_id` makes a repeated submit (double tap, retry after a network error) return the same order.
+// Если клиент вошёл в аккаунт (JWT в Authorization), заказ привязывается к его user_id.
+// При customer_auth_required = 1 оформить заказ без входа нельзя (расчёт preview доступен всем).
 // After the order is saved, an "order_new" event is queued and delivered to Telegram right away;
 // if Telegram is unavailable, the minute job retries it.
 const CORS = {
@@ -48,6 +50,8 @@ Deno.serve(async (req: Request) => {
   }
 
   const sb = db();
+  const me = preview ? null : await customerOf(sb, req);
+  if (!preview && !me && await customerAuthRequired(sb)) return J(401, { error: "auth" });
   if (!preview && reqId) {
     const { data: ex } = await sb.from("orders").select("number,tracking_token,total,discount,subtotal,pack_fee,delivery_fee").eq("client_request_id", reqId).maybeSingle();
     if (ex) return J(200, { ok: true, repeat: true, number: ex.number, tracking_token: ex.tracking_token, total: ex.total, discount: ex.discount,
@@ -61,10 +65,10 @@ Deno.serve(async (req: Request) => {
   }
 
   const names = [...qtys.keys()];
-  const { data: menu, error: me } = await sb.from("menu_items")
+  const { data: menu, error: menuErr } = await sb.from("menu_items")
     .select("name,price,pack_exempt,menu_categories!inner(is_visible,pack_counts)")
     .eq("status", "visible").eq("menu_categories.is_visible", true).in("name", names);
-  if (me) return J(500, { error: "menu" });
+  if (menuErr) return J(500, { error: "menu" });
   const price = new Map<string, number | null>();
   const packs = new Map<string, boolean>();
   for (const m of menu ?? []) if (!price.has(m.name)) {
@@ -134,7 +138,7 @@ Deno.serve(async (req: Request) => {
     comment: comment || null, total: grand, payment_method: pm,
     payment_status: pm === "kaspi" ? "check" : "unpaid",
     promo_code: applied, discount, subtotal: total, pack_fee: packFee, pack_count: packCount,
-    delivery_fee: deliveryFee, delivery_zone_id: zone?.id ?? null, client_request_id: reqId,
+    delivery_fee: deliveryFee, delivery_zone_id: zone?.id ?? null, client_request_id: reqId, user_id: me?.id ?? null,
   }).select("id,number,tracking_token").single();
   if (oe || !o) {
     await undoPromo();

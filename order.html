@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0a0a0a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="TAUFIK">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Ваш заказ — TAUFIK</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -44,9 +51,11 @@ h1{font:700 22px Unbounded,sans-serif;margin:18px 0 4px}
 <main>
 <a class="logo" href="./">TAU<span>F</span>IK</a>
 <div id="v"><p class="mu" style="margin-top:30px">Загружаем заказ…</p></div>
+<div id="push"></div>
 <p style="margin-top:28px"><a href="./">← На главную</a></p>
 </main>
 <script src="config.js"></script>
+<script src="push.js"></script>
 <script>
 (() => {
 const CFG = window.TAUFIK_CONFIG || {};
@@ -72,6 +81,7 @@ async function load() {
     if (r.status === 404) return fail();
     d = await r.json();
   } catch { if (!v.dataset.ok) v.innerHTML = '<p class="mu" style="margin-top:30px">Нет связи. Пробуем снова…</p>'; return; }
+  if (!v.dataset.ok && window.TP) TP.mount(document.getElementById("push"), { order: t }); // push о статусе — только для найденного заказа
   v.dataset.ok = 1;
   const dl = d.fulfillment === "delivery", steps = STEPS[dl ? "delivery" : "pickup"];
   const cur = d.status === "cancelled" ? -1 : steps.findIndex(([k]) => k === (dl ? ALIAS[d.status] || d.status : d.status));

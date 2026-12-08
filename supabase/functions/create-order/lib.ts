@@ -8,7 +8,7 @@ export const SB_URL = Deno.env.get("SUPABASE_URL")!;
 export const db = () =>
   createClient(SB_URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 
-// ---------- клиенты сайта (Supabase Auth, вход по SMS) ----------
+// ---------- клиенты сайта (Supabase Auth, вход по коду из письма) ----------
 // Клиент определяется только по проверенному JWT из заголовка Authorization (не по полям запроса).
 export type Customer = { id: string; phone: string | null; first_name: string; last_name: string };
 export async function customerOf(sb: any, req: Request): Promise<Customer | null> {
@@ -16,10 +16,11 @@ export async function customerOf(sb: any, req: Request): Promise<Customer | null
   if (!m || m[1].split(".").length !== 3) return null; // publishable-ключ — не пользователь
   const { data, error } = await sb.auth.getUser(m[1]);
   const u = data?.user;
-  if (error || !u || !u.phone || !u.phone_confirmed_at) return null;
-  const { data: p } = await sb.from("customer_profiles").select("first_name,last_name").eq("user_id", u.id).maybeSingle();
+  // Вход подтверждён кодом из письма или SMS.
+  if (error || !u || !((u.email && u.email_confirmed_at) || (u.phone && u.phone_confirmed_at))) return null;
+  const { data: p } = await sb.from("customer_profiles").select("first_name,last_name,phone").eq("user_id", u.id).maybeSingle();
   if (!p) return null;
-  return { id: u.id, phone: u.phone, first_name: p.first_name, last_name: p.last_name };
+  return { id: u.id, phone: p.phone ?? u.phone ?? null, first_name: p.first_name, last_name: p.last_name };
 }
 // Обязательный вход для заказа и брони включается настройкой customer_auth_required = 1 (админка → «Клиенты»).
 export async function customerAuthRequired(sb: any): Promise<boolean> {
@@ -316,16 +317,23 @@ export async function dispatch(sb: any, only: { orderId?: string; bookingId?: st
       await sb.from("notifications_outbox").update({ next_attempt_at: later(5), last_error: "no recipients yet" }).eq("id", ev.id).eq("status", "pending");
       continue;
     }
-    const { data: claimed } = await sb.from("notifications_outbox").update({ status: out.length ? "expanded" : "skipped", sent_at: now })
-      .eq("id", ev.id).eq("status", "pending").select("id");
-    if (!claimed?.length) continue;
-    expanded++;
+    // Сначала создаём доставки (повторный вызов не задвоит: уникальность parent_id + chat_id),
+    // и только потом помечаем событие разобранным. Если запись доставок не удалась — событие остаётся в очереди.
     if (out.length) {
-      await sb.from("notifications_outbox").upsert(out.map((r) => ({
+      const { error: upErr } = await sb.from("notifications_outbox").upsert(out.map((r) => ({
         parent_id: ev.id, chat_id: r.chat, target: r.target, kind: ev.kind, order_id: ev.order_id, booking_id: ev.booking_id,
         payload: ev.payload, message: "",
       })), { onConflict: "parent_id,chat_id", ignoreDuplicates: true });
+      if (upErr) {
+        console.error("outbox expand", upErr.message);
+        await sb.from("notifications_outbox").update({ next_attempt_at: later(1), last_error: ("expand: " + upErr.message).slice(0, 300) }).eq("id", ev.id).eq("status", "pending");
+        continue;
+      }
     }
+    const { data: claimed } = await sb.from("notifications_outbox").update({ status: out.length ? "expanded" : "skipped", sent_at: now, last_error: null })
+      .eq("id", ev.id).eq("status", "pending").select("id");
+    if (!claimed?.length) continue;
+    expanded++;
     // Карточки, уже отправленные в Telegram, показывают актуальный статус.
     if (ev.order_id && ev.kind !== "order_new") await refreshOrder(sb, ev.order_id);
     if (ev.booking_id && ev.kind !== "booking_new") await refreshBooking(sb, ev.booking_id);
@@ -335,7 +343,7 @@ export async function dispatch(sb: any, only: { orderId?: string; bookingId?: st
   let d = sb.from("notifications_outbox").select("*").eq("status", "pending").not("chat_id", "is", null).order("id").limit(40);
   if (only.orderId) d = d.eq("order_id", only.orderId);
   else if (only.bookingId) d = d.eq("booking_id", only.bookingId);
-  else d = d.lte("next_attempt_at", now);
+  else d = d.lte("next_attempt_at", new Date().toISOString()); // свежие доставки из шага 1 уходят в этом же проходе
   const { data: rows } = await d;
   for (const row of rows ?? []) {
     const { data: claimed } = await sb.from("notifications_outbox").update({ next_attempt_at: later(2) })
@@ -364,7 +372,10 @@ export async function dispatch(sb: any, only: { orderId?: string; bookingId?: st
       next_attempt_at: r.retryAfter ? new Date(Date.now() + (r.retryAfter + 1) * 1000).toISOString() : later(Math.min(2 ** attempts, 30)),
     }).eq("id", row.id);
   }
-  return { expanded, sent, failed };
+  // 3) Web Push клиентам (дополнительный канал; ошибка здесь не мешает Telegram).
+  let push: unknown = null;
+  try { push = await sendPushes(sb, only); } catch (e) { console.error("push", e); push = { error: String(e).slice(0, 200) }; }
+  return { expanded, sent, failed, push };
 }
 
 // Журнал действий из бота/Mini App, не связанных со статусами (настройки, сотрудники).
@@ -400,4 +411,121 @@ export async function ensureSetup(sb: any, force = false) {
   const me = await tg("getMe", {});
   if (me.ok) await sb.from("telegram_settings").upsert({ key: "bot_username", value: me.data.result.username, updated_at: new Date().toISOString() });
   return { webhook: cur.url === url ? "ok" : set?.ok ? "set" : "error", last_error: cur.last_error_message ?? null, bot: me.data?.result?.username ?? null };
+}
+
+// ---------- Web Push для клиентов (RFC 8291 aes128gcm + VAPID RFC 8292, только WebCrypto) ----------
+// Дополнительный канал: клиент получает статусы своих заказов и броней. Очередь push_queue
+// заполняется триггером при смене статуса; отправка — из dispatch(), с повторами.
+const VAPID_PUB = Deno.env.get("VAPID_PUBLIC_KEY") ?? "";
+const VAPID_PRIV = Deno.env.get("VAPID_PRIVATE_KEY") ?? "";
+const VAPID_SUB = Deno.env.get("VAPID_SUBJECT") ?? "https://taufik-blip.github.io/taufik/";
+const SITE = (Deno.env.get("SITE_URL") ?? "https://taufik-blip.github.io/taufik/").replace(/\/?$/, "/");
+const b64u = {
+  enc: (b: ArrayBuffer | Uint8Array) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""),
+  dec: (s: string) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), (c) => c.charCodeAt(0)),
+};
+const cat = (...a: Uint8Array[]) => { const r = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let o = 0; for (const x of a) { r.set(x, o); o += x.length; } return r; };
+const utf = (s: string) => new TextEncoder().encode(s);
+async function hkdf(salt: Uint8Array, ikm: Uint8Array, info: Uint8Array, bytes: number) {
+  const k = await crypto.subtle.importKey("raw", ikm, "HKDF", false, ["deriveBits"]);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt, info }, k, bytes * 8));
+}
+let vapidKey: CryptoKey | null = null;
+async function vapidAuth(endpoint: string) {
+  if (!vapidKey) {
+    const p = b64u.dec(VAPID_PUB);
+    vapidKey = await crypto.subtle.importKey("jwk", { kty: "EC", crv: "P-256", d: VAPID_PRIV, x: b64u.enc(p.slice(1, 33)), y: b64u.enc(p.slice(33, 65)), ext: true },
+      { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  }
+  const head = b64u.enc(utf(JSON.stringify({ typ: "JWT", alg: "ES256" })));
+  const body = b64u.enc(utf(JSON.stringify({ aud: new URL(endpoint).origin, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: VAPID_SUB })));
+  const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, vapidKey, utf(head + "." + body));
+  return `vapid t=${head}.${body}.${b64u.enc(sig)}, k=${VAPID_PUB}`;
+}
+// Шифрование содержимого для конкретной подписки (aes128gcm, одна запись).
+export async function encryptPush(p256dh: string, auth: string, payload: Uint8Array) {
+  const ua = b64u.dec(p256dh), secret = b64u.dec(auth);
+  const eph = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]) as CryptoKeyPair;
+  const as = new Uint8Array(await crypto.subtle.exportKey("raw", eph.publicKey));
+  const uaKey = await crypto.subtle.importKey("raw", ua, { name: "ECDH", namedCurve: "P-256" }, false, []);
+  const shared = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: uaKey }, eph.privateKey, 256));
+  const ikm = await hkdf(secret, shared, cat(utf("WebPush: info\0"), ua, as), 32);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const cek = await hkdf(salt, ikm, utf("Content-Encoding: aes128gcm\0"), 16);
+  const nonce = await hkdf(salt, ikm, utf("Content-Encoding: nonce\0"), 12);
+  const key = await crypto.subtle.importKey("raw", cek, "AES-GCM", false, ["encrypt"]);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce }, key, cat(payload, new Uint8Array([2]))));
+  const rs = new Uint8Array([0, 0, 16, 0]); // 4096
+  return cat(salt, rs, new Uint8Array([as.length]), as, ct);
+}
+export async function webPush(sub: { endpoint: string; p256dh: string; auth: string }, data: unknown, ttl = 86400) {
+  const body = await encryptPush(sub.p256dh, sub.auth, utf(JSON.stringify(data)));
+  const r = await fetch(sub.endpoint, {
+    method: "POST", body,
+    headers: { Authorization: await vapidAuth(sub.endpoint), "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream", TTL: String(ttl), Urgency: "high" },
+  }).catch((e) => ({ ok: false, status: 0, text: () => Promise.resolve(String(e)) } as any));
+  return { ok: r.ok, status: r.status, text: r.ok ? "" : String(await r.text().catch(() => "")).slice(0, 200) };
+}
+
+const PUSH_ORDER: Record<string, [string, string]> = {
+  confirmed: ["Заказ принят", "Ресторан подтвердил ваш заказ."],
+  cooking: ["Готовим ваш заказ", "Повара уже приступили."],
+  ready: ["Заказ готов", "Заказ собран и ждёт выдачи."],
+  courier_assigned: ["Курьер назначен", "Скоро курьер заберёт заказ."],
+  delivering: ["Заказ в пути", "Курьер везёт ваш заказ."],
+  delivered: ["Заказ доставлен", "Приятного аппетита!"],
+  completed: ["Заказ завершён", "Спасибо, что выбрали TAUFIK!"],
+  cancelled: ["Заказ отменён", "Если это ошибка — позвоните нам."],
+};
+const PUSH_BOOKING: Record<string, [string, string]> = {
+  confirmed: ["Бронь подтверждена", "Ждём вас!"],
+  declined: ["Бронь отклонена", "К сожалению, на это время мест нет."],
+  cancelled: ["Бронь отменена", "Бронирование отменено."],
+};
+
+export async function sendPushes(sb: any, only: { orderId?: string; bookingId?: string } = {}) {
+  if (!VAPID_PUB || !VAPID_PRIV) return { error: "no_vapid" };
+  let q = sb.from("push_queue").select("*").eq("state", "pending").order("id").limit(30);
+  if (only.orderId) q = q.eq("kind", "order").eq("ref_id", only.orderId);
+  else if (only.bookingId) q = q.eq("kind", "booking").eq("ref_id", only.bookingId);
+  else q = q.lte("next_attempt_at", new Date().toISOString());
+  const { data: evs } = await q;
+  let sent = 0;
+  for (const ev of evs ?? []) {
+    // Забираем событие атомарно, чтобы параллельный вызов не отправил его второй раз.
+    const { data: got } = await sb.from("push_queue").update({ next_attempt_at: later(2), attempts: ev.attempts + 1 })
+      .eq("id", ev.id).eq("state", "pending").eq("attempts", ev.attempts).select("id");
+    if (!got?.length) continue;
+    const tbl = ev.kind === "order" ? "orders" : "bookings";
+    const { data: x } = await sb.from(tbl).select(ev.kind === "order" ? "id,number,status,user_id,tracking_token,fulfillment" : "id,code,status,user_id,tracking_token,booking_date,booking_time").eq("id", ev.ref_id).maybeSingle();
+    // Статус успел смениться дальше — устаревший пуш не шлём (клиент получит актуальный).
+    if (!x || x.status !== ev.status) { await sb.from("push_queue").update({ state: "skipped", done_at: new Date().toISOString() }).eq("id", ev.id); continue; }
+    const col = ev.kind === "order" ? "order_ids" : "booking_ids";
+    let sq = sb.from("push_subscriptions").select("id,endpoint,p256dh,auth,failures");
+    sq = x.user_id ? sq.or(`user_id.eq.${x.user_id},${col}.cs.{${x.id}}`) : sq.contains(col, [x.id]);
+    const { data: subs } = await sq.limit(20);
+    if (!subs?.length) { await sb.from("push_queue").update({ state: "skipped", done_at: new Date().toISOString(), last_error: "no subscriptions" }).eq("id", ev.id); continue; }
+    const [title, text] = (ev.kind === "order" ? PUSH_ORDER : PUSH_BOOKING)[ev.status] ?? ["TAUFIK", ev.status];
+    const isPickupReady = ev.kind === "order" && ev.status === "ready" && x.fulfillment === "pickup";
+    const data = ev.kind === "order"
+      ? { title: `${title} · №${x.number}`, body: isPickupReady ? "Можно забирать — ждём вас в ресторане." : text, url: `${SITE}order.html?t=${x.tracking_token}`, tag: `order-${x.id}` }
+      : { title: `${title} · ${x.code}`, body: `${text} ${new Date(x.booking_date + "T00:00:00").toLocaleDateString("ru-RU", { day: "numeric", month: "long" })}, ${String(x.booking_time).slice(0, 5)}`, url: `${SITE}booking-status.html?t=${x.tracking_token}`, tag: `booking-${x.id}` };
+    let ok = 0, retry = false, err = "";
+    for (const s of subs) {
+      const r = await webPush(s, data);
+      if (r.ok) { ok++; await sb.from("push_subscriptions").update({ last_sent_at: new Date().toISOString(), failures: 0 }).eq("id", s.id); continue; }
+      err = `${r.status} ${r.text}`.trim();
+      // 404/410 — подписка больше не действует (браузер отписался): удаляем.
+      if (r.status === 404 || r.status === 410) await sb.from("push_subscriptions").delete().eq("id", s.id);
+      else if (r.status === 0 || r.status === 429 || r.status >= 500) retry = true;
+      else await sb.from("push_subscriptions").update({ failures: (s.failures ?? 0) + 1 }).eq("id", s.id);
+    }
+    sent += ok;
+    const final = !retry || ev.attempts + 1 >= 6;
+    await sb.from("push_queue").update({
+      sent: (ev.sent ?? 0) + ok, last_error: err ? err.slice(0, 300) : null,
+      ...(final ? { state: ok || !err ? "sent" : "failed", done_at: new Date().toISOString() } : { next_attempt_at: later(Math.min(2 ** (ev.attempts + 1), 30)) }),
+    }).eq("id", ev.id);
+  }
+  return { sent };
 }

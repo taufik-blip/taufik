@@ -67,7 +67,13 @@ async function menu(sb: any, st: any) {
   if (P.has("payments") && x.pay_check) L.push(`💳 Проверить оплату броней: <b>${x.pay_check}</b>`);
   if (P.has("payments") && x.refunds) L.push(`↩️ Ожидают возврата: <b>${x.refunds}</b>`);
   if (P.has("orders.kitchen") || P.has("bookings.view")) L.push(`🍽 Предстоящие приготовления: <b>${x.prep_upcoming ?? 0}</b>`);
-  if (P.has("analytics")) L.push("", `Сегодня: ${x.orders_today ?? 0} заказ(ов) на ${money(x.revenue_today ?? 0)}`);
+  if (P.has("analytics")) {
+    L.push("", `Сегодня: ${x.orders_today ?? 0} заказ(ов) на ${money(x.revenue_today ?? 0)}`);
+    const { data: au } = await sb.rpc("tg_audience");
+    const u = au ?? {};
+    L.push(`🟢 Сейчас на сайте: <b>${u.online ?? 0}</b>  ·  посетителей сегодня: <b>${u.visitors_today ?? 0}</b>`);
+    L.push(`👥 Зарегистрировано: <b>${u.customers_total ?? 0}</b>${u.customers_today ? `  (+${u.customers_today} сегодня)` : ""}`);
+  }
   L.push("", `<i>Обновлено ${tm(new Date().toISOString())}</i>`);
   const kb: any[][] = [];
   kb.push([{ text: `🆕 Новые (${x.new ?? 0})`, callback_data: "L|new|0" }, { text: `🔥 В работе (${(x.confirmed ?? 0) + (x.cooking ?? 0) + (x.ready ?? 0)})`, callback_data: "L|wrk|0" }]);
@@ -173,8 +179,12 @@ async function analytics(sb: any, days: number) {
   const d0 = new Date(new Date(now.toLocaleString("en-US", { timeZone: "Asia/Almaty" })).setHours(0, 0, 0, 0));
   const shift = now.getTime() - new Date(now.toLocaleString("en-US", { timeZone: "Asia/Almaty" })).getTime();
   const from = new Date(d0.getTime() + shift - (days - 1) * 864e5);
-  const { data: a } = await sb.rpc("tg_analytics", { p_from: from.toISOString(), p_to: new Date(now.getTime() + 60_000).toISOString() });
-  const x = a ?? {};
+  const pTo = new Date(now.getTime() + 60_000).toISOString();
+  const [{ data: a }, { data: au }] = await Promise.all([
+    sb.rpc("tg_analytics", { p_from: from.toISOString(), p_to: pTo }),
+    sb.rpc("tg_audience", { p_from: from.toISOString(), p_to: pTo }),
+  ]);
+  const x = a ?? {}, u = au ?? {};
   const T: Record<number, string> = { 1: "сегодня", 7: "7 дней", 30: "30 дней" };
   const L = [
     `<b>📊 Аналитика · ${T[days]}</b>`, "",
@@ -184,6 +194,11 @@ async function analytics(sb: any, days: number) {
     `Средний чек: <b>${money(x.avg ?? 0)}</b>`,
     `Доставка / самовывоз: ${x.delivery ?? 0} / ${x.pickup ?? 0}`,
     `Броней: ${x.bookings ?? 0}  ·  гостей подтверждено: ${x.guests ?? 0}`,
+    "",
+    "<b>Сайт</b>",
+    `Посетителей: <b>${u.period_visitors ?? 0}</b>  ·  просмотров: ${u.period_views ?? 0}`,
+    `Сейчас на сайте: ${u.online ?? 0}`,
+    `Новых регистраций: <b>${u.period_customers ?? 0}</b>  ·  всего клиентов: <b>${u.customers_total ?? 0}</b>`,
   ];
   if ((x.top ?? []).length) {
     L.push("", "<b>Популярные блюда</b>");

@@ -252,6 +252,9 @@ VIEWS.home = async (v) => {
     ${x.prep_upcoming != null && (can("orders.kitchen") || can("bookings.view")) ? k("prep", "Предстоящие приготовления", x.prep_upcoming, false, "kitchen") : ""}
   </div>
   ${x.revenue_today != null ? `<div class="card" style="margin-top:10px"><div class="row"><span class="mut">Сегодня</span><span class="mut">${x.orders_today} заказ(ов) · отмен ${x.cancelled_today}</span></div><div style="font:700 26px var(--h);margin-top:4px">${money(x.revenue_today)}</div></div>` : ""}
+  ${x.audience ? `<div class="card" style="margin-top:10px"><div class="row"><span class="mut">Сайт</span><span class="mut">всего клиентов ${x.audience.customers_total ?? 0}</span></div><div class="grid" style="margin-top:8px">
+    <div class="kpi"><span>Сейчас на сайте</span><b>${x.audience.online ?? 0}</b></div><div class="kpi"><span>Посетителей сегодня</span><b>${x.audience.visitors_today ?? 0}</b></div>
+    <div class="kpi"><span>Зарегистрировано</span><b>${x.audience.customers_total ?? 0}</b></div><div class="kpi"><span>Новых сегодня</span><b>${x.audience.customers_today ?? 0}</b></div></div></div>` : ""}
   <div class="sec"><h2>Активные заказы</h2><small>обновлено ${ftm(new Date().toISOString())}</small></div>
   <div id="rc">${recent.length ? recent.map(orderCard).join("") : empty("Активных заказов нет", "Новые заказы появятся здесь и придут в Telegram")}</div>`;
   bindOrders(v);
@@ -618,6 +621,10 @@ VIEWS.analytics = async (v) => {
       <div class="kpi"><span>Отмены</span><b>${x.cancelled}</b></div>
       <div class="kpi"><span>Брони</span><b>${x.bookings}</b></div>
       <div class="kpi"><span>Гостей подтверждено</span><b>${x.guests}</b></div>
+      ${x.audience ? `<div class="kpi"><span>Посетителей сайта</span><b>${x.audience.period_visitors ?? 0}</b></div>
+      <div class="kpi"><span>Просмотров страниц</span><b>${x.audience.period_views ?? 0}</b></div>
+      <div class="kpi"><span>Новых регистраций</span><b>${x.audience.period_customers ?? 0}</b></div>
+      <div class="kpi"><span>Всего клиентов</span><b>${x.audience.customers_total ?? 0}</b></div>` : ""}
     </div>
     ${S.an > 1 ? `<div class="sec"><h2>Выручка по дням</h2><small>макс. ${money(max)}</small></div>
       <div class="card"><div class="bars">${days.map((d) => `<div style="height:${Math.round(((map[d]?.sum || 0) / max) * 100)}%" title="${d}: ${money(map[d]?.sum || 0)}"></div>`).join("")}</div>
